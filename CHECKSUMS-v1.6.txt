@@ -1,0 +1,3 @@
+15e745d7b563beeaaad073148ecff1411c0b63c19384fad12d475882f9bd076c  CodexJuris-1.6.apk
+b8738ac4d40f0e8f84f66cc479be4fd04f4dc07331816eb47d1b719d88d8affb  CodexJuris-1.6-src.zip
+2a3d7ebb72059fb77e17a3b95be5a5caa0feda31c339a2b56a1d31abd4927579  CodexJuris-1.6-tudo.zip

@@ -1,0 +1,81 @@
+package com.codex.juris
+
+import com.codex.juris.data.FtsQuery
+import com.codex.juris.ui.diffWords
+import com.codex.juris.ui.DiffKind
+import com.codex.juris.ui.normalizeArticleNumber
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FtsQueryTest {
+
+    @Test
+    fun termosSoltosUsamPrefixo() {
+        assertEquals("dano* moral*", FtsQuery.build("dano moral", exact = false))
+        assertEquals("usucapi*", FtsQuery.build("usucapi", exact = false))
+    }
+
+    @Test
+    fun expressaoEntreAspasEhPreservada() {
+        assertEquals("\"dano moral\"", FtsQuery.build("\"dano moral\"", exact = false))
+        assertEquals("\"dano moral\"", FtsQuery.build("dano moral", exact = true))
+    }
+
+    @Test
+    fun operadoresEmPortugues() {
+        assertEquals("prescrição* OR decadência*", FtsQuery.build("prescrição OU decadência", exact = false))
+        assertEquals("dano* AND moral*", FtsQuery.build("dano E moral", exact = false))
+    }
+
+    @Test
+    fun operadorSobrandoEhRemovido() {
+        assertEquals("dano*", FtsQuery.build("E dano", exact = false))
+        assertEquals("dano*", FtsQuery.build("dano E", exact = false))
+        assertEquals("dano*", FtsQuery.build("dano OU", exact = false))
+    }
+
+    @Test
+    fun entradaSemLetrasOuNumerosRetornaNulo() {
+        assertNull(FtsQuery.build("!!!", exact = false))
+        assertNull(FtsQuery.build("   ", exact = true))
+    }
+
+    @Test
+    fun acentosSobrevivemAoSanitize() {
+        assertEquals("ação*", FtsQuery.build("ação", exact = false))
+    }
+}
+
+class ArticleNumberTest {
+
+    @Test
+    fun normalizaEntradasDoUsuario() {
+        assertEquals("927", normalizeArticleNumber("Art. 927"))
+        assertEquals("927", normalizeArticleNumber("art 927."))
+        assertEquals("5", normalizeArticleNumber("5º"))
+        assertEquals("1.228", normalizeArticleNumber("Art. 1.228."))
+        assertEquals("8-A", normalizeArticleNumber("Art. 8º-A"))
+    }
+}
+
+class DiffTest {
+
+    @Test
+    fun palavraAdicionadaEhMarcada() {
+        val tokens = diffWords("prazo de cinco anos", "prazo de dez anos")
+        val added = tokens.filter { it.kind == DiffKind.ADDED }.joinToString(" ") { it.text }
+        val removed = tokens.filter { it.kind == DiffKind.REMOVED }.joinToString(" ") { it.text }
+
+        assertTrue(added.contains("dez"))
+        assertTrue(removed.contains("cinco"))
+        assertEquals("prazo de", tokens.first { it.kind == DiffKind.SAME }.text)
+    }
+
+    @Test
+    fun textosIguaisNaoTemAlteracao() {
+        val tokens = diffWords("texto igual", "texto igual")
+        assertTrue(tokens.all { it.kind == DiffKind.SAME })
+    }
+}

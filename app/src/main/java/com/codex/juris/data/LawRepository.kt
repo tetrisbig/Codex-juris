@@ -1,0 +1,1047 @@
+package com.codex.juris.data
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.security.MessageDigest
+
+data class IngestState(
+    val running: Boolean = false,
+    val progress: Float = 0f,
+    val done: Boolean = false,
+    val error: String? = null,
+    val norms: Int = 0,
+    val articles: Int = 0
+)
+
+class LawRepository private constructor(private val context: Context) {
+
+    companion object {
+        @Volatile
+        private var instance: LawRepository? = null
+
+        fun get(context: Context): LawRepository =
+            instance ?: synchronized(this) {
+                instance ?: LawRepository(context.applicationContext).also { instance = it }
+            }
+    }
+
+    private val db = LawDatabase(context)
+    private val mutex = Mutex()
+    private val _ingest = MutableStateFlow(IngestState())
+    val ingest: StateFlow<IngestState> = _ingest.asStateFlow()
+
+    // ---------------------------------------------------------------- ingestão
+
+    suspend fun ensureIngested() = withContext(Dispatchers.IO) {
+        if (normCount() > 0) {
+            _ingest.value = IngestState(done = true)
+            return@withContext
+        }
+        mutex.withLock {
+            if (normCount() > 0) {
+                _ingest.value = IngestState(done = true)
+                return@withLock
+            }
+            ingestInternal()
+        }
+    }
+
+    suspend fun reingest() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            // Não apaga artigos nem versões: notas e favoritos continuam válidos,
+            // e cada redação alterada vira uma nova linha em article_version.
+            ingestInternal()
+        }
+    }
+
+    private fun ingestInternal() {
+        val names = context.assets.list("laws")?.sorted().orEmpty()
+        if (names.isEmpty()) {
+            _ingest.value = IngestState(done = true, error = "Nenhuma norma encontrada nos assets.")
+            return
+        }
+
+        _ingest.value = IngestState(running = true, progress = 0f)
+        val started = System.currentTimeMillis()
+        val writable = db.writableDatabase
+        var totalArticles = 0
+        var insertedNorms = 0
+
+        try {
+            writable.beginTransaction()
+            names.forEachIndexed { index, name ->
+                val raw = context.assets.open("laws/$name")
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
+                val norm = LawParser.parse(name, raw)
+                insertNorm(writable, norm)
+                insertArticles(writable, norm)
+                insertedNorms += 1
+                totalArticles += norm.articles.size
+                _ingest.value = IngestState(
+                    running = true,
+                    progress = (index + 1f) / names.size,
+                    norms = insertedNorms,
+                    articles = totalArticles
+                )
+            }
+            ingestHistory(writable)
+            writable.setTransactionSuccessful()
+        } catch (t: Throwable) {
+            _ingest.value = IngestState(
+                running = false,
+                done = false,
+                error = t.message ?: t.javaClass.simpleName
+            )
+        } finally {
+            if (writable.inTransaction()) writable.endTransaction()
+        }
+
+        if (_ingest.value.error == null) {
+            try {
+                writable.insert(
+                    "sync_log", null,
+                    ContentValues().apply {
+                        put("source", "assets/laws")
+                        put("started_at", started)
+                        put("finished_at", System.currentTimeMillis())
+                        put("norms", insertedNorms)
+                        put("articles", totalArticles)
+                        put("ok", 1)
+                    }
+                )
+            } catch (_: Throwable) {
+                // Log de sincronização é opcional; não invalida a base.
+            }
+            _ingest.value = IngestState(
+                running = false,
+                progress = 1f,
+                done = true,
+                norms = insertedNorms,
+                articles = totalArticles
+            )
+        }
+    }
+
+    private fun insertNorm(db: SQLiteDatabase, norm: ParsedNorm) {
+        val values = ContentValues().apply {
+            put("uid", norm.uid)
+            put("title", norm.title)
+            put("short_name", norm.shortName)
+            put("type", norm.type)
+            put("date", norm.date)
+            put("status", norm.status)
+            put("ementa", norm.ementa)
+            put("source", norm.source)
+            put("citation", norm.citation)
+            put("retrieved", norm.retrieved)
+            put("file_name", norm.fileName)
+            put("article_count", norm.articles.size)
+        }
+        db.insertWithOnConflict("norm", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    private fun insertArticles(db: SQLiteDatabase, norm: ParsedNorm) {
+        val now = System.currentTimeMillis()
+        // Reingestão: os documentos da FTS são recriados para esta norma.
+        db.delete("article_fts", "norm_uid = ?", arrayOf(norm.uid))
+
+        norm.articles.forEach { article ->
+            val values = ContentValues().apply {
+                put("uid", article.uid)
+                put("norm_uid", norm.uid)
+                put("label", article.label)
+                put("number", article.number)
+                put("ord", article.ord)
+                put("division_path", article.divisionPath)
+                put("text", article.text)
+            }
+            db.insertWithOnConflict("article", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+
+            val fts = ContentValues().apply {
+                put("label", article.label)
+                put("search_text", article.searchText)
+                put("norm_uid", norm.uid)
+                put("article_uid", article.uid)
+            }
+            db.insert("article_fts", null, fts)
+
+            // Só registra versão quando a redação muda de fato. É isso que
+            // torna o comparativo real após uma reingestão.
+            val hash = sha1(article.text)
+            if (latestHash(db, article.uid) != hash) {
+                val version = ContentValues().apply {
+                    put("article_uid", article.uid)
+                    put("text", article.text)
+                    put("hash", hash)
+                    put("captured_at", now)
+                }
+                db.insert("article_version", null, version)
+            }
+        }
+    }
+
+    private fun latestHash(db: SQLiteDatabase, articleUid: String): String? =
+        db.rawQuery(
+            "SELECT hash FROM article_version WHERE article_uid = ? ORDER BY id DESC LIMIT 1",
+            arrayOf(articleUid)
+        ).use { if (it.moveToFirst()) it.getString(0) else null }
+
+    // -------------------------------------------------- histórico legal 1.6
+
+    /**
+     * Histórico de redações + linha do tempo oficiais (assets gerados em tempo de build).
+     * Toda a ingestão é idempotente: chaves estáveis + CONFLICT_REPLACE/UPSERT.
+     * `article_version` (capturas locais) nunca é tocada aqui.
+     */
+    private fun ingestHistory(db: SQLiteDatabase) {
+        val historyRaw = readAsset("lawversions/history.json")
+        if (historyRaw != null) {
+            try {
+                val entries = JSONObject(historyRaw).optJSONObject("entries")
+                if (entries != null) {
+                    val keys = entries.keys()
+                    while (keys.hasNext()) {
+                        val articleUid = keys.next()
+                        val entry = entries.optJSONObject(articleUid) ?: continue
+                        val normUid = entry.optText("normUid")
+                            ?: articleUid.substringBeforeLast('#', "").nullIfBlank()
+                            ?: ""
+                        val entryNumber = entry.optText("number")
+                        val entryLabel = entry.optText("label")
+                        val versions = entry.optJSONArray("versions") ?: continue
+                        for (index in 0 until versions.length()) {
+                            val json = versions.optJSONObject(index) ?: continue
+                            val version = runCatching { json.toLawVersion() }.getOrNull() ?: continue
+                            ingestVersion(db, articleUid, normUid, entryNumber, entryLabel, version)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Histórico é complementar: falhas não invalidam a base de leis.
+            }
+        }
+
+        // Eventos oficiais também alimentam legal_event, mesmo sem history.json.
+        try {
+            ingestTimeline(db)
+        } catch (_: Exception) {
+            // Linha do tempo é complementar.
+        }
+    }
+
+    private fun readAsset(path: String): String? = try {
+        context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun ingestVersion(
+        db: SQLiteDatabase,
+        articleUid: String,
+        normUid: String,
+        entryNumber: String?,
+        entryLabel: String?,
+        version: LawVersion
+    ) {
+        val targetKey = version.targetKey
+            ?: entryNumber?.let { SenadoTimeline.key(it).nullIfBlank() }
+            ?: entryLabel?.let { SenadoTimeline.key(it).nullIfBlank() }
+        val targetLabel = version.targetLabel ?: entryLabel
+        val eventId = version.eventId ?: "legacy|$articleUid|${version.sequence}"
+
+        db.insertWithOnConflict(
+            "article_history", null,
+            ContentValues().apply {
+                put("article_uid", articleUid)
+                put("sequence", version.sequence)
+                put("kind", version.kind.name)
+                put("text", version.text.orEmpty())
+                putNullable("effective_from", version.effectiveFrom)
+                putNullable("effective_to", version.effectiveTo)
+                putNullable("norm_causa", version.normCausa)
+                putNullable("note", version.note)
+                putNullable("source", version.source)
+                putNullable("confidence", version.confidence)
+                putNullable("published_at", version.publishedAt)
+                putNullable("event_id", eventId)
+                putNullable("event_date", version.eventDate)
+                putNullable("signed_at", version.signedAt)
+                putNullable("operation", version.operation?.name)
+                putNullable("target_key", targetKey)
+                putNullable("target_label", targetLabel)
+                putNullable("recovery_status", version.recoveryStatus?.name)
+                putNullable("verification", version.verification.toStorage())
+                putNullable("evidence_url", version.evidenceUrl)
+                putNullable("previous_text", version.previousText)
+                putNullable("next_text", version.nextText)
+                putNullable("rationale", version.rationale)
+                putNullable("effects_from", version.effectsFrom)
+                putNullable("effects_to", version.effectsTo)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        db.insertWithOnConflict(
+            "validity_period", null,
+            ContentValues().apply {
+                put("id", "$articleUid|${version.sequence}")
+                put("article_uid", articleUid)
+                put("version_seq", version.sequence)
+                putNullable("effective_from", version.effectiveFrom)
+                putNullable("effective_to", version.effectiveTo)
+                putNullable("effects_from", version.effectsFrom)
+                putNullable("effects_to", version.effectsTo)
+                putNullable("basis", version.normCausa ?: version.source)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        val hasEvent = version.eventId != null || version.eventDate != null ||
+            version.signedAt != null || version.operation != null || version.evidenceUrl != null
+        if (hasEvent) {
+            upsertLegalEvent(
+                db = db,
+                eventId = eventId,
+                normUid = normUid,
+                targetKey = targetKey,
+                targetLabel = targetLabel,
+                operation = version.operation,
+                signedAt = version.signedAt,
+                publishedAt = version.publishedAt,
+                effectiveFrom = version.effectiveFrom,
+                url = version.evidenceUrl,
+                normCausa = version.normCausa,
+                note = version.note
+            )
+            insertEventTarget(db, eventId, normUid, articleUid, targetKey, targetLabel)
+            insertPublication(db, eventId, version.evidenceUrl, version.publishedAt)
+            insertVerificationLog(db, articleUid, eventId, version)
+        }
+    }
+
+    /** Eventos da timeline do Senado (vides e por artigo) na mesma tabela canônica. */
+    private fun ingestTimeline(db: SQLiteDatabase) {
+        val raw = readAsset("senado/timeline.json") ?: return
+        val norms = JSONObject(raw).optJSONObject("norms") ?: return
+        val keys = norms.keys()
+        while (keys.hasNext()) {
+            val normUid = keys.next()
+            val norm = norms.optJSONObject(normUid) ?: continue
+
+            // Mapa dinâmico (nunca assume quantidade de normas/artigos).
+            val articleUids = mutableMapOf<String, String>()
+            db.rawQuery(
+                "SELECT uid, number FROM article WHERE norm_uid = ?", arrayOf(normUid)
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val key = SenadoTimeline.key(cursor.getString(1))
+                    if (key.isNotBlank()) articleUids.putIfAbsent(key, cursor.getString(0))
+                }
+            }
+
+            fun addEvent(json: JSONObject?, fallbackKey: String?, fallbackLabel: String?, articleUid: String?) {
+                val event = json?.toLegalEvent() ?: return
+                val key = fallbackKey ?: event.targetKey
+                val label = fallbackLabel ?: event.targetLabel
+                val published = event.publishedAt ?: event.date.nullIfBlank()
+                upsertLegalEvent(
+                    db = db,
+                    eventId = event.stableId,
+                    normUid = normUid,
+                    targetKey = key,
+                    targetLabel = label,
+                    operation = event.operation,
+                    signedAt = event.signedAt,
+                    publishedAt = published,
+                    effectiveFrom = null,
+                    url = event.url.nullIfBlank(),
+                    normCausa = null,
+                    note = event.note
+                )
+                insertEventTarget(db, event.stableId, normUid, articleUid, key, label)
+                insertPublication(db, event.stableId, event.url, published)
+            }
+
+            val vides = norm.optJSONArray("vides")
+            if (vides != null) {
+                for (index in 0 until vides.length()) addEvent(vides.optJSONObject(index), null, null, null)
+            }
+
+            val articles = norm.optJSONObject("articles")
+            articles?.keys()?.forEach { number ->
+                val key = SenadoTimeline.key(number)
+                val label = "Art. $number"
+                val articleUid = articleUids[key]
+                val events = articles.optJSONArray(number) ?: return@forEach
+                for (index in 0 until events.length()) {
+                    addEvent(events.optJSONObject(index), key, label, articleUid)
+                }
+            }
+        }
+    }
+
+    /**
+     * UPSERT controlado pelo event_id estável. Usa UPDATE + INSERT IGNORE em vez de
+     * CONFLICT_REPLACE para não disparar CASCADE nas tabelas filhas.
+     */
+    private fun upsertLegalEvent(
+        db: SQLiteDatabase,
+        eventId: String,
+        normUid: String?,
+        targetKey: String?,
+        targetLabel: String?,
+        operation: OperationKind?,
+        signedAt: String?,
+        publishedAt: String?,
+        effectiveFrom: String?,
+        url: String?,
+        normCausa: String?,
+        note: String?
+    ) {
+        val sourceId = url?.let { ensureSourceDocument(db, it, normCausa ?: it, "publication") }
+        val values = ContentValues().apply {
+            put("event_id", eventId)
+            putNullable("norm_uid", normUid)
+            putNullable("target_key", targetKey)
+            putNullable("target_label", targetLabel)
+            putNullable("operation", operation?.name)
+            putNullable("signed_at", signedAt)
+            putNullable("published_at", publishedAt)
+            putNullable("effective_from", effectiveFrom)
+            putNullable("url", url)
+            putNullable("norm_causa", normCausa)
+            putNullable("note", note)
+            putNullable("source_document_id", sourceId)
+        }
+        val updated = db.update("legal_event", values, "event_id = ?", arrayOf(eventId))
+        if (updated == 0) {
+            db.insertWithOnConflict("legal_event", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        }
+    }
+
+    private fun ensureSourceDocument(
+        db: SQLiteDatabase,
+        url: String,
+        name: String?,
+        kind: String?
+    ): String {
+        val values = ContentValues().apply {
+            put("id", url)
+            putNullable("name", name)
+            put("url", url)
+            putNullable("kind", kind)
+        }
+        if (db.update("source_document", values, "id = ?", arrayOf(url)) == 0) {
+            db.insertWithOnConflict("source_document", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        }
+        return url
+    }
+
+    private fun insertEventTarget(
+        db: SQLiteDatabase,
+        eventId: String,
+        normUid: String?,
+        articleUid: String?,
+        targetKey: String?,
+        targetLabel: String?
+    ) {
+        val values = ContentValues().apply {
+            put("id", "$eventId|$targetKey|$articleUid")
+            put("event_id", eventId)
+            putNullable("norm_uid", normUid)
+            putNullable("article_uid", articleUid)
+            putNullable("target_key", targetKey)
+            putNullable("target_label", targetLabel)
+        }
+        db.insertWithOnConflict("event_target", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    private fun insertPublication(db: SQLiteDatabase, eventId: String, url: String?, publishedAt: String?) {
+        val cleanUrl = url.nullIfBlank() ?: return
+        val journal = Regex("""(?:[?&])jornal=([^&]+)""").find(cleanUrl)?.groupValues?.get(1)
+        val page = Regex("""(?:[?&])pagina=([^&]+)""").find(cleanUrl)?.groupValues?.get(1)
+        db.insertWithOnConflict(
+            "publication", null,
+            ContentValues().apply {
+                put("id", "$eventId|$cleanUrl|$publishedAt")
+                put("event_id", eventId)
+                put("url", cleanUrl)
+                putNullable("published_at", publishedAt)
+                putNullable("journal", journal)
+                putNullable("page", page)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    private fun insertVerificationLog(
+        db: SQLiteDatabase,
+        articleUid: String,
+        eventId: String,
+        version: LawVersion
+    ) {
+        val verification = version.verification
+        if (verification == null && version.recoveryStatus == null) return
+        db.insertWithOnConflict(
+            "verification_log", null,
+            ContentValues().apply {
+                put("id", "$articleUid|$eventId")
+                put("article_uid", articleUid)
+                put("event_id", eventId)
+                putNullable("source_reliability", verification?.source)
+                putNullable("text_reliability", verification?.text)
+                putNullable("association_reliability", verification?.association)
+                putNullable("date_reliability", verification?.dates)
+                putNullable("status", version.recoveryStatus?.name)
+                putNullable("note", version.rationale)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    private fun ContentValues.putNullable(key: String, value: String?) {
+        if (value == null) putNull(key) else put(key, value)
+    }
+
+    // ------------------------------------------------------------------ leitura
+
+    suspend fun norms(): List<Norm> = withContext(Dispatchers.IO) {
+        db.readableDatabase.query(
+            "norm", null, null, null, null, null,
+            "CASE type WHEN 'constitution' THEN 0 WHEN 'code' THEN 1 ELSE 2 END, title"
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.toNorm()) }
+        }
+    }
+
+    suspend fun norm(uid: String): Norm? = withContext(Dispatchers.IO) {
+        db.readableDatabase.query("norm", null, "uid = ?", arrayOf(uid), null, null, null)
+            .use { if (it.moveToFirst()) it.toNorm() else null }
+    }
+
+    suspend fun articles(normUid: String): List<Article> = withContext(Dispatchers.IO) {
+        db.readableDatabase.query(
+            "article", null, "norm_uid = ?", arrayOf(normUid), null, null, "ord"
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.toArticle()) }
+        }
+    }
+
+    suspend fun article(uid: String): Article? = withContext(Dispatchers.IO) {
+        db.readableDatabase.query("article", null, "uid = ?", arrayOf(uid), null, null, null)
+            .use { if (it.moveToFirst()) it.toArticle() else null }
+    }
+
+    suspend fun articleByNumber(normUid: String, number: String): Article? =
+        withContext(Dispatchers.IO) {
+            db.readableDatabase.query(
+                "article", null, "norm_uid = ? AND number = ?",
+                arrayOf(normUid, number), null, null, "ord"
+            ).use { if (it.moveToFirst()) it.toArticle() else null }
+        }
+
+    suspend fun noteCounts(normUid: String): Map<String, Int> = withContext(Dispatchers.IO) {
+        db.readableDatabase.rawQuery(
+            """
+            SELECT nt.article_uid, COUNT(*) FROM note nt
+            JOIN article a ON a.uid = nt.article_uid
+            WHERE a.norm_uid = ?
+            GROUP BY nt.article_uid
+            """.trimIndent(),
+            arrayOf(normUid)
+        ).use { cursor ->
+            buildMap { while (cursor.moveToNext()) put(cursor.getString(0), cursor.getInt(1)) }
+        }
+    }
+
+    suspend fun bookmarks(normUid: String): Set<String> = withContext(Dispatchers.IO) {
+        db.readableDatabase.rawQuery(
+            """
+            SELECT b.article_uid FROM bookmark b
+            JOIN article a ON a.uid = b.article_uid
+            WHERE a.norm_uid = ?
+            """.trimIndent(),
+            arrayOf(normUid)
+        ).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+        }
+    }
+
+    suspend fun isBookmarked(uid: String): Boolean = withContext(Dispatchers.IO) {
+        db.readableDatabase.rawQuery(
+            "SELECT 1 FROM bookmark WHERE article_uid = ?", arrayOf(uid)
+        ).use { it.moveToFirst() }
+    }
+
+    suspend fun setBookmark(uid: String, on: Boolean) = withContext(Dispatchers.IO) {
+        if (on) {
+            db.writableDatabase.insertWithOnConflict(
+                "bookmark", null,
+                ContentValues().apply {
+                    put("article_uid", uid)
+                    put("created_at", System.currentTimeMillis())
+                },
+                SQLiteDatabase.CONFLICT_REPLACE
+            )
+        } else {
+            db.writableDatabase.delete("bookmark", "article_uid = ?", arrayOf(uid))
+        }
+    }
+
+    // -------------------------------------------------------------------- busca
+
+    suspend fun search(query: String, scopeNormUid: String?, exact: Boolean): List<SearchHit> =
+        withContext(Dispatchers.IO) {
+            val q = query.trim()
+            if (q.length < 2) return@withContext emptyList()
+
+            val numberMatch = Regex("""^(?:art\.?\s*)?(\d[\d.]*(?:-[A-Za-z])?)$""", RegexOption.IGNORE_CASE)
+                .find(q)
+            if (numberMatch != null && !exact) {
+                val number = numberMatch.groupValues[1].trimEnd('.')
+                return@withContext searchByNumber(number, scopeNormUid)
+            }
+
+            val match = FtsQuery.build(q, exact) ?: return@withContext emptyList()
+            val sql = buildString {
+                append(
+                    """
+                    SELECT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                           n.short_name, n.title
+                    FROM article_fts
+                    JOIN article a ON a.uid = article_fts.article_uid
+                    JOIN norm n ON n.uid = a.norm_uid
+                    WHERE article_fts MATCH ?
+                    """.trimIndent()
+                )
+                if (scopeNormUid != null) append(" AND a.norm_uid = ?")
+                append(" ORDER BY a.norm_uid, a.ord LIMIT 80")
+            }
+            val args = if (scopeNormUid != null) arrayOf(match, scopeNormUid) else arrayOf(match)
+
+            try {
+                db.readableDatabase.rawQuery(sql, args).use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            val article = cursor.toArticle()
+                            add(
+                                SearchHit(
+                                    article = article,
+                                    shortName = cursor.getString(7),
+                                    normTitle = cursor.getString(8),
+                                    snippet = snippet(article.text, q)
+                                )
+                            )
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+
+    private fun searchByNumber(number: String, scopeNormUid: String?): List<SearchHit> {
+        val sql = buildString {
+            append(
+                """
+                SELECT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title
+                FROM article a
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE a.number = ?
+                """.trimIndent()
+            )
+            if (scopeNormUid != null) append(" AND a.norm_uid = ?")
+            append(" ORDER BY n.title, a.ord LIMIT 40")
+        }
+        val args = if (scopeNormUid != null) arrayOf(number, scopeNormUid) else arrayOf(number)
+        return db.readableDatabase.rawQuery(sql, args).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val article = cursor.toArticle()
+                    add(
+                        SearchHit(
+                            article = article,
+                            shortName = cursor.getString(7),
+                            normTitle = cursor.getString(8),
+                            snippet = snippet(article.text, article.label)
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    private fun snippet(text: String, query: String): String {
+        val plain = text.replace("**", "")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        val terms = query.split(Regex("""\s+"""))
+            .map { it.trim('"', '.', ',', ';', ':', '(', ')') }
+            .filter { it.length >= 3 }
+            .distinct()
+
+        var index = -1
+        for (term in terms) {
+            val found = plain.indexOf(term, ignoreCase = true)
+            if (found >= 0 && (index < 0 || found < index)) index = found
+        }
+        if (index < 0) return if (plain.length <= 260) plain else plain.take(257) + "..."
+
+        val start = (index - 90).coerceAtLeast(0)
+        val end = (index + 170).coerceAtMost(plain.length)
+        val prefix = if (start > 0) "..." else ""
+        val suffix = if (end < plain.length) "..." else ""
+        return prefix + plain.substring(start, end).trim() + suffix
+    }
+
+    // ------------------------------------------------------------------ anotações
+
+    suspend fun notes(articleUid: String): List<Note> = withContext(Dispatchers.IO) {
+        db.readableDatabase.query(
+            "note", null, "article_uid = ?", arrayOf(articleUid), null, null, "updated_at DESC"
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.toNote()) }
+        }
+    }
+
+    suspend fun allNotes(): List<NoteWithContext> = withContext(Dispatchers.IO) {
+        db.readableDatabase.rawQuery(
+            """
+            SELECT nt.id, nt.article_uid, nt.body, nt.color, nt.created_at, nt.updated_at,
+                   a.label, n.short_name, n.title
+            FROM note nt
+            JOIN article a ON a.uid = nt.article_uid
+            JOIN norm n ON n.uid = a.norm_uid
+            ORDER BY nt.updated_at DESC
+            """.trimIndent(),
+            null
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        NoteWithContext(
+                            note = Note(
+                                id = cursor.getLong(0),
+                                articleUid = cursor.getString(1),
+                                body = cursor.getString(2),
+                                color = cursor.getString(3),
+                                createdAt = cursor.getLong(4),
+                                updatedAt = cursor.getLong(5)
+                            ),
+                            articleLabel = cursor.getString(6),
+                            shortName = cursor.getString(7),
+                            normTitle = cursor.getString(8)
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun addNote(articleUid: String, body: String, color: String): Long =
+        withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            db.writableDatabase.insert(
+                "note", null,
+                ContentValues().apply {
+                    put("article_uid", articleUid)
+                    put("body", body.trim())
+                    put("color", color)
+                    put("created_at", now)
+                    put("updated_at", now)
+                }
+            )
+        }
+
+    suspend fun deleteNote(id: Long) = withContext(Dispatchers.IO) {
+        db.writableDatabase.delete("note", "id = ?", arrayOf(id.toString()))
+    }
+
+    // -------------------------------------------------------------- leitura
+
+    suspend fun saveReading(normUid: String, articleUid: String) = withContext(Dispatchers.IO) {
+        db.writableDatabase.insertWithOnConflict(
+            "reading_state", null,
+            ContentValues().apply {
+                put("norm_uid", normUid)
+                put("article_uid", articleUid)
+                put("updated_at", System.currentTimeMillis())
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    suspend fun lastRead(): LastRead? = withContext(Dispatchers.IO) {
+        db.readableDatabase.rawQuery(
+            """
+            SELECT r.norm_uid, r.article_uid, r.updated_at, n.short_name, n.title, a.label
+            FROM reading_state r
+            JOIN norm n ON n.uid = r.norm_uid
+            LEFT JOIN article a ON a.uid = r.article_uid
+            ORDER BY r.updated_at DESC
+            LIMIT 1
+            """.trimIndent(),
+            null
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                LastRead(
+                    normUid = cursor.getString(0),
+                    articleUid = cursor.getString(1) ?: "",
+                    shortName = cursor.getString(3),
+                    normTitle = cursor.getString(4),
+                    articleLabel = cursor.getString(5) ?: "",
+                    updatedAt = cursor.getLong(2)
+                )
+            } else null
+        }
+    }
+
+    /** Linha do tempo oficial do Senado para a norma (asset gerado em tempo de build). */
+    suspend fun normTimeline(normUid: String): NormTimeline? = withContext(Dispatchers.IO) {
+        SenadoTimeline.load(context)[normUid]
+    }
+
+    /** Atos oficiais que alteraram este artigo, segundo os Dados Abertos do Senado. */
+    suspend fun officialEvents(normUid: String, articleNumber: String): List<LegalEvent> =
+        withContext(Dispatchers.IO) {
+            SenadoTimeline.load(context)[normUid]
+                ?.articles
+                ?.get(SenadoTimeline.key(articleNumber))
+                .orEmpty()
+        }
+
+    /**
+     * Eventos enriquecidos (tabela legal_event 1.6). Sem [articleNumber] retorna
+     * os eventos da norma; com ele, apenas os que apontam para aquele artigo.
+     */
+    suspend fun enrichedEvents(
+        normUid: String,
+        articleNumber: String? = null
+    ): List<LegalEvent> = withContext(Dispatchers.IO) {
+        val columns = arrayOf(
+            "e.event_id", "e.signed_at", "e.published_at", "e.operation",
+            "e.target_key", "e.target_label", "e.effective_from",
+            "COALESCE(e.norm_causa, '') AS event_norm", "e.note", "e.url"
+        )
+        val sql = buildString {
+            append("SELECT ").append(columns.joinToString(", ")).append(" FROM legal_event e")
+            if (articleNumber != null) append(" JOIN event_target t ON t.event_id = e.event_id")
+            append(" WHERE e.norm_uid = ?")
+            if (articleNumber != null) append(" AND t.target_key = ?")
+            append(" GROUP BY e.event_id")
+            append(" ORDER BY COALESCE(e.signed_at, e.effective_from, e.published_at, '') DESC")
+        }
+        val args = if (articleNumber == null) {
+            arrayOf(normUid)
+        } else {
+            arrayOf(normUid, SenadoTimeline.key(articleNumber))
+        }
+        db.readableDatabase.rawQuery(sql, args).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val signedAt = cursor.text("signed_at")
+                    val effectiveFrom = cursor.text("effective_from")
+                    val publishedAt = cursor.text("published_at")
+                    add(
+                        LegalEvent(
+                            date = signedAt ?: effectiveFrom ?: publishedAt.orEmpty(),
+                            norm = cursor.text("event_norm").orEmpty(),
+                            note = cursor.text("note").orEmpty(),
+                            url = cursor.text("url").orEmpty(),
+                            id = cursor.text("event_id").orEmpty(),
+                            signedAt = signedAt,
+                            publishedAt = publishedAt,
+                            operation = OperationKind.from(cursor.text("operation")),
+                            targetKey = cursor.text("target_key"),
+                            targetLabel = cursor.text("target_label")
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    /** Histórico de redações deste dispositivo, gerado em tempo de build. */
+    suspend fun history(articleUid: String): ArticleHistory? = withContext(Dispatchers.IO) {
+        LawVersions.history(context, articleUid)
+    }
+
+    suspend fun versions(articleUid: String): List<ArticleVersion> = withContext(Dispatchers.IO) {
+        db.readableDatabase.query(
+            "article_version", null, "article_uid = ?", arrayOf(articleUid),
+            null, null, "id ASC"
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        ArticleVersion(
+                            id = cursor.getLong(0),
+                            text = cursor.getString(2),
+                            hash = cursor.getString(3),
+                            capturedAt = cursor.getLong(4)
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    /** Histórico enriquecido do dispositivo, com todos os campos 1.6. */
+    suspend fun articleHistory(articleUid: String): List<LawVersion> = withContext(Dispatchers.IO) {
+        val columns = articleHistoryColumns()
+        db.readableDatabase.query(
+            "article_history", columns, "article_uid = ?", arrayOf(articleUid),
+            null, null, "sequence ASC"
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        LawVersion(
+                            sequence = cursor.intValue("sequence") ?: 0,
+                            kind = LawVersion.kindFrom(cursor.text("kind")),
+                            text = cursor.text("text"),
+                            effectiveFrom = cursor.text("effective_from"),
+                            effectiveTo = cursor.text("effective_to"),
+                            normCausa = cursor.text("norm_causa"),
+                            note = cursor.text("note"),
+                            source = cursor.text("source"),
+                            confidence = cursor.text("confidence"),
+                            publishedAt = cursor.text("published_at"),
+                            eventId = cursor.text("event_id"),
+                            eventDate = cursor.text("event_date"),
+                            signedAt = cursor.text("signed_at"),
+                            operation = OperationKind.from(cursor.text("operation")),
+                            targetKey = cursor.text("target_key"),
+                            targetLabel = cursor.text("target_label"),
+                            recoveryStatus = RecoveryStatus.from(cursor.text("recovery_status")),
+                            verification = cursor.text("verification").toVerification(),
+                            evidenceUrl = cursor.text("evidence_url"),
+                            previousText = cursor.text("previous_text"),
+                            nextText = cursor.text("next_text"),
+                            rationale = cursor.text("rationale"),
+                            effectsFrom = cursor.text("effects_from"),
+                            effectsTo = cursor.text("effects_to")
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    /** Nunca consulta colunas que não existem (DB v2 migrado, por exemplo). */
+    private fun articleHistoryColumns(): Array<String> {
+        val available = mutableSetOf<String>()
+        db.readableDatabase.rawQuery("PRAGMA table_info(article_history)", null).use { cursor ->
+            val index = cursor.getColumnIndex("name")
+            if (index >= 0) {
+                while (cursor.moveToNext()) available += cursor.getString(index)
+            }
+        }
+        return HistorySchema.ARTICLE_HISTORY_COLUMNS
+            .filter { it in available }
+            .toTypedArray()
+    }
+
+    suspend fun stats(): Stats = withContext(Dispatchers.IO) {
+        Stats(
+            norms = countRows("norm"),
+            articles = countRows("article"),
+            notes = countRows("note"),
+            retrieved = retrievedSnapshot()
+        )
+    }
+
+    /** Variante 1.6: todas as contagens são dinâmicas (nunca assume 8 normas). */
+    suspend fun statsDetailed(): HistoryStats = withContext(Dispatchers.IO) {
+        HistoryStats(
+            norms = countRows("norm"),
+            articles = countRows("article"),
+            notes = countRows("note"),
+            retrieved = retrievedSnapshot(),
+            events = countRows("legal_event"),
+            eventTargets = countRows("event_target"),
+            publications = countRows("publication"),
+            sourceDocuments = countRows("source_document"),
+            versions = countRows("article_history"),
+            validityPeriods = countRows("validity_period"),
+            verificationLogs = countRows("verification_log")
+        )
+    }
+
+    private fun countRows(table: String): Int =
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", null).use {
+            if (it.moveToFirst()) it.getInt(0) else 0
+        }
+
+    private fun retrievedSnapshot(): String =
+        db.readableDatabase.rawQuery(
+            "SELECT retrieved FROM norm WHERE retrieved != '' LIMIT 1", null
+        ).use { if (it.moveToFirst()) it.getString(0).orEmpty() else "" }
+
+    private fun normCount(): Int =
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM norm", null).use {
+            if (it.moveToFirst()) it.getInt(0) else 0
+        }
+
+    // ------------------------------------------------------------------- helpers
+
+    private fun Cursor.text(name: String): String? {
+        val index = getColumnIndex(name)
+        return if (index < 0 || isNull(index)) null else getString(index)
+    }
+
+    private fun Cursor.intValue(name: String): Int? {
+        val index = getColumnIndex(name)
+        return if (index < 0 || isNull(index)) null else getInt(index)
+    }
+
+    private fun Cursor.toNorm() = Norm(
+        uid = getString(getColumnIndexOrThrow("uid")),
+        title = getString(getColumnIndexOrThrow("title")),
+        shortName = getString(getColumnIndexOrThrow("short_name")),
+        type = getString(getColumnIndexOrThrow("type")),
+        date = getString(getColumnIndexOrThrow("date")).orEmpty(),
+        status = getString(getColumnIndexOrThrow("status")).orEmpty(),
+        ementa = getString(getColumnIndexOrThrow("ementa")).orEmpty(),
+        source = getString(getColumnIndexOrThrow("source")).orEmpty(),
+        citation = getString(getColumnIndexOrThrow("citation")).orEmpty(),
+        retrieved = getString(getColumnIndexOrThrow("retrieved")).orEmpty(),
+        articleCount = getInt(getColumnIndexOrThrow("article_count"))
+    )
+
+    private fun Cursor.toArticle() = Article(
+        uid = getString(getColumnIndexOrThrow("uid")),
+        normUid = getString(getColumnIndexOrThrow("norm_uid")),
+        label = getString(getColumnIndexOrThrow("label")),
+        number = getString(getColumnIndexOrThrow("number")),
+        ord = getInt(getColumnIndexOrThrow("ord")),
+        divisionPath = getString(getColumnIndexOrThrow("division_path")).orEmpty(),
+        text = getString(getColumnIndexOrThrow("text")).orEmpty()
+    )
+
+    private fun Cursor.toNote() = Note(
+        id = getLong(getColumnIndexOrThrow("id")),
+        articleUid = getString(getColumnIndexOrThrow("article_uid")),
+        body = getString(getColumnIndexOrThrow("body")),
+        color = getString(getColumnIndexOrThrow("color")),
+        createdAt = getLong(getColumnIndexOrThrow("created_at")),
+        updatedAt = getLong(getColumnIndexOrThrow("updated_at"))
+    )
+
+    private fun sha1(text: String): String =
+        MessageDigest.getInstance("SHA-1")
+            .digest(text.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+}
