@@ -1,0 +1,252 @@
+[
+  {
+    "arquivo": "00aa2a6c64cbaaf91259c8804a7e2bcdf3484177.html",
+    "esperado": "COMPLEXA_MESES",
+    "trecho": "Esta Lei entra em vigor no 1º (primeiro) dia do 6º (sexto) mês após a sua publicação."
+  },
+  {
+    "arquivo": "0184e6a4d2aa6af9336418e1e8c63b60d3150434.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "031196519730c7befcffbb2707f2d6004328d04f.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor 180 (cento e oitenta) dias após a data de sua publicação."
+  },
+  {
+    "arquivo": "03613c641a5fdbc88ce73824eb6e1af00ec891ec.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "042c8c03ed35e39341a8b93dc22aeaa0bd9c5384.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "09453dc18a16ffce64f08f80cd3d053f90229064.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "0a32ce7e6fe0e730a6da482135b9fcde8110473b.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação ."
+  },
+  {
+    "arquivo": "0c7b7b57914229140b4be33e566b2cabc3f5725c.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data da sua publicação."
+  },
+  {
+    "arquivo": "0e3844dfa7127d255e69ecd5e43a4be10acce69f.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor após decorridos cento e cinquenta dias de sua publicação oficial."
+  },
+  {
+    "arquivo": "103eff75968f221a056bd782e366fcdf5430a3ca.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "136814ac41b7e7e9d3534d5080b40c58a90ee900.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor 90 (noventa) dias após a data de sua publicação."
+  },
+  {
+    "arquivo": "158982c8a3da9e1aaa5004646f8531d3dd098a11.html",
+    "esperado": "RESSALVA",
+    "trecho": "Esta Emenda Constitucional entra em vigor na data de sua publicação, exceto quanto à alteração do art."
+  },
+  {
+    "arquivo": "18f3b8f76689f690cf955a52c1b19effd4272ba6.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "1a165638e36ba94db3db1c51e4fe9b5c92bbcbec.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "1d30fab9cc25cb6214600ba19c4dbfa945e2a387.html",
+    "esperado": "RESSALVA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação, exceto: I - os arts."
+  },
+  {
+    "arquivo": "1dc4780f1d08c0f00644d9f6749717c0de2168be.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "230d64178171c5b360d95aeccd2423f0a025e9b7.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "2403cd49a30bd548d84d9cf20cd49b32c4f966b2.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor no prazo de sessenta dias da sua publicação."
+  },
+  {
+    "arquivo": "254f76cf4f67b2a26671b91e60b29985bd026bfd.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "28fdbaf1ad8b34f6412afda4112f4e2b7bbdd12a.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "2a1a8ba555498a2d893a450a450cacf8c78be35d.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "2aae9b7605da716db29c26b516537bb074dc4989.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor 60 (sessenta) dias após a data de sua publicação oficial."
+  },
+  {
+    "arquivo": "3123cce5d47757dee2bcff84ca80da136afb65ee.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "31939d46ec9381148656995ae542b86e294934f4.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "32436383b1d515d2dc0d0bad4116f08657684927.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "33d04b94c2364737b704072e6f3fdd67194e8bdc.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor após decorridos 45 (quarenta e cinco) dias de sua publicação oficial."
+  },
+  {
+    "arquivo": "33e6037df9a7175af5a63f589ac4d8da79aa4b0e.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "36e75a8d66030e681161f8e6b31bd48f56e97320.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "37855a9dc50f81cf3a54a8bf57a18d4f63b228b0.html",
+    "esperado": "RESSALVA",
+    "trecho": "Esta Lei entra em vigor: I - (VETADO); II - na data de sua publicação, quanto aos demais dispositivos."
+  },
+  {
+    "arquivo": "38ae68f4895fb1bdc2334643e9b92803906f8d42.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "39c9dc03c50e820ec24b41b56a4f2215b516c420.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "3d20954c06fd9fe8c90134036bee2b838b43620a.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "3f919d200b2fa378c4b0996d219329b4ecf66a8d.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "3f9ddbfb06212d7dc9d4c1726b2d4d6877bc746d.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "4167aff75eada0f484dc958e5493772fdc0c0d12.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "431918c866aa0ec7ce5a87a323cd7e3dffe71ccf.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "438e5f235b1b566f421eedb420300235d4ea2da0.html",
+    "esperado": "PRAZO_ANOS",
+    "trecho": "Esta Lei entra em vigor após decorrido 1 (um) ano da data de sua publicação oficial Brasília, 20 de maio de 2014; 193º da Independência e 126º da República."
+  },
+  {
+    "arquivo": "46822b8c905d9ef57959224b53dd046977ee783f.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "48df99fb3f9076499a128f7341939ef6380a59ac.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor cento e vinte dias após sua publicação."
+  },
+  {
+    "arquivo": "4b20bf90326d48ea0d7cf4a8d43608e745208a5d.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "4c584471fd4bb7dd6d415946a8ebf51ab128401a.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "4c77734a44457f30efd4dad5917fa8faabc339ef.html",
+    "esperado": "COMPLEXA_MESES",
+    "trecho": "Esta Lei entra em vigor: I - a partir do primeiro dia do quarto mês subsequente ao de sua publicação, em relação ao disposto no art."
+  },
+  {
+    "arquivo": "54f782b65a26ba28ce7bb70a04a9400ceb8a535a.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "55aa917e95f8fc95c66cb6ce175936e1b73581aa.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor decorridos 90 (noventa) dias da sua publicação, ressalvado o disposto no caput do art."
+  },
+  {
+    "arquivo": "55e8b534d11f98e79a35b8f545e5399c4977f82d.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "5819f09ff0062ed23e7eaa1ba69e783ba32bedb5.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor 60 (sessenta) dias após a data de sua publicação oficial."
+  },
+  {
+    "arquivo": "5af9eb36780b4f76bef1a25b8c24a92c1c63bf5a.html",
+    "esperado": "PRAZO_DIAS",
+    "trecho": "Esta Lei entra em vigor após decorridos cento e vinte dias de sua publicação oficial."
+  },
+  {
+    "arquivo": "5b15ea55c409e1e6044d7e836fa73787e056467f.html",
+    "esperado": "RESSALVA",
+    "trecho": "Esta Lei entra em vigor: I - (VETADO); II - na data de sua publicação, para os demais artigos."
+  },
+  {
+    "arquivo": "5c8432fbcf3b124d44cede105d796e7e5a88f6cd.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  },
+  {
+    "arquivo": "5ffd312515976bca85745e8b74c28eec1a5da01f.html",
+    "esperado": "IMEDIATA",
+    "trecho": "Esta Lei entra em vigor na data de sua publicação."
+  }
+]

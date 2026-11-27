@@ -11,6 +11,8 @@ tools/raw_cache/
 tools/state/*
 !tools/state/matching_c_summary.json
 !tools/state/quarentina_c.json
+!tools/state/vigencia_controle_d.json
+!tools/state/vigencia_d_summary.json
 tools/senado_cache/
 tools/atos_cache/
 dist/*.apk

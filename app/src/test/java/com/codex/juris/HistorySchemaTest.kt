@@ -6,12 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Testes puros do esquema v3 (sem Android/SQLite runtime). */
+/** Testes puros do esquema v3/v4 (sem Android/SQLite runtime). */
 class HistorySchemaTest {
 
     @Test
-    fun versaoDoBancoEhTres() {
-        assertEquals(3, HistorySchema.DB_VERSION)
+    fun versaoDoBancoEhQuatro() {
+        assertEquals(4, HistorySchema.DB_VERSION)
     }
 
     @Test
@@ -34,7 +34,8 @@ class HistorySchemaTest {
         val missing = HistorySchema.missingColumns(existing)
         assertEquals(
             listOf("event_date", "operation", "target_label", "verification", "evidence_url",
-                "previous_text", "next_text", "rationale", "effects_from", "effects_to"),
+                "previous_text", "next_text", "rationale", "effects_from", "effects_to",
+                "effective_basis"),
             missing
         )
         assertTrue(HistorySchema.missingColumns(HistorySchema.ARTICLE_HISTORY_COLUMNS).isEmpty())
@@ -64,7 +65,8 @@ class HistorySchemaTest {
         assertTrue(tables.getValue("verification_log").contains("source_reliability"))
         assertTrue(tables.getValue("verification_log").contains("date_reliability"))
         assertTrue(HistorySchema.CREATE_ARTICLE_HISTORY_V3.contains("effects_to TEXT"))
-        assertTrue(HistorySchema.CREATE_ARTICLE_HISTORY_V3.contains("PRIMARY KEY(article_uid, sequence)"))
+        assertTrue(HistorySchema.CREATE_ARTICLE_HISTORY_V4.contains("effective_basis TEXT"))
+        assertTrue(HistorySchema.CREATE_ARTICLE_HISTORY_V4.contains("PRIMARY KEY(article_uid, sequence)"))
     }
 
     @Test

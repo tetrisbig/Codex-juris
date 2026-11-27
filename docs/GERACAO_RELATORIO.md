@@ -163,7 +163,7 @@ nenhum `recoveryStatus` alterado.
 | C3 — vides do Senado | 30 versões `EVENT_ONLY` amostradas; redução média de candidatos 0,95 | `tools/connectors_senado.py`, fixture `senado_tipos_vide.json` |
 | C4 — reclassificação | 564 mismatches: 234 reenquadrados, 329 permanecem, 1 divergência de artigo | `tools/matching_c.py` |
 | C5 — quarentena | 330 dossiês em `tools/state/quarentina_c.json` e `docs/QUARENTINA_C.md` | relatório de quarentena |
-| C6 — promoção | 0 alterações em `history.json`; 3.670 / 34 / 2.652 statuses inalterados | `tools/matching_c.py` |
+| C6 — promoção | 0 alterações em `history.json`; 3.670 / 34 / 2.652 statuses inalterados | `tools/verify_phase_cd.py` |
 
 Rotas oficiais confirmadas na OpenAPI 3.1 do Senado
 (`https://legis.senado.leg.br/dadosabertos/v3/api-docs`): `legislacao/{codigo}`,
@@ -177,3 +177,55 @@ corrigido: predominantemente `caput` explícito contra `caput` implícito. O
 normalizador não inventa distinção onde o rótulo original não a traz.
 
 <!-- FIM METRICAS FASE C -->
+
+<!-- INICIO METRICAS FASE D -->
+## Métricas de geração — Fase D (v1.7)
+
+Execução determinística e limitada aos campos de vigência: texto, `normCausa` e
+`recoveryStatus` permanecem idênticos ao commit `6c16a61` (hash da projeção
+jurídica conferido por `tools/verify_phase_cd.py`).
+
+| Etapa | Resultado medido | Evidência |
+|---|---|---|
+| D1 — corpus real | 160 cláusulas em 153 atos HTML em `tools/atos_cache` | `docs/VIGENCIA_D_CLAUSULAS.md` |
+| D1 — recall | 154/160 classificadas (96,25%); 6 lacunas explícitas | `tools/state/vigencia_d_summary.json` |
+| D1 — controle manual | 50/50 (precisão 100%) sobre cláusulas reais | `tools/state/vigencia_controle_d.json` |
+| D2 — cálculo | 17 datas calculadas; 100% com rationale | `tools/vigencia_d.py` |
+| D2 — lacuna | 6.339 `UNKNOWN`, todos com motivo catalogado | `tools/state/vigencia_d_summary.json` |
+| D3 — esquema | `DB_VERSION = 4`, `effective_basis` por `ALTER TABLE ... ADD COLUMN` | `LawDatabase.kt`, `audit_sqlite.py` |
+| D4 — reconciliação | 6.356 versões com `effectiveBasis`; texto, `normCausa`, `recoveryStatus` e `recoveryDecision` inalterados | `tools/verify_phase_cd.py` |
+
+A reconciliação preencheu 16 `effectiveFrom` antes nulos e estendeu
+6.355 `rationale` com o motivo da vigência. Nenhum texto, norma causadora,
+`recoveryStatus` ou `recoveryDecision` foi alterado.
+
+**Por que só 17 datas?** Das 6.356 versões, 945 apontam para um ato em cache.
+Dessas, 922 têm cláusula de vigência reconhecível, mas **nenhuma data de
+publicação registrada** na versão, no evento oficial ou na URL de evidência.
+Sem publicação não há base para contar prazo; a ferramenta registra
+`UNKNOWN` + rationale em vez de inventar data a partir da assinatura ou do
+texto compilado. Outras 23 tinham publicação e cláusula: 16 renderam datas
+calculadas e 1 data manual da v1.6 foi preservada e rotulada.
+
+A presunção da LINDB (art. 1º — 45 dias após a publicação, salvo disposição
+contrária) foi implementada com **restrição documental**: só se aplica quando
+o ato está em cache e não contém cláusula de vigência. No corpus atual nenhum
+ato satisfez essa condição, então o contador de LINDB é zero — não foi
+aplicada presunção sem leitura do ato.
+
+O acesso a `tools/atos_cache/` é um **adapter somente-leitura de cache legado
+v1.6** (nome de arquivo `sha1(URL)`). A Fase D não grava nesse diretório; o
+cache cjhttp da v1.7 continua particionado por fonte e indexado por
+`sha256(URL)`.
+
+Casos-limite verificados: virada de ano (2024-12-15 + 45 dias = 2025-01-29),
+fim de mês (2024-01-31 + 1 mês = 2024-02-29) e 29/02 (2024-02-29 + 1 ano =
+2025-02-28). Ressalvas explícitas e expressões calendarísticas ambíguas
+suspendem o cálculo automático.
+
+Distribuição final de `effectiveBasis`: 17 `CALCULATED_FROM_CLAUSE`,
+6.339 `UNKNOWN`. Nenhuma data calculada é exibida como confirmada: a tela
+Comparar usa `EffectiveBasis.descricao()` e trata base ausente em assets
+antigos como `desconhecida`.
+
+<!-- FIM METRICAS FASE D -->

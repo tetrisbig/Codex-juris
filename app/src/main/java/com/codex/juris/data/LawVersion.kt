@@ -112,7 +112,9 @@ data class LawVersion(
     val nextText: String? = null,
     val rationale: String? = null,
     val effectsFrom: String? = null,
-    val effectsTo: String? = null
+    val effectsTo: String? = null,
+    /** Origem da data de vigência: calculada, confirmada por dispositivo ou desconhecida. */
+    val effectiveBasis: String? = null
 ) {
     val isCurrent: Boolean
         get() = effectiveTo == null && kind != VersionKind.ORIGINAL

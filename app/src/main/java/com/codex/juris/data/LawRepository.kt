@@ -288,6 +288,7 @@ class LawRepository private constructor(private val context: Context) {
                 putNullable("rationale", version.rationale)
                 putNullable("effects_from", version.effectsFrom)
                 putNullable("effects_to", version.effectsTo)
+                putNullable("effective_basis", version.effectiveBasis)
             },
             SQLiteDatabase.CONFLICT_REPLACE
         )
@@ -932,7 +933,8 @@ class LawRepository private constructor(private val context: Context) {
                             nextText = cursor.text("next_text"),
                             rationale = cursor.text("rationale"),
                             effectsFrom = cursor.text("effects_from"),
-                            effectsTo = cursor.text("effects_to")
+                            effectsTo = cursor.text("effects_to"),
+                            effectiveBasis = cursor.text("effective_basis")
                         )
                     )
                 }

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codex.juris.data.Article
 import com.codex.juris.data.ArticleVersion
+import com.codex.juris.data.EffectiveBasis
 import com.codex.juris.data.LawRepository
 import com.codex.juris.data.LawVersion
 import com.codex.juris.data.LegalEvent
@@ -87,6 +88,7 @@ private data class TimelineEntry(
     val signedAt: String?,
     val publishedAt: String?,
     val effectiveDate: String?,
+    val effectiveBasis: String?,
     val norm: String,
     val device: String?,
     val operation: String?,
@@ -269,6 +271,7 @@ private fun entryOf(event: LegalEvent?, version: LawVersion?, historyIndex: Int?
         signedAt = signed,
         publishedAt = published,
         effectiveDate = effective,
+        effectiveBasis = version?.effectiveBasis ?: version.stringField("effectiveBasis"),
         norm = norm,
         device = event.stringField("targetLabel") ?: version.stringField("targetLabel")
             ?: event.stringField("targetKey") ?: version.stringField("targetKey"),
@@ -1191,13 +1194,19 @@ private fun TimelineEventRow(
                 fontSize = 10.sp,
                 color = Cj.OnSurfaceVariant
             )
+            val vigorDescricao = EffectiveBasis.descricao(entry.effectiveDate, entry.effectiveBasis)
             Text(
                 "Vigência: ${
-                    entry.effectiveDate?.let(::displayDate) ?: "não confirmada"
-                }",
+                    entry.effectiveDate?.let(::displayDate) ?: "não informada"
+                } · $vigorDescricao",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (entry.effectiveDate == null) Cj.Secondary else Cj.Success
+                color = when {
+                    entry.effectiveDate.isNullOrBlank() -> Cj.Secondary
+                    EffectiveBasis.eCalculada(entry.effectiveBasis) -> Cj.Primary
+                    EffectiveBasis.eConfirmada(entry.effectiveBasis) -> Cj.Success
+                    else -> Cj.Secondary
+                }
             )
             Text(
                 entry.norm,

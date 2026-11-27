@@ -139,7 +139,7 @@ nenhum `recoveryStatus` mudado (3.670 `CONFIRMED_FULL`, 34 `CONFIRMED_PARTIAL`,
 | Tipos de declaração do Senado | 114 | catálogo `legislacao/tiposVide` |
 | Mismatches reclassificados | 564 | 234 reenquadrados, 329 permanecem, 1 divergência de artigo |
 | Dossiês de quarentena | 330 | `docs/QUARENTINA_C.md` |
-| Alterações em `history.json` | 0 | verificadas por `tools/matching_c.py` |
+| Alterações em `history.json` | 0 | verificadas por `tools/verify_phase_cd.py` |
 
 **LexML (C2):** a documentação oficial (Parte 4 — Coleta de Metadados) confirma
 OAI-PMH e o esquema `lexml_oai.xsd`, mas não publica uma URL base viva do
@@ -156,3 +156,18 @@ redação: apenas reordena candidatos e registra a evidência no dossiê.
 **Subdivisões sem correspondência:** os 329 casos que permanecem não são
 declarados inexistentes — o texto compilado atual não prova inexistência
 histórica. Continuam em quarentena, com razão e evidência por item.
+
+## Adendo v4 — Fase D (vigência fundamentada, 27/11/2026)
+
+`history.json` passou de **1** para **17** datas de vigência com base
+documental explícita (`effectiveBasis = CALCULATED_FROM_CLAUSE`) e
+**6.339** versões com `UNKNOWN` + rationale. A reconciliação acrescentou
+somente `effectiveFrom`, `effectsFrom`, `effectiveBasis` e `rationale`:
+texto, `normCausa`, `recoveryStatus` e `recoveryDecision` são idênticos ao
+estado do commit `6c16a61` (verificação por hash de projeção).
+
+Motivos catalogados para `UNKNOWN`: 5.411 versões sem ato em cache, 922 com
+cláusula reconhecível mas sem publicação registrada, e 6 com cláusula não
+classificada. Nenhuma data foi derivada da assinatura do ato ou do texto
+compilado vigente. A tela Comparar distingue confirmada / calculada /
+desconhecida, inclusive para bases antigas que não trazem `effectiveBasis`.

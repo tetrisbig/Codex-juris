@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Auditoria real do SQLite: executa o SQL exato de LawDatabase.kt.
 
-Cria o banco v3 em memória, carrega timeline.json + history.json + assets,
-verifica FKs, índices, duplicatas, sequências e a migração v1 -> v3 sem DROP.
+Cria o banco v4 em memória, carrega timeline.json + history.json + assets,
+verifica FKs, índices, duplicatas, sequências e a migração v1 -> v4 sem DROP.
 """
 import json
 import re
@@ -24,11 +24,11 @@ for line in DB_SQL.splitlines():
     match = re.match(r'\s*"(CREATE INDEX IF NOT EXISTS [^"]+)"', line)
     if match:
         statements.append(match.group(1))
-# remove duplicatas exatas; para article_history prevalece a versão v3 (25 colunas)
+# remove duplicatas exatas; para article_history prevalece a versão v4 (26 colunas)
 statements = [
     sql for sql in dict.fromkeys(statements)
     if not (sql.lstrip().startswith("CREATE TABLE IF NOT EXISTS article_history(")
-            and "effects_to" not in sql)
+            and "effective_basis" not in sql)
 ]
 
 added_columns = re.search(
@@ -81,6 +81,7 @@ for uid, entry in history["entries"].items():
             version.get("recoveryStatus"), json.dumps(verification, ensure_ascii=False),
             version.get("evidenceUrl"), version.get("previousText"), version.get("nextText"),
             version.get("rationale"), version.get("effectsFrom"), version.get("effectsTo"),
+            version.get("effectiveBasis"),
         ))
         if version.get("effectiveFrom") or version.get("effectsFrom"):
             validity_rows.append((
@@ -95,7 +96,7 @@ for uid, entry in history["entries"].items():
             version.get("recoveryStatus"), version.get("operation"), "confirmada",
             version.get("recoveryStatus"), version.get("note"),
         ))
-db.executemany("INSERT INTO article_history VALUES(" + ",".join("?" * 25) + ")", version_rows)
+db.executemany("INSERT INTO article_history VALUES(" + ",".join("?" * 26) + ")", version_rows)
 db.executemany("INSERT INTO validity_period VALUES(" + ",".join("?" * 8) + ")", validity_rows)
 events = []
 targets = []
@@ -155,8 +156,18 @@ checks["eventos_sem_publicacao"] = count(
     "SELECT count(*) FROM legal_event WHERE published_at IS NULL OR published_at=''")
 checks["versoes_sem_texto"] = count(
     "SELECT count(*) FROM article_history WHERE text IS NULL OR text=''")
-checks["versoes_com_vigencia_confirmada"] = count(
+checks["versoes_com_data_de_vigencia"] = count(
     "SELECT count(*) FROM article_history WHERE effective_from IS NOT NULL")
+checks["versoes_com_vigencia_calculada"] = count(
+    "SELECT count(*) FROM article_history WHERE effective_basis LIKE 'CALCULATED_%'")
+checks["effective_basis_ausente"] = count(
+    "SELECT count(*) FROM article_history WHERE effective_basis IS NULL OR effective_basis=''")
+checks["vigencia_calculada_sem_rationale"] = count(
+    "SELECT count(*) FROM article_history WHERE effective_basis LIKE 'CALCULATED_%' "
+    "AND (rationale IS NULL OR rationale='')")
+checks["vigencia_sem_basis"] = count(
+    "SELECT count(*) FROM article_history WHERE effective_from IS NOT NULL "
+    "AND (effective_basis IS NULL OR effective_basis='')")
 checks["event_target_orfaos"] = count(
     "SELECT count(*) FROM event_target e LEFT JOIN legal_event l ON e.event_id=l.event_id "
     "WHERE l.event_id IS NULL")
@@ -205,9 +216,12 @@ checks["gate_publicacao"] = all((
     checks["recovery_status_ausente"] == 0,
     checks["recovery_status_invalido"] == 0,
     checks["versao_com_texto_sem_fonte"] == 0,
+    checks["effective_basis_ausente"] == 0,
+    checks["vigencia_calculada_sem_rationale"] == 0,
+    checks["vigencia_sem_basis"] == 0,
 ))
 
-# ---------- migração v1 -> v3 ----------
+# ---------- migração v1 -> v4 ----------
 legacy = sqlite3.connect(":memory:")
 legacy.execute("CREATE TABLE article_history(" +
                ",".join(f"{c} TEXT" for c in fr.__dict__.get("_BASE", [
@@ -226,6 +240,7 @@ checks["migracao"] = {
     "colunas_v3_presentes": all(
         c in {r[1] for r in legacy.execute("PRAGMA table_info(article_history)")}
         for c in added_columns),
+    "colunas_v4_presentes": "effective_basis" in added_columns,
     "texto_preservado": legacy.execute(
         "SELECT text FROM article_history").fetchone()[0] == "texto antigo",
     "nota_preservada": legacy.execute("SELECT text FROM note WHERE id='n1'").fetchone()[0]

@@ -120,7 +120,8 @@ internal fun JSONObject.toLawVersion(): LawVersion = LawVersion(
     nextText = optText("nextText"),
     rationale = optText("rationale"),
     effectsFrom = optText("effectsFrom"),
-    effectsTo = optText("effectsTo")
+    effectsTo = optText("effectsTo"),
+    effectiveBasis = optText("effectiveBasis")
 )
 
 private fun JSONObject.toVerification(): VersionVerification? {

@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 3
+    const val DB_VERSION = 4
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -20,11 +20,11 @@ internal object HistorySchema {
         "norm_causa", "note", "source", "confidence", "published_at"
     )
 
-    /** Colunas acrescentadas em v3 — todas nullable para preservar dados antigos. */
+    /** Colunas acrescentadas em v3/v4 — todas nullable para preservar dados antigos. */
     val ARTICLE_HISTORY_ADDED_COLUMNS: List<String> = listOf(
         "event_id", "event_date", "signed_at", "operation", "target_key", "target_label",
         "recovery_status", "verification", "evidence_url", "previous_text", "next_text",
-        "rationale", "effects_from", "effects_to"
+        "rationale", "effects_from", "effects_to", "effective_basis"
     )
 
     val ARTICLE_HISTORY_COLUMNS: List<String>
@@ -85,6 +85,39 @@ internal object HistorySchema {
             rationale TEXT,
             effects_from TEXT,
             effects_to TEXT,
+            PRIMARY KEY(article_uid, sequence)
+        )
+    """.trimIndent()
+
+    /** Instalação nova v4: mesma tabela v3 + effective_basis (Fase D). */
+    val CREATE_ARTICLE_HISTORY_V4: String = """
+        CREATE TABLE IF NOT EXISTS article_history(
+            article_uid TEXT NOT NULL,
+            sequence INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            text TEXT NOT NULL,
+            effective_from TEXT,
+            effective_to TEXT,
+            norm_causa TEXT,
+            note TEXT,
+            source TEXT,
+            confidence TEXT,
+            published_at TEXT,
+            event_id TEXT,
+            event_date TEXT,
+            signed_at TEXT,
+            operation TEXT,
+            target_key TEXT,
+            target_label TEXT,
+            recovery_status TEXT,
+            verification TEXT,
+            evidence_url TEXT,
+            previous_text TEXT,
+            next_text TEXT,
+            rationale TEXT,
+            effects_from TEXT,
+            effects_to TEXT,
+            effective_basis TEXT,
             PRIMARY KEY(article_uid, sequence)
         )
     """.trimIndent()
@@ -250,8 +283,8 @@ class LawDatabase(context: Context) :
             """.trimIndent()
         )
 
-        // Instalação nova já nasce com todas as colunas 1.6.
-        db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_V3)
+        // Instalação nova já nasce com todas as colunas 1.7 (inclusive Fase D).
+        db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_V4)
         db.execSQL("CREATE INDEX idx_article_history_uid ON article_history(article_uid)")
 
         db.execSQL(
@@ -308,6 +341,10 @@ class LawDatabase(context: Context) :
                 db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_BASE)
                 addMissingArticleHistoryColumns(db)
                 createV3Objects(db)
+            }
+            if (oldVersion < 4) {
+                // Fase D: ADD COLUMN apenas; effective_basis nunca remove coluna antiga.
+                addMissingArticleHistoryColumns(db)
             }
             db.setTransactionSuccessful()
         } finally {
