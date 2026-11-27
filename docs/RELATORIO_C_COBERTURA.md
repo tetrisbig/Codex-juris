@@ -54,3 +54,74 @@ Ela descreve documentação recuperada, não correção jurídica.
   vigente foi obtida da Normas.leg.br e a substituição está declarada no
   frontmatter. Nenhuma redação intermediária foi inferida.
 - Texto compilado vigente nunca é apresentado como redação intermediária.
+
+---
+
+# Adendo v2 — Fase B (27/11/2026)
+
+Os números da v1.6 acima **permanecem inalterados**: a Fase B não promoveu
+nenhuma redação nem alterou `recoveryStatus`. O que muda é a *explicitação
+documental*: cada uma das 2.652 versões `EVENT_ONLY` passou a carregar um
+`recoveryDecision` com motivo, fonte, data do ato e URL considerada. As contagens
+vêm de `tools/verify_phase_b.py` e `tools/recovery_b.py`; nenhuma é estimativa.
+
+## Decisão por norma (versões `EVENT_ONLY`)
+
+| Norma | Anteriores 2020 | Janela expirada | Janela indisponível | Sem URL | Total | Cobertura |
+|---|---:|---:|---:|---:|---:|---:|
+| CLT | 615 | 34 | 0 | 400 | 1.049 | 100% |
+| CF/88 | 204 | 40 | 5 | 0 | 249 | 100% |
+| CTB | 146 | 113 | 0 | 0 | 259 | 100% |
+| CP | 129 | 73 | 0 | 53 | 255 | 100% |
+| CC | 97 | 54 | 0 | 0 | 151 | 100% |
+| ECA | 105 | 20 | 12 | 0 | 137 | 100% |
+| CDC | 102 | 2 | 1 | 0 | 105 | 100% |
+| CPP | 81 | 13 | 0 | 5 | 99 | 100% |
+| LIA | 59 | 28 | 0 | 0 | 87 | 100% |
+| LGPD | 56 | 26 | 0 | 0 | 82 | 100% |
+| LEP | 30 | 16 | 0 | 0 | 46 | 100% |
+| CTN | 17 | 9 | 15 | 0 | 41 | 100% |
+| LD | 37 | 1 | 0 | 0 | 38 | 100% |
+| NLL | 0 | 19 | 0 | 0 | 19 | 100% |
+| EPI | 12 | 1 | 0 | 0 | 13 | 100% |
+| CPC | 7 | 4 | 0 | 0 | 11 | 100% |
+| LMP | 2 | 2 | 0 | 0 | 4 | 100% |
+| LJE | 1 | 2 | 0 | 0 | 3 | 100% |
+| LAI | 0 | 2 | 0 | 0 | 2 | 100% |
+| LINDB | 2 | 0 | 0 | 0 | 2 | 100% |
+| **Total** | **1.702** | **459** | **33** | **458** | **2.652** | **100%** |
+
+Significado das decisões:
+
+- `ANTERIOR_2020_COLECOES_HISTORICAS` — ato anterior à janela do INLABS;
+  depende das coleções históricas (página oficial apontada pelo INLABS
+  respondeu HTTP 502 em 27/11/2026).
+- `INLABS_JANELA_EXPIRADA_COLECOES_HISTORICAS` — ato pós-2020, mas fora da
+  janela de 120 dias do INLABS; mesmo destino documental acima.
+- `JANELA_INLABS_FONTE_INDISPONIVEL` — dentro da janela, mas o login/download
+  retornou “Sistema em Manutenção” e a credencial não estava disponível.
+- `SEM_URL_REGISTRADA` — o evento da v1.6 não traz URL de publicação; a decisão
+  registra a ausência em vez de escolher uma fonte arbitrária.
+
+## Cobertura dos 469 atos sem documento
+
+Todos os **469 atos** da linha de base v1.6 receberam decisão: 356 anteriores a
+2020, 19 com janela expirada, 93 sem URL e 1 na janela com fonte indisponível.
+O resumo `atosPendentes: 662` de `recovery_b.py` conta nomes distintos de
+`normCausa` (inclui variações de redação do mesmo ato); a verificação usa a
+lista exata do `baseline_v17.py` para evitar contagem inflada.
+
+## Tentativas e resultado
+
+| Métrica | Valor |
+|---|---:|
+| URLs sondadas no DOU | 3 |
+| HTTP 200 no DOU | 3 (frameset com PDF/captcha — sem texto) |
+| Registros em `recoveryAttempts` | 4 (3 URLs, uma repetida em outra entrada) |
+| Edições INLABS baixadas | 0 |
+| Redações promovidas / `recoveryStatus` alterado | 0 |
+| `normMismatch` | 0 |
+
+A lacuna continua explícita: **nenhuma redação foi inventada** para cobrir os
+2.652 eventos sem texto. A recuperação efetiva depende de coleções históricas
+acessíveis e/ou credencial INLABS válida, registradas como pendência.

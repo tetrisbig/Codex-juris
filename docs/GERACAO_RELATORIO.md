@@ -80,3 +80,72 @@
 A Fase A entrega infraestrutura, não cobertura nova: a igualdade dos contadores é o resultado esperado e impede atribuir ganho que não aconteceu.
 
 <!-- FIM METRICAS V1.7 -->
+
+<!-- INICIO METRICAS FASE B -->
+
+## Métricas de geração — Fase B (v1.7)
+
+- Execução registrada em `tools/state/recovery_b_summary.json`.
+- Sonda crua em `tools/state/recovery_probe.json` (`executadoEm` 2026-11-27T17:57:23Z).
+- Todos os números abaixo vêm de `tools/recovery_b.py`, `tools/baseline_v17.py`
+  e `tools/verify_phase_b.py`. Nenhum é estimativa.
+
+### Estado das fontes (confirmado em 27/11/2026)
+
+| Fonte | Rota usada | Resultado observado | Consequência |
+|---|---|---|---|
+| INLABS | `POST /logar.php` e `GET /index.php?p=…&dl=…-DO1.zip` (script oficial da Imprensa Nacional) | home 200; login/download 404 com “Sistema em Manutenção”; credencial não presente no ambiente | janela corrente não coletada |
+| Consulta DOU | URL já registrada nos eventos (`pesquisa.in.gov.br/.../visualiza/index.jsp`) | 3 sondas: HTTP 200, páginas de ~1,1 KB | páginas são *frameset* com visualizador de PDF e captcha; sem texto extraível |
+| Coleções históricas | página de Dados Abertos apontada pela própria home do INLABS | `www.in.gov.br/.../base-de-dados` respondeu 502 | pendência anterior a 2020 permanece |
+
+### Decisão documental — 100% das pendências
+
+| Abrangência | Total | Com `recoveryDecision` | Sem decisão |
+|---|---:|---:|---:|
+| Versões `EVENT_ONLY` | 2.652 | 2.652 | 0 |
+| Atos sem documento da linha de base v1.6 | 469 | 469 | 0 |
+
+Distribuição das decisões por versão:
+
+| Decisão | Versões |
+|---|---:|
+| `ANTERIOR_2020_COLECOES_HISTORICAS` | 1.702 |
+| `INLABS_JANELA_EXPIRADA_COLECOES_HISTORICAS` | 459 |
+| `SEM_URL_REGISTRADA` | 458 |
+| `JANELA_INLABS_FONTE_INDISPONIVEL` | 33 |
+
+Distribuição dos 469 atos da linha de base: 356 anteriores a 2020,
+19 pós-2020 com janela expirada, 93 sem URL registrada e 1 dentro da janela
+com fonte indisponível. O resumo do `recovery_b.py` agrupa por `normCausa` e
+por isso mostra 662 nomes distintos/33 versões na janela; a cobertura dos
+**469 atos do baseline** é verificada separadamente por `verify_phase_b.py`.
+
+### Tentativas e recuperação
+
+| Métrica | Valor |
+|---|---:|
+| Registros em `recoveryAttempts` | 4 (3 URLs distintas; 1 repetida em outra entrada) |
+| Páginas DOU com HTTP 200 (frameset/captcha) | 3 |
+| Edições INLABS baixadas | 0 |
+| Redações promovidas | 0 |
+| `normMismatch` | 0 |
+| Alteração em `recoveryStatus` | nenhuma (3.670 / 34 / 2.652) |
+
+Zero recuperação é o resultado correto desta execução: a fonte de texto
+integral não entregou documento e a barreira da v1.6 foi mantida.
+
+### Parser B3 (validação com fixtures reais)
+
+| Caso | Fixture | Resultado |
+|---|---|---|
+| Edição DO1 real (`id=50000041`) | `dou_article_do1.xml` | 1 matéria, `Art. 1º` e vigência `IMEDIATA` extraídos |
+| `Ficam revogadas… § 3º do artigo 899` | `revogacao_ficam.txt` | `FICA_REVOGADO` / `DISPOSITIVO`, com offset |
+| `Revogam-se: I – (VETADO); II – a Lei nº 6.575` | `revogacao_lista.txt` | `LISTA`, `contemVeto=true` |
+| `Revogam-se as disposições em contrário` | `revogacao_disposicoes.txt` | `DISPOSICOES_CONTRARIAS` |
+| `(Revogado pela Lei nº …)` | teste inline | `ruido=true`, não promovido |
+| `após decorridos cento e cinquenta dias` | `vigencia_prazo.txt` | `PRAZO_DIAS = 150` |
+
+Round-trip ZIP→índice é determinístico (o ZIP de teste é montado a partir da
+matéria XML real; o formato ZIP não é dado jurídico).
+
+<!-- FIM METRICAS FASE B -->

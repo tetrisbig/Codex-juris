@@ -92,6 +92,7 @@ def compute() -> dict:
         "missingRecent": len(missing_recent),
         "missingOld": len(missing_old),
         "missingRecentList": missing_recent,
+        "missingActs": collected["missingActs"],
         "revocationsWithoutText": sum(revocations.values()),
         "revocationsReport": history["recovery"].get("revogacoesSemTexto", 0),
         "revocationsByNorm": dict(revocations.most_common()),
