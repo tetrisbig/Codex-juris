@@ -1,7 +1,16 @@
 *.iml
 .gradle
+.kotlin
 /local.properties
 /build
 /captures
 .externalNativeBuild
 .cxx
+**/__pycache__/
+tools/raw_cache/
+tools/state/
+tools/senado_cache/
+tools/atos_cache/
+dist/*.apk
+dist/*-src.zip
+dist/*-tudo.zip

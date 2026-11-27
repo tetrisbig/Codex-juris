@@ -17,9 +17,10 @@ import json
 import re
 import time
 import urllib.parse
-import urllib.request
 from datetime import datetime
 from pathlib import Path
+
+import cjhttp
 
 ROOT = Path(__file__).resolve().parent.parent
 LAWS = ROOT / "app/src/main/assets/laws"
@@ -55,16 +56,9 @@ LEGACY = {
 }
 
 
-def fetch_json(url: str):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "CodexJuris-build/1.6 (+offline vade mecum)",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=90) as response:
-        return json.loads(response.read().decode("utf-8"))
+def fetch_json(url: str, refresh: bool = False):
+    """Toda requisição passa pelo cliente padronizado (regra 11 da v1.7)."""
+    return cjhttp.fetch_json(url, source="senado-legis", refresh=refresh)
 
 
 def as_list(value):
@@ -124,12 +118,12 @@ def document_detail(tipo, numero, ano, refresh=False):
     query = {"tipo": tipo, "ano": ano}
     if numero:
         query["numero"] = numero
-    listing = fetch_json(f"{API}/lista.json?{urllib.parse.urlencode(query)}")
+    listing = fetch_json(f"{API}/lista.json?{urllib.parse.urlencode(query)}", refresh)
     documents = as_list((listing.get("ListaDocumento") or {}).get("documentos", {}).get("documento"))
     if not documents:
         raise RuntimeError(f"Senado não encontrou {tipo} {numero}/{ano}")
     doc_id = documents[0]["id"]
-    detail = fetch_json(f"{API}/{doc_id}")
+    detail = fetch_json(f"{API}/{doc_id}", refresh)
     CACHE.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(detail, ensure_ascii=False, indent=1), encoding="utf-8")
     return detail
@@ -371,7 +365,7 @@ def main():
     validate(result)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(result, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-    OUT.write_text(text, encoding="utf-8")
+    cjhttp.atomic_write(OUT, text)
     print(f"\n{OUT} ({OUT.stat().st_size / 1024:.1f} KB), {len(result['norms'])} normas")
 
 

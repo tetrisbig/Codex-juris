@@ -105,7 +105,9 @@ for uid, norm in timeline["norms"].items():
     for key, group in norm.get("articles", {}).items():
         for event in group:
             source_id = fr.normas_urn(event.get("norm") or "") or "senado"
-            sources[source_id] = event.get("norm") or ""
+            # A URL do evento é a evidência documental; quando não há URL, o
+            # rastro fica explicitamente vazio (não é inventado).
+            sources[source_id] = (event.get("norm") or "", event.get("url") or "")
             events.append((
                 event["id"], uid, event.get("targetKey"), event.get("targetLabel"),
                 event.get("operation"), event.get("signedAt"), event.get("publishedAt"),
@@ -119,7 +121,7 @@ for uid, norm in timeline["norms"].items():
                 event.get("publishedAt"), "DOU/Senado", None,
             ))
 db.executemany("INSERT OR IGNORE INTO source_document(id,name,url,kind) VALUES(?,?,?,'ato')",
-               [(key, name, "") for key, name in sources.items()])
+               [(key, name, url or "") for key, (name, url) in sources.items()])
 db.executemany("INSERT OR REPLACE INTO legal_event VALUES(" + ",".join("?" * 12) + ")", events)
 db.executemany("INSERT OR REPLACE INTO event_target VALUES(" + ",".join("?" * 6) + ")", targets)
 db.executemany("INSERT OR REPLACE INTO publication VALUES(" + ",".join("?" * 6) + ")", publications)
@@ -169,6 +171,41 @@ checks["versoes_duplicadas"] = count(
     "GROUP BY 1,2 HAVING count(*)>1)")
 checks["eventos_duplicados"] = count(
     "SELECT count(*) FROM (SELECT event_id FROM legal_event GROUP BY 1 HAVING count(*)>1)")
+
+# ---------- requisitos v1.7 (Fases A/G) ----------
+checks["recovery_status_ausente"] = count(
+    "SELECT count(*) FROM article_history WHERE recovery_status IS NULL OR recovery_status=''")
+checks["recovery_status_invalido"] = count(
+    "SELECT count(*) FROM article_history WHERE recovery_status NOT IN "
+    "('CONFIRMED_FULL','CONFIRMED_PARTIAL','EVENT_ONLY')")
+checks["source_document_sem_url"] = count(
+    "SELECT count(*) FROM source_document WHERE url IS NULL OR url=''")
+checks["publicacao_sem_url"] = count(
+    "SELECT count(*) FROM publication WHERE url IS NULL OR url=''")
+checks["versao_com_texto_sem_fonte"] = count(
+    "SELECT count(*) FROM article_history WHERE text IS NOT NULL AND text<>'' "
+    "AND (source IS NULL OR source='')")
+
+alter_statements = re.findall(r"ALTER\s+TABLE\s+\w+\s+(.+?)(?:\"|\)|$)", DB_SQL, re.I | re.S)
+checks["migracao_sem_drop"] = "DROP " not in DB_SQL.upper()
+checks["migracao_somente_add_column"] = all(
+    re.match(r"\s*ADD\s+COLUMN\b", stmt, re.I) for stmt in alter_statements
+)
+
+# Gate de publicação: nenhuma verificação abaixo pode passar com dado inventado.
+checks["gate_publicacao"] = all((
+    checks["foreign_key_check"] == [],
+    checks["integrity_check"] == "ok",
+    checks["eventos_sem_publicacao"] == 0,
+    checks["event_target_orfaos"] == 0,
+    checks["historico_com_evento_inexistente"] == 0,
+    checks["sequencias_descontiguas"] == 0,
+    checks["versoes_duplicadas"] == 0,
+    checks["eventos_duplicados"] == 0,
+    checks["recovery_status_ausente"] == 0,
+    checks["recovery_status_invalido"] == 0,
+    checks["versao_com_texto_sem_fonte"] == 0,
+))
 
 # ---------- migração v1 -> v3 ----------
 legacy = sqlite3.connect(":memory:")

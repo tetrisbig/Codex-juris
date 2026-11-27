@@ -142,3 +142,18 @@ montada sem operadores órfãos.
 - [Histórico de redações e princípios documentais](docs/HISTORICO_LEGISLATIVO.md)
 - [Relatório de geração e limitações medidas](docs/GERACAO_RELATORIO.md)
 - [Changelog](docs/CHANGELOG.md)
+
+## v1.7 — Fase A (fundação, sem promoção de dados)
+
+- `tools/cjhttp.py`: único cliente HTTP, com `sha256(URL)`, retry/backoff/jitter,
+  checkpoint, circuit breaker e log JSONL por execução.
+- `tools/connectors.py`: contrato único de conector; falha é traduzida em
+  `Documento.vazio`, nunca em exceção para o gerador.
+- [Linha de base medida](docs/BASELINE_V17.md): 469 atos sem documento
+  (20 de 2020 em diante), 261 revogações sem texto no JSON final e 564
+  subdivisões sem correspondência.
+- [Métricas por fonte](docs/GERACAO_RELATORIO.md#métricas-de-geração--fase-a-v17):
+  dry-run determinístico com fixtures reais; nenhuma requisição de rede.
+- Fixtures congeladas em `tools/tests/fixtures/` (origem e pendências em
+  `tools/tests/fixtures/README.md`).
+- A Fase A **não altera** os assets da v1.6: os contadores continuam iguais.

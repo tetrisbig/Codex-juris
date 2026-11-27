@@ -30,8 +30,9 @@ import html as _html
 import json
 import os
 import re
-import urllib.request
 from pathlib import Path
+
+import cjhttp
 
 ROOT = Path(__file__).resolve().parent.parent
 LAWS = ROOT / "app/src/main/assets/laws"
@@ -59,16 +60,36 @@ RECOVERY_UNVERIFIED = "UNVERIFIED"
 # Rede com snapshot determinístico
 # --------------------------------------------------------------------------- #
 
+def source_for(url: str) -> str:
+    """Classifica a fonte para logs, cache e circuit breaker."""
+    value = (url or "").lower()
+    if "normas.leg.br" in value:
+        return "normas-leg"
+    if "in.gov.br" in value or "imprensanacional" in value:
+        return "dou"
+    if "planalto.gov.br" in value:
+        return "planalto"
+    if "senado.leg.br" in value:
+        return "senado-legis"
+    if "camara.leg.br" in value:
+        return "camara-proposicoes"
+    if "lexml.gov.br" in value:
+        return "lexml"
+    return "outras"
+
+
 def fetch(url: str, timeout: int = int(os.environ.get("CJ_FETCH_TIMEOUT", "60"))) -> str:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
-            "Accept": "text/html,application/xhtml+xml",
-        },
+    """Busca HTML via cjhttp (regra 11); ``timeout`` é legado, agora usa env.
+
+    O parâmetro existe apenas para compatibilidade com chamadas internas da
+    1.6. Timeouts, retries e backoff são configurados por ``CJ_*`` em cjhttp.
+    """
+    result = cjhttp.fetch_bytes(
+        url, source=source_for(url), accept="text/html,application/xhtml+xml"
     )
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        return response.read().decode("latin-1")
+    if result.status != "OK":
+        raise RuntimeError(f"falha ao buscar {url}: {result.error or result.status}")
+    return result.text("latin-1")
 
 
 def cached_fetch(url: str, refresh: bool = False):
@@ -81,7 +102,7 @@ def cached_fetch(url: str, refresh: bool = False):
         text = fetch(url)
     except Exception:
         text = ""
-    path.write_text(text, encoding="latin-1")
+    cjhttp.atomic_write(path, text.encode("latin-1"))
     return text, False
 
 
@@ -489,9 +510,10 @@ def entry_for(norm_uid, key, article, events, original, source, report):
 def build_case_cc(norms, timeline, report):
     norm_uid = "urn:lex:br:federal:lei:2002-01-10;10406"
     source = norms[norm_uid]
-    original, later = original_parts(
-        segments(fetch(source["meta"]["source_original_page"])), "3", 2002
-    )
+    # Usa o mesmo snapshot determinístico do restante do gerador; a rede só é
+    # acionada por `--refresh`, nunca por uma regeneração comum.
+    page, _from_cache = cached_fetch(source["meta"]["source_original_page"])
+    original, later = original_parts(segments(page), "3", 2002)
     if not original or later:
         raise ValueError("Redação original do CC art. 3º não encontrada no Planalto.")
 
@@ -837,21 +859,19 @@ def normas_quotes(name: str, refresh: bool = False):
         except Exception:
             return {}, source
     try:
-        req = urllib.request.Request(
+        doc = cjhttp.fetch_json(
             f"https://normas.leg.br/api/public/normas?urn={urn}&&tipo_documento=maior-detalhe",
-            headers={"User-Agent": "CodexJuris-build/1.6", "Accept": "application/json"},
+            source="normas-leg", refresh=refresh,
         )
-        with urllib.request.urlopen(req, timeout=90) as response:
-            doc = json.loads(response.read().decode("utf-8"))
         if not doc.get("legislationIdentifier"):
             raise ValueError("norma não resolvida")
         quotes = parse_normas_document(doc, urn)
     except Exception:
         quotes = {}
     CACHE.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(
+    cjhttp.atomic_write(path, json.dumps(
         {"quotes": {"|".join(k): v for k, v in quotes.items()}}, ensure_ascii=False
-    ), encoding="utf-8")
+    ))
     return quotes, source
 
 
@@ -902,7 +922,60 @@ def is_revocation_clause(text: str) -> bool:
     return bool(REVOCATION_CLAUSE.match(text or ""))
 
 
-def enrich_with_acts(entries, timeline, refresh=False, limit=None):
+def collect_documents(names, refresh=False, checkpoint=None):
+    """Resolve documentos dos atos; usado pelo gerador e pelo baseline v1.7."""
+    sources = collections.Counter()
+    documents = {}
+    missing = []
+
+    def load(name):
+        # Retomada: o checkpoint guarda o resultado já processado do ato.
+        if checkpoint is not None and checkpoint.done(name):
+            saved = checkpoint.get(name) or {}
+            quotes = {
+                tuple(key.split("|")): value
+                for key, value in (saved.get("quotes") or {}).items()
+            }
+            return name, quotes, saved.get("source", ""), saved.get("kind", "")
+
+        quotes, source = normas_quotes(name, refresh)
+        if quotes:
+            result = (name, quotes, source, "normas.leg.br")
+        else:
+            result = (name, {}, "", "")
+            for url in act_urls(name):
+                page, _from_cache = cached_fetch(url, refresh)
+                if page and "passa a vigorar" in page.lower():
+                    try:
+                        result = (name, quote_candidates(page), url, "Planalto")
+                        break
+                    except Exception:
+                        break
+        if checkpoint is not None:
+            checkpoint.mark(name, {
+                "quotes": {"|".join(key): value for key, value in result[1].items()},
+                "source": result[2], "kind": result[3],
+            })
+        return result
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        for name, quotes, source, kind in pool.map(load, names):
+            documents[name] = (quotes, source, kind)
+            if quotes:
+                sources[kind] += 1
+            else:
+                missing.append(name)
+
+    return documents, {
+        "actsFetched": sum(1 for d in documents.values() if d[0]),
+        "actsMissing": len(missing),
+        "missingActs": missing,
+        "sources": dict(sources),
+        "errors": [f"redação não localizada: {name}" for name in missing[:40]],
+    }
+
+
+def enrich_with_acts(entries, timeline, refresh=False, limit=None, checkpoint=None):
     """Preenche versões event-only somente após validação documental."""
     acts = collections.Counter()
     for norm in (timeline.get("norms") or {}).values():
@@ -928,32 +1001,11 @@ def enrich_with_acts(entries, timeline, refresh=False, limit=None):
         "actsMissing": 0, "recovered": 0, "ambiguous": 0, "subdivisionMismatch": 0,
         "normMismatch": 0, "revogacoesSemTexto": 0, "sources": {}, "errors": [],
     }
-    sources = collections.Counter()
-    documents = {}
-
-    def load(name):
-        quotes, source = normas_quotes(name, refresh)
-        if quotes:
-            return name, quotes, source, "normas.leg.br"
-        for url in act_urls(name):
-            page, _from_cache = cached_fetch(url, refresh)
-            if page and "passa a vigorar" in page.lower():
-                try:
-                    return name, quote_candidates(page), url, "Planalto"
-                except Exception:
-                    break
-        return name, {}, "", ""
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
-        for name, quotes, source, kind in pool.map(load, names):
-            documents[name] = (quotes, source, kind)
-            if quotes:
-                report["actsFetched"] += 1
-                sources[kind] += 1
-            else:
-                report["actsMissing"] += 1
-                if len(report["errors"]) < 40:
-                    report["errors"].append(f"redação não localizada: {name}")
+    documents, collected = collect_documents(names, refresh, checkpoint)
+    report["actsFetched"] = collected["actsFetched"]
+    report["actsMissing"] = collected["actsMissing"]
+    report["sources"] = dict(collected["sources"])
+    report["errors"] = collected["errors"]
 
     for name in names:
         quotes, source, kind = documents.get(name) or ({}, "", "")
@@ -1014,7 +1066,6 @@ def enrich_with_acts(entries, timeline, refresh=False, limit=None):
                 )
                 report["recovered"] += 1
 
-    report["sources"] = dict(sources)
     return report
 
 
@@ -1090,20 +1141,13 @@ def write_report(entries, timeline, recovery, stats):
     ]
     if recovery["errors"]:
         lines += ["", "## Erros (amostra)", ""] + [f"- {e}" for e in recovery["errors"][:20]]
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    cjhttp.atomic_write(REPORT, "\n".join(lines) + "\n")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--refresh", action="store_true", help="refaz consultas HTTP")
-    parser.add_argument("--limit-acts", type=int, default=os.environ.get("CJ_LIMIT_ACTS"))
-    args = parser.parse_args()
-
-    norms = load_norms()
-    timeline = json.loads(TIMELINE.read_text(encoding="utf-8"))
-    report = {"duplicateEvents": 0}
+def build_entries(norms, timeline, refresh=False, report=None):
+    """Constrói as entradas no estado anterior ao enriquecimento por atos."""
+    report = report if report is not None else {}
     entries = {}
-
     cache_html = {}
     for norm_uid, norm in sorted(timeline.get("norms", {}).items()):
         source = norms.get(norm_uid)
@@ -1111,7 +1155,7 @@ def main():
             continue
         url = source["meta"].get("source_original_page")
         if url and url not in cache_html:
-            cache_html[url] = segments(cached_fetch(url, args.refresh)[0])
+            cache_html[url] = segments(cached_fetch(url, refresh)[0])
             if not cache_html[url]:
                 report.setdefault("errors", []).append(f"página original falhou: {url}")
 
@@ -1136,9 +1180,28 @@ def main():
 
     cc = build_case_cc(norms, timeline, report)
     entries[cc["articleUid"]] = cc
+    return entries
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refresh", action="store_true", help="refaz consultas HTTP")
+    parser.add_argument("--limit-acts", type=int, default=os.environ.get("CJ_LIMIT_ACTS"))
+    parser.add_argument(
+        "--resume", metavar="ID", default=None,
+        help="retoma atos já processados de tools/state/run-<ID>.json",
+    )
+    args = parser.parse_args()
+    checkpoint = cjhttp.Checkpoint(args.resume) if args.resume else None
+
+    norms = load_norms()
+    timeline = json.loads(TIMELINE.read_text(encoding="utf-8"))
+    report = {"duplicateEvents": 0}
+    entries = build_entries(norms, timeline, refresh=args.refresh, report=report)
 
     recovery = enrich_with_acts(
-        entries, timeline, refresh=args.refresh, limit=args.limit_acts
+        entries, timeline, refresh=args.refresh, limit=args.limit_acts,
+        checkpoint=checkpoint,
     )
     chain_texts(entries)
     stats = validate(entries)
@@ -1153,7 +1216,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     tmp = OUT.with_suffix(".json.tmp")
     text = json.dumps(output, ensure_ascii=False, indent=2, sort_keys=True)
-    tmp.write_text(text, encoding="utf-8")
+    cjhttp.atomic_write(tmp, text)
     parsed = json.loads(tmp.read_text(encoding="utf-8"))
     if not parsed.get("entries") or parsed["generatorVersion"] != GENERATOR_VERSION:
         raise ValueError("JSON gerado falhou na validação estrutural")

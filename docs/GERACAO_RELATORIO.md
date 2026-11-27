@@ -41,3 +41,42 @@
 - redação não localizada: Decreto-Lei nº 1.535 de 13/04/1977
 - redação não localizada: Lei nº 12.594 de 18/01/2012
 - redação não localizada: Lei nº 2.244 de 23/06/1954
+
+<!-- INICIO METRICAS V1.7 -->
+
+## Métricas de geração — Fase A (v1.7)
+
+- Dry-run offline com 6 fixtures, `run_id = fixtures-v17-a`.
+- Logs: `tools/state/logs/http-fixtures-v17-a.jsonl`.
+- Nenhuma requisição real foi feita neste dry-run; o cache usado foi temporário.
+
+| Fonte | Requisições | Cache hits | Falhas | Retentativas | Bytes | Duração (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| dou | 2 | 1 | 0 | 0 | 2236 | 1 |
+| lexml | 2 | 1 | 0 | 0 | 7936 | 3 |
+| planalto | 4 | 2 | 0 | 0 | 185640 | 4 |
+| senado-legis | 4 | 2 | 0 | 0 | 1317908 | 9 |
+
+### Tempo por fase
+
+- A1–A5 (coleta com fixtures): **17 ms** medidos no dry-run; tempo de CPU varia por máquina e não é dado jurídico.
+- A6 (geração deste relatório): incluído no total acima; nenhuma rede foi tocada.
+- Tokens de modelo: **0** — o pipeline é determinístico e não usa inferência para decidir redação, data ou cobertura.
+
+### Falhas por categoria
+
+- Nenhuma falha no dry-run.
+
+### Contadores antes/depois (Fase A não altera dados)
+
+| Métrica | Linha de base v1.6 | Estado atual |
+|---|---:|---:|
+| Atos sem documento | 469 | 469 |
+| Redações recuperadas | 668 | 668 |
+| Subdivisões sem correspondência | 564 | 564 |
+| Revogações sem texto (JSON final) | 261 | 261 |
+| `normMismatch` | 0 | 0 |
+
+A Fase A entrega infraestrutura, não cobertura nova: a igualdade dos contadores é o resultado esperado e impede atribuir ganho que não aconteceu.
+
+<!-- FIM METRICAS V1.7 -->
