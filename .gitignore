@@ -14,3 +14,5 @@ tools/atos_cache/
 dist/*.apk
 dist/*-src.zip
 dist/*-tudo.zip
+
+.worktrees/
