@@ -149,3 +149,31 @@ Round-trip ZIP→índice é determinístico (o ZIP de teste é montado a partir 
 matéria XML real; o formato ZIP não é dado jurídico).
 
 <!-- FIM METRICAS FASE B -->
+
+<!-- INICIO METRICAS FASE C -->
+## Métricas de geração — Fase C (v1.7)
+
+Execução **offline**: assets e fixtures locais; nenhuma redação promovida e
+nenhum `recoveryStatus` alterado.
+
+| Etapa | Resultado medido | Evidência |
+|---|---|---|
+| C1 — normalizador único | 3.909 rótulos distintos, 3.909 idempotentes, 0 sem chave, 261 colisões documentadas | `tools/target_normalizer.py`, `tools/state/matching_c_summary.json` |
+| C2 — LexML | `LACUNA_EXPLICITA`: a Parte 4 oficial descreve OAI-PMH, mas não publica URL base viva | `docs/RELATORIO_C_COBERTURA.md` (adendo v3) |
+| C3 — vides do Senado | 30 versões `EVENT_ONLY` amostradas; redução média de candidatos 0,95 | `tools/connectors_senado.py`, fixture `senado_tipos_vide.json` |
+| C4 — reclassificação | 564 mismatches: 234 reenquadrados, 329 permanecem, 1 divergência de artigo | `tools/matching_c.py` |
+| C5 — quarentena | 330 dossiês em `tools/state/quarentina_c.json` e `docs/QUARENTINA_C.md` | relatório de quarentena |
+| C6 — promoção | 0 alterações em `history.json`; 3.670 / 34 / 2.652 statuses inalterados | `tools/matching_c.py` |
+
+Rotas oficiais confirmadas na OpenAPI 3.1 do Senado
+(`https://legis.senado.leg.br/dadosabertos/v3/api-docs`): `legislacao/{codigo}`,
+`/urn`, `/lista`, `/tiposVide` ativos. As rotas `/materia/atualizadas` e
+correlatas estão `(DEPRECATED)` e foram substituídas por `/dadosabertos/processo`
+e `/dadosabertos/processo/{id}`; a substituição está registrada na `cobertura()`
+do conector. Limite declarado: HTTP 429 acima de 10 requisições/segundo.
+
+As 261 colisões do C1 são mantidas como **lacuna explícita**, não como erro
+corrigido: predominantemente `caput` explícito contra `caput` implícito. O
+normalizador não inventa distinção onde o rótulo original não a traz.
+
+<!-- FIM METRICAS FASE C -->

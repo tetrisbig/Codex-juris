@@ -36,7 +36,12 @@ as amostras são apenas leitura.
 ## Pendências de fixture (registradas, não inventadas)
 
 - **OAI-PMH do LexML:** a URL exata do serviço não foi confirmada nesta captura.
-  Consultar `https://projeto.lexml.gov.br/` (Parte 4) antes de implementar o conector.
+  A `Parte-4-Coleta-de-Metadados.pdf` (link oficial em
+  `https://projeto.lexml.gov.br/`) descreve o protocolo, o esquema
+  `lexml_oai.xsd` e um identificador de exemplo
+  (`oai:ssinf.senado.gov.br:njur/102415`), mas **não publica uma URL base viva**
+  do agregador. Nenhum endpoint será inventado; a integração fica como lacuna
+  explícita até confirmação em fonte oficial.
 - **Câmara v2:** fixture de proposições entrará com a Fase E, após conferência no swagger oficial.
 - **ZIP completo do INLABS:** o XML da matéria está congelado; o contêiner ZIP é
   montado nos testes a partir dele (o formato ZIP não é dado jurídico).

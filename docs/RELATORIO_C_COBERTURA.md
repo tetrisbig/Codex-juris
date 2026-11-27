@@ -125,3 +125,34 @@ lista exata do `baseline_v17.py` para evitar contagem inflada.
 A lacuna continua explícita: **nenhuma redação foi inventada** para cobrir os
 2.652 eventos sem texto. A recuperação efetiva depende de coleções históricas
 acessíveis e/ou credencial INLABS válida, registradas como pendência.
+
+## Adendo v3 — Fase C (matching reforçado, 27/11/2026)
+
+Execução **somente leitura** sobre `history.json`: nenhuma redação promovida,
+nenhum `recoveryStatus` mudado (3.670 `CONFIRMED_FULL`, 34 `CONFIRMED_PARTIAL`,
+2.652 `EVENT_ONLY`).
+
+| Item | Número | Interpretação |
+|---|---:|---|
+| Rótulos normalizados | 3.909 | idempotentes; 0 sem chave |
+| Colisões de chave | 261 | `caput` explícito × implícito; mantidas como lacuna, não resolvidas por inferência |
+| Tipos de declaração do Senado | 114 | catálogo `legislacao/tiposVide` |
+| Mismatches reclassificados | 564 | 234 reenquadrados, 329 permanecem, 1 divergência de artigo |
+| Dossiês de quarentena | 330 | `docs/QUARENTINA_C.md` |
+| Alterações em `history.json` | 0 | verificadas por `tools/matching_c.py` |
+
+**LexML (C2):** a documentação oficial (Parte 4 — Coleta de Metadados) confirma
+OAI-PMH e o esquema `lexml_oai.xsd`, mas não publica uma URL base viva do
+serviço. Inventar o endpoint violaria a regra de integridade; por isso a
+integração fica registrada como `LACUNA_EXPLICITA`, substituída temporariamente
+pelas declarações formais do Senado (`vides.vide[]`). A URL da URN
+`https://www.lexml.gov.br/urn/urn:lex:br:federal:lei:1990-09-11;8078` responde
+HTML sem JSON-LD/Schema.org útil — confirmado, sem relação formal extraível.
+
+**Senado (C3):** a amostra de 30 versões `EVENT_ONLY` usa as declarações oficiais
+para reduzir o espaço de candidatos em 95% em média. Isso **não** promove
+redação: apenas reordena candidatos e registra a evidência no dossiê.
+
+**Subdivisões sem correspondência:** os 329 casos que permanecem não são
+declarados inexistentes — o texto compilado atual não prova inexistência
+histórica. Continuam em quarentena, com razão e evidência por item.

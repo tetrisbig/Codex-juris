@@ -1,0 +1,175 @@
+{
+  "C1": {
+    "chavesColididas": 261,
+    "exemplosColisao": {
+      "A:10-A|P:C": [
+        "Art. 10-A",
+        "Art. 10-A, caput"
+      ],
+      "A:101|P:C": [
+        "Art. 101",
+        "Art. 101, caput"
+      ],
+      "A:102|P:C": [
+        "Art. 102",
+        "Art. 102, caput"
+      ],
+      "A:103|P:C": [
+        "Art. 103",
+        "Art. 103, caput"
+      ],
+      "A:104-A|P:C": [
+        "Art. 104-A",
+        "Art. 104-A, caput"
+      ]
+    },
+    "idempotentes": 3909,
+    "rotulosDistintos": 3909,
+    "semChave": 0
+  },
+  "C2": {
+    "lexmlOai": "LACUNA_EXPLICITA",
+    "motivo": "Parte 4 oficial descreve OAI-PMH, mas nao publica URL base viva",
+    "substitutoTemporario": "declaracoes oficiais do Senado (tiposVide/vides)",
+    "tiposDeclaracaoCatalogados": 114
+  },
+  "C3": {
+    "amostra": 30,
+    "reducaoMediaCandidatos": 0.95
+  },
+  "C4": {
+    "divergenciaArtigo": 1,
+    "permanecem": 329,
+    "reenquadrados": 234,
+    "total": 564
+  },
+  "C5": {
+    "dossies": 330
+  },
+  "C6": {
+    "alteracoesEmHistory": 0,
+    "recovery": {
+      "actsFetched": 264,
+      "actsMissing": 469,
+      "actsTotal": 733,
+      "ambiguous": 243,
+      "baseline": {
+        "actsFetched": 264,
+        "actsMissing": 469,
+        "actsTotal": 733,
+        "ambiguous": 243,
+        "origem": "v1.6",
+        "recovered": 668,
+        "revogacoesSemTexto": 193,
+        "subdivisionMismatch": 564
+      },
+      "bySource": {
+        "dou-consulta": {
+          "redacao": false,
+          "tentativas": 4
+        },
+        "inlabs": {
+          "disponivel": false,
+          "redacao": false
+        },
+        "normas.leg.br": {
+          "documentos": 241,
+          "redacao": true
+        },
+        "planalto": {
+          "documentos": 23,
+          "redacao": true
+        },
+        "senado": {
+          "eventos": true,
+          "redacao": false
+        }
+      },
+      "errors": [
+        "redação não localizada: Medida Provisória nº 905 de 11/11/2019",
+        "redação não localizada: Lei nº 7.209 de 11/07/1984",
+        "redação não localizada: Decreto-Lei nº 229 de 28/02/1967",
+        "redação não localizada: Lei nº 12.010 de 03/08/2009",
+        "redação não localizada: Lei nº 6.514 de 22/12/1977",
+        "redação não localizada: Decreto-Lei nº 8.740 de 19/01/1946",
+        "redação não localizada: Lei nº 13.874 de 20/09/2019",
+        "redação não localizada: Lei nº 12.403 de 04/05/2011",
+        "redação não localizada: Lei nº 11.719 de 20/06/2008",
+        "redação não localizada: Medida Provisória nº 808 de 14/11/2017",
+        "redação não localizada: Medida Provisória nº 869 de 27/12/2018",
+        "redação não localizada: Decreto-Lei nº 6.353 de 20/03/1944",
+        "redação não localizada: Decreto-Lei nº 925 de 10/10/1969",
+        "redação não localizada: Decreto-Lei nº 926 de 10/10/1969",
+        "redação não localizada: Lei nº 14.440 de 02/09/2022",
+        "redação não localizada: Lei nº 10.792 de 01/12/2003",
+        "redação não localizada: Medida Provisória nº 89 de 22/09/1989",
+        "redação não localizada: Decreto-Lei nº 1.535 de 13/04/1977",
+        "redação não localizada: Lei nº 12.594 de 18/01/2012",
+        "redação não localizada: Lei nº 2.244 de 23/06/1954",
+        "redação não localizada: Lei nº 12.015 de 07/08/2009",
+        "redação não localizada: Lei nº 12.619 de 30/04/2012",
+        "redação não localizada: Lei nº 12.971 de 09/05/2014",
+        "redação não localizada: Lei nº 5.442 de 24/05/1968",
+        "redação não localizada: Lei nº 6.386 de 09/12/1976",
+        "redação não localizada: Lei nº 8.072 de 25/07/1990",
+        "redação não localizada: Lei Complementar nº 104 de 10/01/2001",
+        "redação não localizada: Lei nº 11.106 de 28/03/2005",
+        "redação não localizada: Medida Provisória nº 1.153 de 29/12/2022",
+        "redação não localizada: Lei nº 10.695 de 01/07/2003",
+        "redação não localizada: Medida Provisória nº 881 de 30/04/2019",
+        "redação não localizada: Decreto-Lei nº 9.797 de 09/09/1946",
+        "redação não localizada: Lei nº 10.035 de 25/10/2000",
+        "redação não localizada: Medida Provisória nº 1.085 de 27/12/2021",
+        "redação não localizada: Medida Provisória nº 1.116 de 04/05/2022",
+        "redação não localizada: Medida Provisória nº 1.952-20 de 03/02/2000",
+        "redação não localizada: Decreto-Lei nº 8.737 de 19/01/1946",
+        "redação não localizada: Lei Complementar nº 143 de 17/07/2013",
+        "redação não localizada: Lei nº 10.097 de 19/12/2000",
+        "redação não localizada: Medida Provisória nº 873 de 01/03/2019"
+      ],
+      "normMismatch": 0,
+      "phases": {
+        "B": {
+          "atosPendentes": 662,
+          "atosPorDecisao": {
+            "ANTERIOR_2020_COLECOES_HISTORICAS": 464,
+            "INLABS_JANELA_EXPIRADA_COLECOES_HISTORICAS": 94,
+            "JANELA_INLABS_FONTE_INDISPONIVEL": 5,
+            "SEM_URL_REGISTRADA": 99
+          },
+          "decisoesPorVersao": {
+            "ANTERIOR_2020_COLECOES_HISTORICAS": 1702,
+            "INLABS_JANELA_EXPIRADA_COLECOES_HISTORICAS": 459,
+            "JANELA_INLABS_FONTE_INDISPONIVEL": 33,
+            "SEM_URL_REGISTRADA": 458
+          },
+          "executadoEm": "2026-11-27T18:03:05.014249+00:00",
+          "fase": "B",
+          "fonte": "tools/recovery_b.py",
+          "hoje": "2026-11-27",
+          "inlabsDisponivel": false,
+          "janelaInlabsDias": 120,
+          "recuperados": 0,
+          "sonda": "sonda limitada; nenhuma fonte foi martelada",
+          "tentativasRegistradas": 4,
+          "versoesPendentes": 2652
+        }
+      },
+      "recovered": 668,
+      "revogacoesSemTexto": 193,
+      "sources": {
+        "Planalto": 23,
+        "normas.leg.br": 241
+      },
+      "subdivisionMismatch": 564
+    },
+    "status": {
+      "CONFIRMED_FULL": 3670,
+      "CONFIRMED_PARTIAL": 34,
+      "EVENT_ONLY": 2652
+    }
+  },
+  "aprovado": true,
+  "executadoEm": "2026-11-27",
+  "modo": "offline (assets e fixtures locais; nenhuma promocao de redacao)"
+}

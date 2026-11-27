@@ -8,7 +8,9 @@
 .cxx
 **/__pycache__/
 tools/raw_cache/
-tools/state/
+tools/state/*
+!tools/state/matching_c_summary.json
+!tools/state/quarentina_c.json
 tools/senado_cache/
 tools/atos_cache/
 dist/*.apk
