@@ -1,0 +1,40 @@
+{
+  "executado_em": "2026-11-27T23:04:10.081714Z",
+  "aprovado": true,
+  "etapas": [
+    {
+      "etapa": "testes",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "OK"
+      ]
+    },
+    {
+      "etapa": "auditoria",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "verificacao_cd",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "manifest",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    }
+  ],
+  "publicado": false,
+  "motivo": "publicação exige revisão humana; nenhum remoto configurado neste loop"
+}

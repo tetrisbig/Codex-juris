@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.codex.juris.data.update.UpdateJson
+import com.codex.juris.data.update.UpdateVersions
 import org.json.JSONObject
 import java.security.MessageDigest
 
@@ -22,6 +24,15 @@ data class IngestState(
     val norms: Int = 0,
     val articles: Int = 0
 )
+
+/** Ponte testável entre o estado da ingestão e o resultado exigido pela OTA. */
+internal object ResultadoIngestao {
+    fun de(estado: IngestState): Result<Unit> = if (estado.error.isNullOrBlank()) {
+        Result.success(Unit)
+    } else {
+        Result.failure(IllegalStateException(estado.error))
+    }
+}
 
 class LawRepository private constructor(private val context: Context) {
 
@@ -56,16 +67,20 @@ class LawRepository private constructor(private val context: Context) {
         }
     }
 
-    suspend fun reingest() = withContext(Dispatchers.IO) {
+    suspend fun reingest(): Result<Unit> = withContext(Dispatchers.IO) {
         mutex.withLock {
             // Não apaga artigos nem versões: notas e favoritos continuam válidos,
             // e cada redação alterada vira uma nova linha em article_version.
+            // Os caches leem os mesmos arquivos; descartá-los evita UI com dados antigos.
+            LawVersions.clearCache()
+            SenadoTimeline.clearCache()
             ingestInternal()
+            ResultadoIngestao.de(_ingest.value)
         }
     }
 
     private fun ingestInternal() {
-        val names = context.assets.list("laws")?.sorted().orEmpty()
+        val names = listData("laws")
         if (names.isEmpty()) {
             _ingest.value = IngestState(done = true, error = "Nenhuma norma encontrada nos assets.")
             return
@@ -80,9 +95,8 @@ class LawRepository private constructor(private val context: Context) {
         try {
             writable.beginTransaction()
             names.forEachIndexed { index, name ->
-                val raw = context.assets.open("laws/$name")
-                    .bufferedReader(Charsets.UTF_8)
-                    .use { it.readText() }
+                val raw = readData("laws/$name")
+                    ?: throw IllegalStateException("Norma indisponível: $name")
                 val norm = LawParser.parse(name, raw)
                 insertNorm(writable, norm)
                 insertArticles(writable, norm)
@@ -205,7 +219,7 @@ class LawRepository private constructor(private val context: Context) {
      * `article_version` (capturas locais) nunca é tocada aqui.
      */
     private fun ingestHistory(db: SQLiteDatabase) {
-        val historyRaw = readAsset("lawversions/history.json")
+        val historyRaw = readData("lawversions/history.json")
         if (historyRaw != null) {
             try {
                 val entries = JSONObject(historyRaw).optJSONObject("entries")
@@ -244,6 +258,45 @@ class LawRepository private constructor(private val context: Context) {
         context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
     } catch (_: Exception) {
         null
+    }
+
+    /** G3: arquivos internos atualizados têm precedência; assets embutidos são a fábrica. */
+    private fun readData(path: String): String? = DataFiles.read(context, path)
+
+    private fun listData(diretorio: String): List<String> = DataFiles.list(context, diretorio)
+
+    /** Versão da base embarcada: usada apenas enquanto o usuário não recebeu uma OTA. */
+    fun versaoBase(): String? = try {
+        val bruto = readData("buildinfo.json") ?: return null
+        val raiz = UpdateJson.objeto(UpdateJson.parse(bruto))
+        val versao = raiz["data_version"] as? String ?: return null
+        if (UpdateVersions.valida(versao)) versao else null
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Tabela ADD-only: nunca altera esquema existente nem apaga registros. */
+    suspend fun registrarAtualizacao(
+        dataVersion: String,
+        arquivos: Int,
+        ok: Boolean = true,
+    ) = withContext(Dispatchers.IO) {
+        val db = db.writableDatabase
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS data_update_log(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                data_version TEXT NOT NULL,
+                files INTEGER NOT NULL,
+                applied_at INTEGER NOT NULL,
+                ok INTEGER NOT NULL
+            )
+        """.trimIndent())
+        db.insert("data_update_log", null, ContentValues().apply {
+            put("data_version", dataVersion)
+            put("files", arquivos)
+            put("applied_at", System.currentTimeMillis())
+            put("ok", if (ok) 1 else 0)
+        })
     }
 
     private fun ingestVersion(
@@ -333,7 +386,7 @@ class LawRepository private constructor(private val context: Context) {
 
     /** Eventos da timeline do Senado (vides e por artigo) na mesma tabela canônica. */
     private fun ingestTimeline(db: SQLiteDatabase) {
-        val raw = readAsset("senado/timeline.json") ?: return
+        val raw = readData("senado/timeline.json") ?: return
         val norms = JSONObject(raw).optJSONObject("norms") ?: return
         val keys = norms.keys()
         while (keys.hasNext()) {

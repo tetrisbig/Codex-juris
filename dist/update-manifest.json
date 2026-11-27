@@ -1,0 +1,120 @@
+{
+  "contract_version": 2,
+  "data_version": "1.7.0-20261127T221141Z",
+  "files": {
+    "laws/codigo-civil-lei-10406-2002.md": {
+      "sha256": "02f30e533422f8aed9566953b7a731642b3d2293de3c373f5646c8d799ee7137",
+      "size": 673262,
+      "url": "assets/laws/codigo-civil-lei-10406-2002.md"
+    },
+    "laws/codigo-de-defesa-do-consumidor-lei-8078-1990.md": {
+      "sha256": "2400a7ff803b2dd3823a1975cb889eeb0b359acc6bc3dd8bcf7d623a4f62f1d0",
+      "size": 88354,
+      "url": "assets/laws/codigo-de-defesa-do-consumidor-lei-8078-1990.md"
+    },
+    "laws/codigo-de-processo-civil-lei-13105-2015.md": {
+      "sha256": "39006ac91e7e93548cbdcbf167d69746f6b4d0ca45d5d81ffe19a27a193d910c",
+      "size": 613050,
+      "url": "assets/laws/codigo-de-processo-civil-lei-13105-2015.md"
+    },
+    "laws/codigo-de-processo-penal-del-3689-1941.md": {
+      "sha256": "780d5dc11cd2c6667f2f2cf3506fbef00a16ba88c42f2c71beb2178be6edf3c4",
+      "size": 402326,
+      "url": "assets/laws/codigo-de-processo-penal-del-3689-1941.md"
+    },
+    "laws/codigo-de-transito-brasileiro-lei-9503-1997.md": {
+      "sha256": "a036b3db19d7db64a19c9881979a4e17c7d3ee95bf4f72cbe047b63e649d0f2d",
+      "size": 327930,
+      "url": "assets/laws/codigo-de-transito-brasileiro-lei-9503-1997.md"
+    },
+    "laws/codigo-penal-del-2848-1940.md": {
+      "sha256": "3562e0e3c0ed4bb8a663f40a4c0e7694c199fa2a71babe1338a808537b139ebf",
+      "size": 284028,
+      "url": "assets/laws/codigo-penal-del-2848-1940.md"
+    },
+    "laws/codigo-tributario-nacional-lei-5172-1966.md": {
+      "sha256": "d6121510c8891d61523e5947f67110625b22f0906b8af5d6d6db26e7b1b0c99f",
+      "size": 151253,
+      "url": "assets/laws/codigo-tributario-nacional-lei-5172-1966.md"
+    },
+    "laws/consolidacao-das-leis-do-trabalho-clt-del-5452-1943.md": {
+      "sha256": "59106e488eed2be8ff895024b11d747519ebf90320c7f19e919b36d7ec8c8494",
+      "size": 656448,
+      "url": "assets/laws/consolidacao-das-leis-do-trabalho-clt-del-5452-1943.md"
+    },
+    "laws/constituicao-1988.md": {
+      "sha256": "1c9a24309a4e7dead57dc955e831219f4d438678744ea8a03e169e059840f96d",
+      "size": 717043,
+      "url": "assets/laws/constituicao-1988.md"
+    },
+    "laws/del-4657-1942.md": {
+      "sha256": "f3e5d2efaacdb9fc6bcd8326e8edaec0a52c8a4f95b6c02c1c2f66b146516526",
+      "size": 18885,
+      "url": "assets/laws/del-4657-1942.md"
+    },
+    "laws/estatuto-da-crianca-e-do-adolescente-lei-8069-1990.md": {
+      "sha256": "c80665245edd898664fc06fd9b65dab95477c4641865eb67de41f54b3460c033",
+      "size": 262635,
+      "url": "assets/laws/estatuto-da-crianca-e-do-adolescente-lei-8069-1990.md"
+    },
+    "laws/lei-10741-2003.md": {
+      "sha256": "0ea8da7255a600cd4c4eb1556cf621ee12236003b1b36e95d48191c530c5d019",
+      "size": 68626,
+      "url": "assets/laws/lei-10741-2003.md"
+    },
+    "laws/lei-11340-2006.md": {
+      "sha256": "a2cafd379d8657aa69badd7c9c05f3e5a3861190c1973a1017b14efccc0f0583",
+      "size": 46228,
+      "url": "assets/laws/lei-11340-2006.md"
+    },
+    "laws/lei-11343-2006.md": {
+      "sha256": "bc01de098ee172aa2607ebe18a3019dd53a34c8928e72d83340b2d146f9a2beb",
+      "size": 85130,
+      "url": "assets/laws/lei-11343-2006.md"
+    },
+    "laws/lei-12527-2011.md": {
+      "sha256": "895426f95dea935224220060e8043af59d1f2ed54e9ef6b3d4fc4e63a8d66bc8",
+      "size": 44973,
+      "url": "assets/laws/lei-12527-2011.md"
+    },
+    "laws/lei-13709-2018.md": {
+      "sha256": "14e45bad48dcf9be6352ee996a5474c7f69197befd893e007262a65939ee8a0a",
+      "size": 84205,
+      "url": "assets/laws/lei-13709-2018.md"
+    },
+    "laws/lei-14133-2021.md": {
+      "sha256": "6195cf3efc9bd6f76a174b61c388edd8fff8a30e91e3998773b11ac0175431ce",
+      "size": 285089,
+      "url": "assets/laws/lei-14133-2021.md"
+    },
+    "laws/lei-7210-1984.md": {
+      "sha256": "6316995ca31eaf3bcaae5fbf1fdd90b2c0344221e7a09492eaf4c92ecc57e480",
+      "size": 115113,
+      "url": "assets/laws/lei-7210-1984.md"
+    },
+    "laws/lei-8429-1992.md": {
+      "sha256": "2651ffae7403b6dc3c642a8ad76cd65bf95cfeef347d060123263095465a9b68",
+      "size": 60670,
+      "url": "assets/laws/lei-8429-1992.md"
+    },
+    "laws/lei-9099-1995.md": {
+      "sha256": "222f299da5c1bb7af6bd36806571aa358964c28744f15ef36566b35d047c0507",
+      "size": 42712,
+      "url": "assets/laws/lei-9099-1995.md"
+    },
+    "lawversions/history.json": {
+      "sha256": "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b",
+      "size": 21512348,
+      "url": "assets/lawversions/history.json"
+    },
+    "senado/timeline.json": {
+      "sha256": "c39fe6aa94a7a01fa3524b7567d559df609445d7d55020cbca98a004911acf2e",
+      "size": 4622526,
+      "url": "assets/senado/timeline.json"
+    }
+  },
+  "generated_at": "2026-11-27T22:11:41.542474Z",
+  "min_app_version": "1.7.0",
+  "politica": "URLs relativas ao release; o publicador resolve o host, sem inventar endpoint.",
+  "previous_data_version": null
+}

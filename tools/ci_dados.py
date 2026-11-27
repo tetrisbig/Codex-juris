@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""G4: ciclo de dados para runner agendado (sem publicação automática).
+
+Executa suíte offline, auditoria, verificação C/D e validação do manifest.
+Nunca faz push, tag ou release: a publicação continua dependendo de revisão humana.
+Uso: python3 tools/ci_dados.py
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SAIDA = ROOT / "tools/state/ci_dados.json"
+COMANDOS = [
+    ("testes", [sys.executable, "-m", "unittest", "discover", "-s", "tools/tests",
+                "-p", "test_*.py"]),
+    ("auditoria", [sys.executable, "tools/audit_sqlite.py"]),
+    ("verificacao_cd", [sys.executable, "tools/verify_phase_cd.py"]),
+    ("manifest", [sys.executable, "tools/build_manifest.py", "--check"]),
+]
+
+
+def main() -> int:
+    etapas = []
+    for nome, comando in COMANDOS:
+        try:
+            processo = subprocess.run(
+                comando, cwd=ROOT, capture_output=True, text=True, check=False)
+            etapas.append({
+                "etapa": nome,
+                "ok": processo.returncode == 0,
+                "exit": processo.returncode,
+                "resumo": (processo.stderr or processo.stdout).strip().splitlines()[-1:]
+                          or ["sem saída"],
+            })
+        except OSError as erro:
+            etapas.append({"etapa": nome, "ok": False, "resumo": str(erro)})
+    aprovado = all(e["ok"] for e in etapas)
+    resultado = {
+        "executado_em": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "aprovado": aprovado,
+        "etapas": etapas,
+        "publicado": False,
+        "motivo": "publicação exige revisão humana; nenhum remoto configurado neste loop",
+    }
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    SAIDA.write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(resultado, ensure_ascii=False, indent=2))
+    return 0 if aprovado else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

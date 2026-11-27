@@ -229,3 +229,41 @@ Comparar usa `EffectiveBasis.descricao()` e trata base ausente em assets
 antigos como `desconhecida`.
 
 <!-- FIM METRICAS FASE D -->
+
+<!-- INICIO METRICAS FASE G -->
+## Métricas de geração — Fase G (v1.7)
+
+| Etapa | Resultado medido | Evidência |
+|---|---|---|
+| G1 — identidade do build | `data_version = 1.7.0-20261127T221141Z`; 22 assets com `sha256` + tamanho | `app/src/main/assets/buildinfo.json` |
+| G1 — contagens | 20 normas, 2.114 artigos com histórico, 6.353 eventos, 6.356 versões | contagem direta dos assets |
+| G1 — monotonicidade | dois builds no mesmo segundo produzem versões `.1`, `.2` ordenáveis | `tools/tests/test_v17_phase_g.py` |
+| G2 — manifest | 22 arquivos com URL relativa `assets/...`; nenhum host inventado | `dist/update-manifest.json` |
+| G2 — gate | `audit_sqlite.py` + `verify_phase_cd.py` aprovados antes de gravar | `tools/build_manifest.py` |
+| G2 — checksums | `dist/CHECKSUMS-v1.7.txt` gerado e validado no mesmo ciclo do manifest | `tools/build_manifest.py --check` |
+| G3 — recuperação | `reingest()` retorna `Result<Unit>`; backup em `filesDir/updates`; sem backup, base limpa e assets embutidos | `LawRepository.kt`, `DataUpdateCoordinator.kt` |
+| G3 — cliente OTA | validação byte a byte, `.old` para rollback, TTL 24 h, falha = silêncio | `DataUpdateCoordinator.kt`, `DataUpdateTest.kt` |
+| G4 — ciclo agendado | ciclo local aprovado; workflow declarativo criado; runner/publicação externa **não executados** | `tools/ci_dados.py`, `.github/workflows/ci-dados.yml`, `tools/state/ci_dados.json` |
+| G5 — anti-degradação | fixtures, circuit breaker e gate bloqueiam asset parcial | `cjhttp.py`, `audit_sqlite.py`, `ci_dados.py` |
+| G6 — crescimento | receita documentada; norma de teste não adicionada ao acervo real | `docs/RUNBOOK.md` §5 |
+| G7 — operação | rotinas, incidentes e frequências registradas | `docs/RUNBOOK.md` |
+| G8 — feedback | depende de decisão do dono (canal); nenhum canal inventado | Apêndice C do plano |
+
+O manifest usa apenas URLs relativas ao release; o publicador resolve o host. Isto
+evita inventar endpoint não confirmado. O `data_version` é gerado a partir de UTC
+e incrementa o sufixo quando dois builds ocorrem no mesmo segundo. O primeiro
+verificador L2 devolveu **REJECT** com dois bloqueantes (falha de reingestão
+engolida e backup em `cacheDir`); ambos foram corrigidos e o rerun final registrou
+**BUILD SUCCESSFUL** (`:app:testDebugUnitTest :app:assembleDebug --offline
+--rerun-tasks`, 41 tarefas). A suíte Python ficou com **84 testes** (78 anteriores
++ 6 de G) e a Kotlin com **57 testes** (46 anteriores + 11 de atualização de dados
+e recuperação).
+
+**Limites honestos da Fase G:** não há remoto configurado, não houve release e não
+houve dois ciclos de publicação. O cenário de atualização foi validado por testes
+offline com transporte falso (aplicação íntegra, download corrompido, interrupção
+com restauração, sem rede e TTL); não houve servidor de teste real. `anomalies[]`
+está previsto no contrato, mas ainda não é alimentado por job contínuo. A Fase F
+permanece bloqueada por ADR-001.
+
+<!-- FIM METRICAS FASE G -->

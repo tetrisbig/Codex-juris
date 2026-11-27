@@ -1,0 +1,123 @@
+# Runbook — CodexJuris 1.7 (operação de dados)
+
+Este documento descreve a operação **executada** e o que ainda depende de decisão ou
+de publicação externa. Nenhuma etapa aqui autoriza push, merge ou release sem
+aprovação humana.
+
+## 1. Princípio operacional
+
+Integridade jurídica vem antes de velocidade. `EVENT_ONLY`, `UNKNOWN` e quarentena
+são estados legítimos: lacuna explícita vale mais que data ou redação inventada.
+Todo campo novo de vigência carrega `effectiveBasis` e `rationale`; toda versão
+continua com `recoveryStatus` obrigatório.
+
+## 2. Rotinas (G7)
+
+| Rotina | Frequência | Comando/ação | Publica? |
+|---|---|---|---|
+| Coleta de eventos | diária | `python3 tools/fetch_senado_timeline.py` (gerador completo; `--incremental` **ainda não existe**) | somente se houver mudança **e** o gate passar |
+| Feeds DOU/proposições | diária | coletores `tools/connectors_*.py` via `cjhttp` — pendente de credencial INLABS válida e de Fase E | não, até Fase E |
+| Regeneração da timeline | semanal | `python3 tools/fetch_senado_timeline.py` | release se mudar e gate passar |
+| Reclassificação/matching | semanal | `python3 tools/matching_c.py` | não (somente leitura) |
+| Reconciliação de vigência | sob nova captura de atos | `python3 tools/vigencia_d.py --aplicar` | não, até auditoria |
+| Auditoria completa | mensal | `python3 tools/audit_sqlite.py` + `python3 tools/verify_phase_cd.py` + amostragem manual | não (só relatório) |
+| Build e testes de cada mudança | cada commit | suíte Python + `:app:testDebugUnitTest :app:assembleDebug` | não |
+| Revisão de rotas `(DEPRECATED)` | trimestral | conferir OpenAPI do Senado e swagger da Câmara | não |
+
+## 3. Gate de publicação (G2/G5)
+
+`python3 tools/build_manifest.py` executa **antes** de gerar qualquer manifest:
+
+1. `python3 tools/audit_sqlite.py` — exige `gate_publicacao: true`,
+   `migracao_somente_add_column: true`, `recovery_status_ausente: 0`,
+   `effective_basis_ausente: 0`, `vigencia_calculada_sem_rationale: 0`.
+2. `python3 tools/verify_phase_cd.py` — exige `checks.aprovado: true`.
+3. Comparação byte a byte dos hashes de todos os assets (`sha256`).
+
+Falha em qualquer etapa: nenhum `buildinfo.json`, nenhum manifest, diagnóstico no
+stdout. `python3 tools/build_manifest.py --check` revalida o manifest já gerado sem gravar.
+
+**Estado real:** o manifest foi gerado localmente em `dist/update-manifest.json`,
+com `data_version` monotônica e URLs **relativas** (`assets/...`). Não há host
+inventado. Existe um workflow declarativo em `.github/workflows/ci-dados.yml`
+(agendado + `workflow_dispatch`), mas ele **não foi executado em runner remoto** —
+não há remoto configurado neste loop. Release pública, retenção de 12 versões e
+dois ciclos de CI **não foram executados**. Isto é lacuna operacional explícita,
+não sucesso declarado.
+
+## 4. Atualização no app sem reinstalação (G3)
+
+- O app lê primeiro `filesDir/data/<arquivo>`; se não houver arquivo local, usa o
+  asset embutido (fábrica/rollback).
+- `DataUpdateCoordinator` consulta `update-manifest.json` com TTL de 24 h, via
+  `HttpUpdateTransport` (somente HTTPS, redirects permitidos, timeouts de 8 s).
+  Qualquer falha de rede = silêncio; o app continua 100% offline-first.
+- Antes de substituir qualquer arquivo, todos os downloads são validados por
+  tamanho, `sha256` e mapeamento `url == assets/<arquivo>`. A cópia anterior vai
+  para `filesDir/updates/<versão>.old` (armazenamento estável, não cache);
+  interrupção no meio é detectada por marcador `em-andamento` e restaurada na
+  próxima execução. Se o backup tiver desaparecido, a base interna é limpa e o
+  app cai nos assets embutidos — nunca mantém arquivos parcialmente sobrescritos.
+- Depois da troca, `LawRepository.reingest()` é idempotente (novas versões em
+  `article_version`, notas e favoritos preservados), descarta os caches de
+  `history.json`/`timeline.json` e registram o resultado em `data_update_log`
+  (`ok=0` se a reingestão falhar). Tabela nova, `CREATE TABLE IF NOT EXISTS` — nenhum `DROP`.
+  Falha na reingestão restaura os arquivos anteriores e devolve `REVERTIDO`.
+- A versão inicial vem do `buildinfo.json` embarcado; depois da primeira OTA, de
+  `Prefs.dataVersion`. Perfil mostra "Base jurídica: versão X — verificada em dd/mm"
+  e o botão "Verificar atualizações".
+- O canal é configurável em `Prefs.updateBaseUrl`; vazio equivale a modo offline.
+  Nenhum host padrão foi inventado.
+
+Cenários com teste automatizado em `app/src/test/java/com/codex/juris/DataUpdateTest.kt`:
+aplicação íntegra, download corrompido (rollback), interrupção com restauração do
+backup, backup ausente (limpa a base e volta aos assets), falha de reingestão
+(`Result.failure`), validação de `url == assets/<arquivo>`, ausência de rede e
+respeito ao TTL. O botão manual "Reprocessar agora" só anuncia sucesso quando a
+reingestão sucede; em falha registra `ok=0` e preserva a base anterior. Não houve
+servidor de teste real nem demonstração presencial; a cobertura é offline e
+determinística.
+
+## 5. Adicionar uma norma ao acervo (G6)
+
+1. Criar `.md` em `app/src/main/assets/laws/` com frontmatter completo, incluindo
+   `senado_tipo`, `senado_numero`, `senado_ano` e, se houver, códigos da Câmara.
+2. Rodar `python3 tools/fetch_senado_timeline.py` (gerador completo) e
+   `python3 tools/fetch_redacoes.py`. Prioridade por norma ainda não tem flag
+   própria: editar a lista de alvos no script ou rodar o gerador direcionado.
+3. Rodar `python3 tools/matching_c.py`, `python3 tools/vigencia_d.py --aplicar` e
+   conferir `docs/RELATORIO_C_COBERTURA.md`.
+4. Rodar gate, testes e auditoria; só então registrar commit/tag local.
+5. Critério de escolha: relevância para os usuários do app e existência de fonte
+   oficial confirmada. Nenhuma norma é adicionada por inferência.
+
+**Teste de receita:** não executado neste loop (evita poluir o acervo com norma fictícia).
+
+## 6. Proteção contra degradação (G5)
+
+- Golden tests com fixtures reais rodam na suíte Python e no `:app:testDebugUnitTest`.
+- `cjhttp` registra JSONL por execução (url, status, duração, retries, erro) e o
+  circuit breaker aborta fase com taxa alta de erro, sem gravar asset parcial.
+- `build_manifest.py` bloqueia a publicação se hashes ou contagens divergirem e
+  gera/valida `dist/CHECKSUMS-v1.7.txt` no mesmo ciclo.
+- Amostragem mensal assistida: conferir 10 versões contra `evidenceUrl` oficial;
+  divergência vira issue e hotfix de dados, nunca edição silenciosa.
+- `anomalies[]` em `timeline.json`/`history.json`: campo previsto no contrato,
+  ainda não alimentado por job contínuo (lacuna registrada).
+
+## 7. Feedback loop (G8)
+
+Botão de "reportar problema neste dado" depende da decisão do dono sobre o canal
+(issue pública, e-mail ou deep link) registrada no Apêndice C. Enquanto não há
+decisão, nenhum canal é inventado e nenhum dado pessoal é coletado.
+
+## 8. Incidentes
+
+| Sintoma | Ação |
+|---|---|
+| Parser quebrou em massa | Pausar publicação; congelar nova fixture; corrigir parser; replay do dia; rodar gate de novo. |
+| INLABS em manutenção / 404 | Registrar indisponibilidade; usar consulta pontual do DOU; manter `EVENT_ONLY`. |
+| Coleções históricas 502 | Não inferir texto; classificar decisão `ANTERIOR_2020_COLECOES_HISTORICAS`. |
+| Rota oficial `(DEPRECATED)` | Atualizar conector conforme swagger/OpenAPI; manter registro da substituição. |
+| Atualização OTA corrompida | App restaura `.old`; registrar `data_update_log` com falha; não reinstalar. |
+| Usuário reporta dado errado | Abrir hotfix de dados com evidência oficial; gateway de publicação permanece obrigatório. |

@@ -53,6 +53,7 @@ import androidx.navigation.NavType
 import com.codex.juris.data.IngestState
 import com.codex.juris.data.LawRepository
 import com.codex.juris.data.Prefs
+import com.codex.juris.data.update.DataUpdateCoordinator
 import com.codex.juris.ui.screens.ArticleScreen
 import com.codex.juris.ui.screens.CompareScreen
 import com.codex.juris.ui.screens.HubScreen
@@ -99,7 +100,29 @@ fun CodexApp() {
     val scope = rememberCoroutineScope()
     val ingest by repo.ingest.collectAsState()
 
-    LaunchedEffect(Unit) { repo.ensureIngested() }
+    val coordenador = remember(prefs.updateBaseUrl, prefs.dataVersion) {
+        DataUpdateCoordinator(
+            raizDados = java.io.File(context.filesDir, "data"),
+            raizTemporaria = java.io.File(context.filesDir, "updates"),
+            baseUrl = prefs.updateBaseUrl,
+            versaoAtual = { prefs.dataVersion.ifBlank { repo.versaoBase().orEmpty() } },
+            aoAplicar = { versao, arquivos ->
+                val resultado = repo.reingest()
+                val ok = resultado.isSuccess
+                runCatching { repo.registrarAtualizacao(versao, arquivos, ok) }
+                if (ok) prefs.dataVersion = versao
+                ok
+            },
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        repo.ensureIngested()
+        val estado = coordenador.verificarAoAbrir(prefs.lastUpdateCheck)
+        prefs.lastUpdateCheck = System.currentTimeMillis()
+        prefs.lastUpdateResult = estado.status.name +
+            (estado.mensagem?.let { ": $it" } ?: "")
+    }
 
     if (!ingest.done) {
         IngestScreen(ingest) {
@@ -153,7 +176,7 @@ fun CodexApp() {
             }
 
             composable(Routes.PROFILE) {
-                ProfileScreen(repo = repo)
+                ProfileScreen(repo = repo, prefs = prefs, coordenador = coordenador)
             }
 
             composable(

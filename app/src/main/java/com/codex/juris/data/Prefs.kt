@@ -21,6 +21,23 @@ class Prefs(context: Context) {
             .filter { it.isNotBlank() }
         set(value) = sp.edit().putString("history", value.take(12).joinToString("\n")).apply()
 
+    /** G3: canal de atualização é configurável; vazio = modo 100% offline. */
+    var updateBaseUrl: String
+        get() = sp.getString("update_base_url", "").orEmpty()
+        set(value) = sp.edit().putString("update_base_url", value.trim()).apply()
+
+    var dataVersion: String
+        get() = sp.getString("data_version", "").orEmpty()
+        set(value) = sp.edit().putString("data_version", value).apply()
+
+    var lastUpdateCheck: Long
+        get() = sp.getLong("last_update_check", 0L)
+        set(value) = sp.edit().putLong("last_update_check", value).apply()
+
+    var lastUpdateResult: String
+        get() = sp.getString("last_update_result", "").orEmpty()
+        set(value) = sp.edit().putString("last_update_result", value).apply()
+
     fun pushHistory(query: String) {
         val q = query.trim()
         if (q.length < 2) return

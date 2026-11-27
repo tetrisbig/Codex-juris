@@ -32,11 +32,7 @@ object LawVersions {
         load(context)[articleUid]
 
     private fun parse(context: Context): Map<String, ArticleHistory> {
-        val raw = try {
-            context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } catch (_: Exception) {
-            return emptyMap()
-        }
+        val raw = DataFiles.read(context, ASSET) ?: return emptyMap()
         return try {
             parseRaw(raw)
         } catch (_: Exception) {

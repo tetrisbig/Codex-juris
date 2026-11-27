@@ -45,7 +45,7 @@ Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
 ## Fases C e D fechadas (commits/tags locais, sem push)
 
 - Fase C: commit local `67aaf12`, tag anotada `v1.7-c-phaseC`.
-- Fase D: commit local nesta sequência, tag anotada `v1.7-d-phaseD`.
+- Fase D: commit local `a0d053d`, tag anotada `v1.7-d-phaseD`.
 
 - OpenAPI oficial do Senado confirmada em
   `https://legis.senado.leg.br/dadosabertos/v3/api-docs`: `legislacao/{codigo}`,
@@ -86,12 +86,64 @@ Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
   (41 tarefas); rerun de `:app:testDebugUnitTest` após as correções do L2 também
   **BUILD SUCCESSFUL** (22 tarefas).
 
+## Fase G — verificada L2 (APPROVE) e commitada localmente
+
+- Tag local anotada `v1.7-g-phaseG` no HEAD desta fase. Sem push/merge/release.
+- Verificador L2: **APPROVE** na reexecução sobre `bf4f2a9`, após a correção dos
+  dois bloqueantes do primeiro REJECT. Três achados não bloqueantes foram fechados
+  em seguida: toast de "Base reprocessada" só em sucesso (falha registra `ok=0`),
+  caches de `LawVersions`/`SenadoTimeline` descartados quando o backup desaparece,
+  e documentação atualizada. Nenhum deles altera o contrato verificado.
+
+- G1: `tools/build_manifest.py` gera `buildinfo.json` com `data_version`
+  `1.7.0-20261127T221141Z`, 22 assets com `sha256`/tamanho e contagens reais.
+  `--check` valida sem gravar.
+- G2: `dist/update-manifest.json` e `dist/CHECKSUMS-v1.7.txt`; URLs relativas
+  (`assets/...`), nenhum host inventado. Sem release/publicação externa.
+- G3: `DataUpdateCoordinator`, `HttpUpdateTransport` e modelos puros em
+  `data/update/`; leitura `filesDir/data` com precedência sobre assets; rollback
+  por `.old`, marcador de interrupção, HTTPS obrigatório, redirects até HTTPS,
+  versão inicial do `buildinfo.json`, caches invalidados na reingestão e
+  `data_update_log` com `ok=0` em falha. `AndroidManifest` com `INTERNET`.
+- G4: `tools/ci_dados.py` executou ciclo local aprovado
+  (`tools/state/ci_dados.json`); workflow declarativo em
+  `.github/workflows/ci-dados.yml`. Nenhum remoto/runner remoto, logo zero ciclos
+  de publicação — lacuna operacional explícita.
+- G5/G6/G7: `docs/RUNBOOK.md` com gate, thresholds, playbooks e receita de nova
+  norma (comandos inexistentes removidos); `docs/ADR-001-jurisprudencia.md` e
+  `docs/APENDICE_C_DECISOES.md` com decisões pendentes.
+- G8: canal de feedback segue pendente do dono (Apêndice C).
+- Inventário L2 apontou 13 riscos; os corrigíveis localmente foram tratados.
+  Permanece sem solução: host de release, staging `dist/assets/`, dois ciclos de
+  CI, retenção de 12 versões, job de `anomalies[]` e canal de feedback.
+- Primeiro verificado L2: **REJECT** com 2 bloqueantes — (1) `reingest()` engolia
+  falha e a OTA podia ser marcada `APLICADO` com base não reingerida; (2) backup
+  em `cacheDir` podia ser removido pelo SO e deixar marcador órfão/base parcial.
+  Correções: `reingest(): Result<Unit>` via `ResultadoIngestao`, backup em
+  `filesDir/updates`, limpeza para assets embutidos quando o backup desaparece,
+  HTTPS rejeitado antes de `openConnection`, `url == assets/<arquivo>` e
+  `CHECKSUMS-v1.7.txt` gerado/validado pelo próprio `build_manifest.py`.
+
+### Verificação executada (Fase G)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — **84 testes**,
+  suíte verde (78 anteriores + 6 de G).
+- `python3 tools/build_manifest.py --check` — `valido: true`.
+- `python3 tools/ci_dados.py` — 4 etapas aprovadas; `publicado: false`.
+- Gradle `:app:testDebugUnitTest :app:assembleDebug --offline --rerun-tasks` —
+  **BUILD SUCCESSFUL** (41 tarefas), **57 testes Kotlin** (46 anteriores + 11 de G).
+  Rerun final após as correções do REJECT: **BUILD SUCCESSFUL** (5min47s),
+  41 tarefas executadas, 57 testes Kotlin aprovados. Corrigidas as iterações
+  anteriores: `validja`, `repo.runCatching`, asserção de TTL e, após o REJECT,
+  propagação de falha de reingestão e backup em `filesDir`.
+- `git rm -r --cached app/build` removeu 1.006 artefatos de build versionados;
+  os arquivos físicos foram preservados e `.gitignore` agora cobre `/app/build`.
+
 ## Próximo
 
-1. Commits/tags locais de C e D concluídos, sem push; seguir com a Fase G.
-2. G: gate de publicação no pipeline + atualização contínua sem reinstalação.
-3. E: versão 1.7 e entrega; F: somente com ADR aprovado pelo dono.
-4. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
+1. E: conector Câmara, proposições em curso e persistência ADD-only.
+2. F: somente com ADR-001 aprovado pelo dono (atualmente bloqueada).
+3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
 ## Decisões pendentes do dono (Apêndice C)

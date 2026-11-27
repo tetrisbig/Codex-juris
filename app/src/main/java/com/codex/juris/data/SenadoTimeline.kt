@@ -76,6 +76,11 @@ object SenadoTimeline {
             .uppercase()
     }
 
+    /** Descarta o cache em memória após uma reingestão de dados. */
+    fun clearCache() {
+        synchronized(this) { cache = null }
+    }
+
     fun load(context: Context): Map<String, NormTimeline> {
         cache?.let { return it }
         return synchronized(this) {
@@ -84,11 +89,7 @@ object SenadoTimeline {
     }
 
     private fun parse(context: Context): Map<String, NormTimeline> {
-        val raw = try {
-            context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } catch (_: Exception) {
-            return emptyMap()
-        }
+        val raw = DataFiles.read(context, ASSET) ?: return emptyMap()
 
         return try {
             val norms = JSONObject(raw).optJSONObject("norms") ?: return emptyMap()

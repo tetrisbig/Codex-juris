@@ -4,6 +4,15 @@ Vade mecum offline para Android, construído sobre a base pública
 [LawCodex/br](https://github.com/LawCodex/br) (Markdown com frontmatter YAML,
 textos compilados do Portal da Legislação do Planalto).
 
+## Versão atual
+
+**1.7 (em validação local, sem release pública).** Mantém o acervo offline e acrescenta
+rastreamento documental, vigência fundamentada (`effectiveBasis`/`rationale`) e um
+coordenador de atualização de dados sem reinstalação. A versão da base é exibida em
+Perfil; o canal de atualização é configurável e, vazio, o app permanece 100% offline.
+Nenhuma lacuna jurídica foi preenchida por inferência: textos não localizados seguem
+como `EVENT_ONLY` e vigências sem base como `UNKNOWN`.
+
 ## O que está incluído
 
 20 normas reais, empacotadas como assets e indexadas no primeiro uso:

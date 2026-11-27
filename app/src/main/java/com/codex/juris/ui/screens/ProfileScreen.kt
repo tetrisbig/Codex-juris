@@ -36,7 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codex.juris.data.LawRepository
 import com.codex.juris.data.Norm
+import com.codex.juris.data.Prefs
 import com.codex.juris.data.Stats
+import com.codex.juris.data.update.DataUpdateCoordinator
+import java.time.Instant
+import java.time.ZoneId
 import com.codex.juris.ui.CjCard
 import com.codex.juris.ui.CjDivider
 import com.codex.juris.ui.formatIsoDate
@@ -44,13 +48,19 @@ import com.codex.juris.ui.theme.Cj
 import kotlinx.coroutines.launch
 
 @Composable
-fun ProfileScreen(repo: LawRepository) {
+fun ProfileScreen(
+    repo: LawRepository,
+    prefs: Prefs,
+    coordenador: DataUpdateCoordinator,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ingest by repo.ingest.collectAsState()
 
     var stats by remember { mutableStateOf<Stats?>(null) }
     var norms by remember { mutableStateOf<List<Norm>>(emptyList()) }
+    var resultadoAtualizacao by remember { mutableStateOf(prefs.lastUpdateResult) }
+    var verificando by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         stats = repo.stats()
@@ -140,6 +150,75 @@ fun ProfileScreen(repo: LawRepository) {
                     letterSpacing = 0.6.sp,
                     color = Cj.OnSurfaceVariant
                 )
+                val versaoBase = prefs.dataVersion.ifBlank { "embutida no app" }
+                val dataChecagem = if (prefs.lastUpdateCheck > 0L) {
+                    formatIsoDate(
+                        Instant.ofEpochMilli(prefs.lastUpdateCheck)
+                            .atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                    )
+                } else {
+                    "ainda não verificada"
+                }
+                Text(
+                    "Base jurídica: versão $versaoBase — verificada em $dataChecagem",
+                    fontSize = 11.sp,
+                    color = Cj.OnSurface
+                )
+                Text(
+                    resultadoAtualizacao.ifBlank { "Sem verificação de atualização nesta sessão." },
+                    fontSize = 10.sp,
+                    color = Cj.OnSurfaceVariant
+                )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            if (!verificando) {
+                                verificando = true
+                                scope.launch {
+                                    try {
+                                        val estado = coordenador.verificar()
+                                        prefs.lastUpdateCheck = System.currentTimeMillis()
+                                        prefs.lastUpdateResult = estado.status.name +
+                                            (estado.mensagem?.let { ": $it" } ?: "")
+                                        resultadoAtualizacao = prefs.lastUpdateResult
+                                        stats = repo.stats()
+                                        norms = repo.norms()
+                                        Toast.makeText(
+                                            context,
+                                            when (estado.status) {
+                                                com.codex.juris.data.update.UpdateStatus.APLICADO ->
+                                                    "Base atualizada para ${estado.version}"
+                                                com.codex.juris.data.update.UpdateStatus.SEM_MUDANCA ->
+                                                    "Base já está na versão mais recente"
+                                                com.codex.juris.data.update.UpdateStatus.SILENCIOSO ->
+                                                    "Sem canal de atualização configurado"
+                                                else -> "Atualização não aplicada; base preservada"
+                                            },
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    } finally {
+                                        verificando = false
+                                    }
+                                }
+                            }
+                        },
+                    shape = RoundedCornerShape(10.dp),
+                    color = Cj.Surface,
+                    border = BorderStroke(1.dp, Cj.Outline)
+                ) {
+                    Text(
+                        if (verificando) "Verificando…" else "Verificar atualizações",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 11.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Cj.Primary
+                    )
+                }
+                CjDivider()
                 Text(
                     "Reverificar a base local",
                     fontSize = 13.sp,
@@ -171,12 +250,21 @@ fun ProfileScreen(repo: LawRepository) {
                         .clickable {
                             if (!ingest.running) {
                                 scope.launch {
-                                    repo.reingest()
+                                    val resultado = repo.reingest()
                                     stats = repo.stats()
                                     norms = repo.norms()
+                                    if (resultado.isFailure) {
+                                        val versao = prefs.dataVersion.ifBlank {
+                                            repo.versaoBase().orEmpty()
+                                        }
+                                        runCatching {
+                                            repo.registrarAtualizacao(versao, 0, ok = false)
+                                        }
+                                    }
                                     Toast.makeText(
                                         context,
-                                        "Base reprocessada",
+                                        if (resultado.isSuccess) "Base reprocessada"
+                                        else "Falha ao reprocessar — base anterior preservada",
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }

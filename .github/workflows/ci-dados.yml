@@ -1,0 +1,26 @@
+name: ci-dados
+
+# G4: ciclo agendado de validação. Este workflow NUNCA publica nada.
+# A publicação continua dependendo de revisão humana e de host aprovado (Apêndice C).
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Suíte offline, auditoria, verificação C/D e manifest
+        run: python3 tools/ci_dados.py
+      - name: Evidência do ciclo
+        if: always()
+        run: cat tools/state/ci_dados.json || true
