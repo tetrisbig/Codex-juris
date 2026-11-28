@@ -465,9 +465,26 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
    autorização do dono; checksums remotos 5/5 OK.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
-4. Correção da demora na abertura: pronta e aprovada pelo L2; aguardando
-   autorização expressa do dono para publicar (push/merge/rebuild/release).
-   Até lá permanece apenas como alteração local na worktree `v1.7-ota`.
+4. Correção da demora na abertura: publicada como `v1.7.1-ota` (PR `#10`,
+   merge `4ffb6a0`, tag/release, checksums 5/5 OK; ver edição da seção acima).
+
+## Correção pós-v1.7.1: busca por número de lei com ano (2026-11-28)
+
+- Relato do dono: busca "tá uma bagunça"; buscas por lei (ex.: `15.487/2026`)
+  não localizavam; quando encontravam, mostrava só o artigo original, sem
+  contexto de alteração.
+- Causa encontrada: consultas numéricas eram encaminhadas pelo regex
+  `^art\.?\s*(\d[\d.]*(?:-[A-Za-z])?)$`, que **não aceita ano** (`15.487/2026`);
+  a entrada caía no FTS, que tokenizava o número em dígitos separados e
+  implicitamente ANDava — sem resultado útil.
+- Correção: `FtsQuery.numeroDaConsulta` extrai número com ano (`15.487`,
+  `Lei nº 15.487, de 2026`, `Lei nº 10.406, de 10 de janeiro de 2002`); com
+  número, busca artigo (`searchByNumber`) com fallback por norma
+  (`n.citation LIKE '%' || ? || '%'`). Frases com `exact=true` seguem no FTS.
+- Evidências: `:app:testDebugUnitTest` **BUILD SUCCESSFUL, 72/0/0** (69 + 3
+  novos); Python 125 OK; gate 6/6; L2 **APPROVE`.
+- Pendente do dono: autorização para push/merge/rebuild/release da follow-up
+  (branch local `fix-busca-numeros`, commit `d677e24`).
 
 ## Decisões pendentes do dono (Apêndice C)
 
