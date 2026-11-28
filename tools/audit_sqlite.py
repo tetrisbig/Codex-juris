@@ -35,6 +35,15 @@ added_columns = re.search(
     r"ARTICLE_HISTORY_ADDED_COLUMNS: List<String> = listOf\((.*?)\)", DB_SQL, re.S
 ).group(1)
 added_columns = re.findall(r'"([a-z_]+)"', added_columns)
+target_added = re.search(
+    r"PROPOSITION_TARGET_ADDED_COLUMNS: List<String> = listOf\((.*?)\)", DB_SQL, re.S
+).group(1)
+target_added_columns = re.findall(r'"([a-z_]+)"', target_added)
+
+
+def texto_ou_nulo(valor):
+    texto = str(valor or "")
+    return texto or None
 
 timeline = json.loads((ROOT / "app/src/main/assets/senado/timeline.json").read_text())
 history = json.loads((ROOT / "app/src/main/assets/lawversions/history.json").read_text())
@@ -158,13 +167,19 @@ for proposta in proposicoes.get("propositions") or []:
         )
     for alvo in proposta["targets"]:
         db.execute(
-            "INSERT OR REPLACE INTO proposition_target VALUES(" + ",".join("?" * 8) + ")",
+            "INSERT OR REPLACE INTO proposition_target VALUES(" + ",".join("?" * 14) + ")",
             (
                 f"{identificador}|{alvo.get('normUid', '')}", identificador,
                 alvo.get("normUid", ""),
                 json.dumps(alvo.get("articleNumbers") or []),
                 alvo.get("method", ""), alvo.get("evidence", ""),
                 alvo.get("confidence", ""), proposicoes.get("checkedAt", ""),
+                (alvo.get("reviewStatus") or "PENDENTE"),
+                texto_ou_nulo(alvo.get("reviewedBy")),
+                texto_ou_nulo(alvo.get("reviewedAt")),
+                texto_ou_nulo(alvo.get("evidenceUrl")),
+                texto_ou_nulo(alvo.get("reviewNote")),
+                texto_ou_nulo(alvo.get("targetKey")),
             ),
         )
     situacao = proposta.get("situacao")
@@ -265,6 +280,43 @@ checks["proposition_url_nao_oficial"] = count(
     "AND url NOT LIKE 'https://%.senado.gov.br/%' "
     "AND url NOT LIKE 'https://senado.gov.br/%'")
 
+# ---------- C-09: vereditos humanos nos alvos de proposição ----------
+checks["proposition_target_revisao"] = {
+    status: count(
+        "SELECT count(*) FROM proposition_target "
+        "WHERE COALESCE(review_status, 'PENDENTE') = ?", status)
+    for status in ("PENDENTE", "CONFIRMADO", "REJEITADO")
+}
+checks["proposition_target_review_status_invalido"] = count(
+    "SELECT count(*) FROM proposition_target WHERE COALESCE(review_status, 'PENDENTE') "
+    "NOT IN ('PENDENTE','CONFIRMADO','REJEITADO')")
+checks["proposition_target_pendente_com_revisao"] = count(
+    "SELECT count(*) FROM proposition_target WHERE review_status='PENDENTE' "
+    "AND (reviewed_by IS NOT NULL AND reviewed_by<>'' "
+    "OR reviewed_at IS NOT NULL AND reviewed_at<>'' "
+    "OR evidence_url IS NOT NULL AND evidence_url<>'' "
+    "OR review_note IS NOT NULL AND review_note<>'')")
+checks["proposition_target_confirmado_sem_revisao"] = count(
+    "SELECT count(*) FROM proposition_target WHERE review_status='CONFIRMADO' "
+    "AND (reviewed_by IS NULL OR reviewed_by='' "
+    "OR reviewed_at IS NULL OR reviewed_at='' "
+    "OR evidence_url IS NULL OR evidence_url='')")
+checks["proposition_target_rejeitado_sem_motivo"] = count(
+    "SELECT count(*) FROM proposition_target WHERE review_status='REJEITADO' "
+    "AND (review_note IS NULL OR review_note='')")
+checks["proposition_target_evidencia_nao_oficial"] = count(
+    "SELECT count(*) FROM proposition_target "
+    "WHERE review_status='CONFIRMADO' "
+    "AND evidence_url NOT LIKE 'https://%.camara.leg.br/%' "
+    "AND evidence_url NOT LIKE 'https://www.camara.leg.br/%' "
+    "AND evidence_url NOT LIKE 'https://%.senado.leg.br/%' "
+    "AND evidence_url NOT LIKE 'https://senado.leg.br/%' "
+    "AND evidence_url NOT LIKE 'https://%.senado.gov.br/%' "
+    "AND evidence_url NOT LIKE 'https://senado.gov.br/%'")
+checks["proposition_target_review_colunas_presentes"] = all(
+    coluna in {linha[1] for linha in db.execute("PRAGMA table_info(proposition_target)")}
+    for coluna in target_added_columns)
+
 # ---------- requisitos v1.7 (Fases A/G) ----------
 checks["recovery_status_ausente"] = count(
     "SELECT count(*) FROM article_history WHERE recovery_status IS NULL OR recovery_status=''")
@@ -308,6 +360,12 @@ checks["gate_publicacao"] = all((
     checks["proposition_status_orfaos"] == 0,
     checks["proposition_tramitacao_invalida"] == 0,
     checks["proposition_url_nao_oficial"] == 0,
+    checks["proposition_target_review_status_invalido"] == 0,
+    checks["proposition_target_pendente_com_revisao"] == 0,
+    checks["proposition_target_confirmado_sem_revisao"] == 0,
+    checks["proposition_target_rejeitado_sem_motivo"] == 0,
+    checks["proposition_target_evidencia_nao_oficial"] == 0,
+    checks["proposition_target_review_colunas_presentes"] is True,
 ))
 
 # ---------- migração v1 -> v4 ----------
@@ -325,6 +383,26 @@ legacy.commit()
 for column in added_columns:
     legacy.execute(f"ALTER TABLE article_history ADD COLUMN {column} TEXT")
 legacy.commit()
+# Migração v5 -> v6 (C-09): linha antiga preservada e review_status PENDENTE.
+legacy_e = sqlite3.connect(":memory:")
+legacy_e.execute(
+    "CREATE TABLE proposition_target("
+    "id TEXT PRIMARY KEY, proposition_id TEXT NOT NULL, norm_uid TEXT NOT NULL, "
+    "article_numbers TEXT NOT NULL, method TEXT NOT NULL, evidence TEXT NOT NULL, "
+    "confidence TEXT NOT NULL, detected_at TEXT NOT NULL)"
+)
+legacy_e.execute(
+    "INSERT INTO proposition_target VALUES(?,?,?,?,?,?,?,?)",
+    ("alvo-antigo", "prop-antiga", "urn:lex:antiga", "[]", "METODO", "evidencia antiga",
+     "alta", "2026-11-27T00:00:00Z"),
+)
+for coluna in target_added_columns:
+    if coluna == "review_status":
+        legacy_e.execute(
+            "ALTER TABLE proposition_target ADD COLUMN review_status "
+            "TEXT NOT NULL DEFAULT 'PENDENTE'")
+    else:
+        legacy_e.execute(f"ALTER TABLE proposition_target ADD COLUMN {coluna} TEXT")
 checks["migracao"] = {
     "colunas_v3_presentes": all(
         c in {r[1] for r in legacy.execute("PRAGMA table_info(article_history)")}
@@ -334,6 +412,15 @@ checks["migracao"] = {
         "SELECT text FROM article_history").fetchone()[0] == "texto antigo",
     "nota_preservada": legacy.execute("SELECT text FROM note WHERE id='n1'").fetchone()[0]
     == "anotação preservada",
+    "v6_colunas_presentes": all(
+        c in {r[1] for r in legacy_e.execute("PRAGMA table_info(proposition_target)")}
+        for c in target_added_columns),
+    "v6_linha_preservada": legacy_e.execute(
+        "SELECT evidence, confidence FROM proposition_target WHERE id='alvo-antigo'"
+    ).fetchone() == ("evidencia antiga", "alta"),
+    "v6_status_padrao_pendente": legacy_e.execute(
+        "SELECT review_status FROM proposition_target WHERE id='alvo-antigo'"
+    ).fetchone()[0] == "PENDENTE",
     "drop_usado": "DROP " in DB_SQL.upper(),
 }
 

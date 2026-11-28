@@ -97,13 +97,21 @@ data class PropositionStatus(
     val detectedAt: String
 )
 
-/** Fase E: relação detectada entre uma proposição e uma norma do catálogo. */
+/** Fase E/C-09: relação detectada e, quando houver veredito humano, revisada. */
 data class PropositionTarget(
     val normUid: String,
     val articleNumbers: List<String>,
     val method: String,
     val evidence: String,
-    val confidence: String
+    val confidence: String,
+    /** Chave estável usada no overlay; ausência de veredito nunca é confirmada. */
+    val targetKey: String = "",
+    val reviewStatus: String = "PENDENTE",
+    val reviewedBy: String = "",
+    val reviewedAt: String = "",
+    val evidenceUrl: String = "",
+    /** Motivo obrigatório quando o revisor rejeita o alvo. */
+    val reviewNote: String = ""
 )
 
 /** Fase E: proposição em curso; `situacaoTramitacao` nunca é inferida silenciosamente. */

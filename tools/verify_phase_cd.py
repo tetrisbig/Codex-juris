@@ -92,9 +92,10 @@ def main() -> int:
         "D4_basis_em_todas_as_versoes": len(versoes) == sum(bases.values()),
         "D4_ganho_de_datas": len(com_data) > 1,
         "migracao_add_column_only_v4": (
-            "const val DB_VERSION = 5" in db and "DROP " not in db.upper()
+            "const val DB_VERSION = 6" in db and "DROP " not in db.upper()
             and "effective_basis" in db and "CREATE_ARTICLE_HISTORY_V4" in db
             and "V5_STATEMENTS" in db
+            and "alterPropositionTargetStatements" in db
         ),
         "auditoria_gate": auditoria["gate_publicacao"],
         "auditoria_integridade": auditoria["integrity_check"] == "ok"

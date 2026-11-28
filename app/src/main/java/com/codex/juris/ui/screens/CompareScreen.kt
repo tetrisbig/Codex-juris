@@ -314,7 +314,10 @@ private fun urlOficial(url: String?): Boolean {
 
 /** Artigos vazios significam impacto na norma inteira, não em artigo específico. */
 private fun artigoCorresponde(proposicao: Proposition, numero: String): Boolean {
-    val comArtigo = proposicao.targets.filter { it.articleNumbers.isNotEmpty() }
+    // C-09: alvo rejeitado pelo revisor não pode fazer a proposição aparecer como impacto.
+    val ativos = proposicao.targets.filter { it.reviewStatus != "REJEITADO" }
+    if (ativos.isEmpty()) return false
+    val comArtigo = ativos.filter { it.articleNumbers.isNotEmpty() }
     if (comArtigo.isEmpty()) return true
     val numeroSimples = numero.trim().trimStart('0').ifEmpty { "0" }
     return comArtigo.any { alvo ->
@@ -330,7 +333,11 @@ private fun artigoCorresponde(proposicao: Proposition, numero: String): Boolean 
  * como não confirmado — nunca é exibido como trâmite confirmado.
  */
 @Composable
-private fun TramitacaoCard(proposicoes: List<Proposition>, numeroArtigo: String) {
+private fun TramitacaoCard(
+    proposicoes: List<Proposition>,
+    contagens: Map<String, Int>,
+    numeroArtigo: String,
+) {
     val context = LocalContext.current
     val estados = setOf("EM_TRAMITE", "ENCERRADA", "DESCONHECIDA")
     val visiveis = proposicoes.filter { proposta ->
@@ -341,6 +348,13 @@ private fun TramitacaoCard(proposicoes: List<Proposition>, numeroArtigo: String)
     }
     val verificadaEm = proposicoes.map { it.checkedAt }
         .filter { it.isNotBlank() }.maxOrNull()
+    val rejeitados = proposicoes.flatMap { proposta ->
+        proposta.targets.filter { it.reviewStatus == "REJEITADO" }.map { alvo ->
+            "${proposta.sigla} ${proposta.numero}/${proposta.ano}".trim() to alvo
+        }
+    }
+    val pendentes = contagens["PENDENTE"] ?: 0
+    val confirmados = contagens["CONFIRMADO"] ?: 0
 
     CjCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -353,6 +367,13 @@ private fun TramitacaoCard(proposicoes: List<Proposition>, numeroArtigo: String)
             Text(
                 if (verificadaEm == null) "Verificada em: não registrado"
                 else "Verificada em ${formatIsoDate(verificadaEm)}",
+                fontSize = 10.sp,
+                color = Cj.OnSurfaceVariant
+            )
+            Text(
+                "Impactos nesta norma: $pendentes detectado(s) não revisado(s) · " +
+                    "$confirmados confirmado(s) por revisor · " +
+                    "${rejeitados.size} rejeitado(s) em quarentena",
                 fontSize = 10.sp,
                 color = Cj.OnSurfaceVariant
             )
@@ -376,6 +397,41 @@ private fun TramitacaoCard(proposicoes: List<Proposition>, numeroArtigo: String)
                             fontSize = 10.sp,
                             color = Cj.OnSurfaceVariant
                         )
+                        val ativos = proposta.targets.filter { it.reviewStatus != "REJEITADO" }
+                        val confirmado = ativos.firstOrNull { it.reviewStatus == "CONFIRMADO" }
+                        if (confirmado != null) {
+                            val data = if (confirmado.reviewedAt.length >= 10)
+                                formatIsoDate(confirmado.reviewedAt).take(5)
+                            else "data não informada"
+                            Text(
+                                "Confirmado por revisor ($data)",
+                                fontSize = 10.sp,
+                                color = Cj.OnSurface
+                            )
+                            if (urlOficial(confirmado.evidenceUrl)) {
+                                Text(
+                                    "Evidência conferida (site oficial)",
+                                    fontSize = 10.sp,
+                                    color = Cj.Primary,
+                                    textDecoration = TextDecoration.Underline,
+                                    modifier = Modifier.clickable {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_VIEW,
+                                                    Uri.parse(confirmado.evidenceUrl))
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                        if (ativos.any { it.reviewStatus == "PENDENTE" }) {
+                            Text(
+                                "Detectado — não revisado",
+                                fontSize = 10.sp,
+                                color = Cj.OnSurfaceVariant
+                            )
+                        }
                         if (urlOficial(proposta.url)) {
                             Text(
                                 "Abrir no site oficial",
@@ -402,6 +458,29 @@ private fun TramitacaoCard(proposicoes: List<Proposition>, numeroArtigo: String)
                 if (visiveis.size > 5) {
                     Text(
                         "+ ${visiveis.size - 5} proposição(ões) no acervo local.",
+                        fontSize = 10.sp,
+                        color = Cj.OnSurfaceVariant
+                    )
+                }
+            }
+            if (rejeitados.isNotEmpty()) {
+                Text(
+                    "Quarentena de impacto — rejeitado pelo revisor, não exibido como impacto:",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Cj.OnSurfaceVariant
+                )
+                rejeitados.take(3).forEach { (rotulo, alvo) ->
+                    val motivo = alvo.reviewNote.ifBlank { "sem motivo registrado" }
+                    Text(
+                        "$rotulo — $motivo",
+                        fontSize = 10.sp,
+                        color = Cj.OnSurfaceVariant
+                    )
+                }
+                if (rejeitados.size > 3) {
+                    Text(
+                        "+ ${rejeitados.size - 3} alvo(s) em quarentena no acervo local.",
                         fontSize = 10.sp,
                         color = Cj.OnSurfaceVariant
                     )
@@ -443,6 +522,7 @@ fun CompareScreen(
     var selectedEntryKey by remember { mutableStateOf<String?>(null) }
     var diffPair by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var proposicoes by remember { mutableStateOf<List<Proposition>>(emptyList()) }
+    var contagensRevisao by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
 
     LaunchedEffect(articleUid) {
         val loaded = repo.article(articleUid)
@@ -458,6 +538,10 @@ fun CompareScreen(
         proposicoes = loaded?.let { artigoCarregado ->
             runCatching { repo.propositionsForNorm(artigoCarregado.normUid) }
                 .getOrDefault(emptyList())
+        }.orEmpty()
+        contagensRevisao = loaded?.let { artigoCarregado ->
+            runCatching { repo.propositionReviewCounts(artigoCarregado.normUid) }
+                .getOrDefault(emptyMap())
         }.orEmpty()
         if (history.isNotEmpty()) selectedVersionIndex = history.lastIndex
         diffPair = null
@@ -559,7 +643,7 @@ fun CompareScreen(
                 )
             }
 
-            TramitacaoCard(proposicoes, currentArticle.number)
+            TramitacaoCard(proposicoes, contagensRevisao, currentArticle.number)
 
             if (oldVersion != null && newVersion != null && oldVersion.hash != newVersion.hash) {
                 Row(

@@ -7,6 +7,7 @@ Só usa dados já produzidos: asset de proposições, conectores oficiais, SQL d
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -20,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import connectors_camara as cc  # noqa: E402
 import connectors_senado as cs  # noqa: E402
+import overlay_e3 as oe  # noqa: E402
 import proposicoes_e as pe  # noqa: E402
 
 ASSETS = ROOT / "app/src/main/assets"
@@ -47,6 +49,19 @@ def main() -> int:
     ).stdout)
 
     props = dados.get("propositions") or []
+    try:
+        overlay = oe.carregar()
+        decisoes = oe.indice(overlay["decisions"])
+        overlay_ok = True
+    except oe.OverlayInvalido:
+        overlay, decisoes, overlay_ok = {}, {}, False
+    refs_validas = False
+    if overlay_ok:
+        try:
+            oe.aplicar(copy.deepcopy(props), overlay)
+            refs_validas = True
+        except (oe.OverlayInvalido, KeyError):
+            refs_validas = False
     hash_history = hashlib.sha256(
         (ASSETS / "lawversions/history.json").read_bytes()
     ).hexdigest()
@@ -97,7 +112,7 @@ def main() -> int:
             for proposta in props
         ),
         "E5_schema_add_only": (
-            "const val DB_VERSION = 5" in DB and "DROP " not in DB.upper()
+            "const val DB_VERSION = 6" in DB and "DROP " not in DB.upper()
             and "CREATE TABLE IF NOT EXISTS proposition" in DB
             and "CREATE TABLE IF NOT EXISTS proposition_target" in DB
         ),
@@ -113,6 +128,63 @@ def main() -> int:
         )),
         "E5_juridico_inalterado": hash_history == HISTORY_HASH,
     }
+
+    gerados: dict[tuple[str, str], dict] = {}
+    duplicadas = False
+    for proposta in props:
+        for alvo in proposta.get("targets") or []:
+            chave = (str(proposta.get("id") or ""), str(alvo.get("targetKey") or ""))
+            if chave in gerados:
+                duplicadas = True
+            gerados[chave] = alvo
+    Status = lambda alvo: alvo.get("reviewStatus") or "PENDENTE"
+    campos_revisao = ("targetKey", "reviewedBy", "reviewedAt", "evidenceUrl", "reviewNote")
+    pendentes = [a for a in gerados.values() if Status(a) == "PENDENTE"]
+    confirmados = [a for a in gerados.values() if Status(a) == "CONFIRMADO"]
+    rejeitados = [a for a in gerados.values() if Status(a) == "REJEITADO"]
+    decisoes_por_chave = decisoes
+    veredito_por_status = {"CONFIRMADO": "CONFIRMED", "REJEITADO": "REJECTED"}
+
+    def tem_decisao(chave: tuple[str, str], verdict: str) -> bool:
+        decisao = decisoes_por_chave.get(chave)
+        return decisao is not None and decisao["verdict"] == verdict
+
+    verificacoes.update({
+        "C09_overlay_valido": overlay_ok,
+        "C09_overlay_refs_validas": refs_validas,
+        "C09_chaves_estaveis": bool(gerados) and not duplicadas and all(
+            chave[0] and chave[1] for chave in gerados),
+        "C09_status_explicito": all(
+            Status(alvo) in oe.STATUS and all(campo in alvo for campo in campos_revisao)
+            for alvo in gerados.values()),
+        "C09_pendente_sem_revisao": all(
+            not any(str(alvo.get(campo) or "") for campo in campos_revisao[1:])
+            for alvo in pendentes),
+        "C09_confirmado_com_evidencia": all(
+            alvo.get("reviewedBy") and alvo.get("reviewedAt")
+            and host_permitido(str(alvo.get("evidenceUrl") or ""))
+            and tem_decisao(chave, "CONFIRMED")
+            for chave, alvo in gerados.items() if Status(alvo) == "CONFIRMADO"),
+        "C09_rejeitado_com_motivo": all(
+            str(alvo.get("reviewNote") or "").strip()
+            and tem_decisao(chave, "REJECTED")
+            for chave, alvo in gerados.items() if Status(alvo) == "REJEITADO"),
+        "C09_sem_veredito_inventado": all(
+            Status(alvo) == "PENDENTE" or tem_decisao(chave, veredito_por_status[Status(alvo)])
+            for chave, alvo in gerados.items()),
+        "C09_overlay_refletido_no_asset": all(
+            Status(gerados[chave]) == oe.VEREDITOS[decisao["verdict"]]
+            for chave, decisao in decisoes_por_chave.items() if chave in gerados),
+        "C09_contagens_consistentes": (
+            (dados.get("estatisticas") or {}).get("revisao") == oe.contagens(props)
+            and auditoria.get("proposition_target_revisao") == oe.contagens(props)),
+        "C09_migracao_add_only": (
+            "alterPropositionTargetStatements" in DB
+            and "ADD COLUMN $coluna TEXT NOT NULL DEFAULT '$REVIEW_STATUS_PENDENTE'" in DB
+            and "review_status TEXT NOT NULL DEFAULT 'PENDENTE'" in DB
+            and not any("DROP " in item.upper() for item in (DB,))
+            and auditoria.get("migracao", {}).get("v6_colunas_presentes") is True),
+    })
     aprovado = all(verificacoes.values())
     print(json.dumps({
         "checks": verificacoes,
@@ -121,6 +193,8 @@ def main() -> int:
             "proposicoes": len(props),
             "alvos": sum(len(p.get("targets") or []) for p in props),
             "situacao_tramitacao": dados["estatisticas"]["situacao_tramitacao"],
+            "revisao_c09": oe.contagens(props),
+            "decisoes_no_overlay": len(decisoes),
             "history_sha256": hash_history,
         },
     }, ensure_ascii=False, indent=2, sort_keys=True))

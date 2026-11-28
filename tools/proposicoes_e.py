@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import cjhttp  # noqa: E402
 import impacto_e  # noqa: E402
+import overlay_e3 as oe  # noqa: E402
 from connectors_camara import CamaraProposicoesConnector, extrair_detalhe, extrair_lista, extrair_tramitacoes  # noqa: E402
 from connectors_senado import (  # noqa: E402
     SenadoProcessoConnector, extrair_processo, extrair_processos,
@@ -40,8 +41,21 @@ ASSETS = ROOT / "app/src/main/assets"
 SAIDA = ASSETS / "proposicoes/proposicoes.json"
 CACHE = ROOT / "tools/state/proposicoes"
 REVISAO = ROOT / "docs/E3_REVISAO_AMOSTRA.md"
+KIT = ROOT / "docs/E3_KIT_REVISAO.md"
 TIPOS_CAMARA = ("PLP", "PLC", "PEC", "MPV", "PL")
 LIMITE_SENADO = 200
+# Fixado antes da revisão (C-09): não pode ser alterado depois de julgados os casos.
+LIMIAR_PRECISAO = 0.90
+# Chaves estáveis da triagem: métricas de rede não entram no documento gerado.
+CONTAGENS_ESTAVEIS = (
+    "candidatos_com_impacto", "descartados_ambiguous", "itens_coletados",
+    "sem_referencia_ao_catalogo", "propostas_apos_dedupe", "situacao_tramitacao",
+)
+
+
+def md(valor: Any) -> str:
+    """Texto seguro para célula de tabela, sem quebrar o pipe do Markdown."""
+    return str(valor if valor is not None else "").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 # Fechamentos explícitos: evita confundir "APROVADO PARECER NA COMISSÃO" (ainda
 # em curso) com uma proposição encerrada. Na dúvida, classificação é desconhecida.
@@ -263,33 +277,97 @@ def snapshot(propostas: list[dict[str, Any]], ate: str) -> dict[str, Any]:
     return {"arquivo": destino.name, "mudancas": mudancas}
 
 
-def escrever_revisao(propostas: list[dict[str, Any]], janela: dict[str, str], estat: dict) -> None:
+def escrever_revisao(
+    propostas: list[dict[str, Any]], janela: dict[str, str], estat: dict,
+    contagens: dict[str, int],
+) -> None:
+    """Renderiza detecção + overlay. Documento gerado; nunca é fonte de verdade."""
+    estaveis = {chave: estat[chave] for chave in CONTAGENS_ESTAVEIS if chave in estat}
     linhas = [
         "# E3 — revisão manual da amostra de impacto",
         "",
         f"Janela: {janela.get('desde') or '—'} a {janela.get('ate') or '—'}.",
         "Critério: só é exibida relação com evidência literal na ementa e uma única norma do catálogo.",
+        "Fonte de verdade dos vereditos: `docs/E3_REVISOES_APROVADAS.json`.",
+        "Documento gerado: edições manuais são sobrescritas na próxima execução.",
+        "Lote para preenchimento: `docs/E3_KIT_REVISAO.md`.",
+        "'Situação da proposição' refere-se à tramitação, nunca ao impacto confirmado.",
         "",
-        "| Proposição | Norma do catálogo | Dispositivos | Método | Evidência | Veredito |",
-        "|---|---|---|---|---|---|",
+        "| Proposição | propositionRef | targetKey | Norma do catálogo | Dispositivos | Método "
+        "| Evidência detectada | Situação da proposição | Veredito | Revisado por | Revisado em "
+        "| URL conferida | Observação |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for item in propostas:
+        rotulo = (f"{item.get('sigla')} {item.get('numero')}/{item.get('ano')} "
+                  f"({item.get('id')})")
         for alvo in item.get("targets") or []:
-            evidencia = str(alvo.get("evidence") or "").replace("|", "\\|")
             linhas.append(
-                f"| {item.get('sigla')} {item.get('numero')}/{item.get('ano')} ({item.get('id')}) "
-                f"| `{alvo.get('normUid')}` "
-                f"| {', '.join(alvo.get('articleNumbers') or []) or '—'} "
-                f"| {alvo.get('method')} | {evidencia} | pendente de revisão |"
+                f"| {md(rotulo)} "
+                f"| {md(item.get('id'))} | {md(alvo.get('targetKey'))} "
+                f"| `{md(alvo.get('normUid'))}` "
+                f"| {md(', '.join(alvo.get('articleNumbers') or []) or '—')} "
+                f"| {md(alvo.get('method'))} | {md(alvo.get('evidence'))} "
+                f"| {md(item.get('situacaoTramitacao'))} | {md(oe.veredito_do_alvo(alvo))} "
+                f"| {md(alvo.get('reviewedBy'))} | {md(alvo.get('reviewedAt'))} "
+                f"| {md(alvo.get('evidenceUrl'))} | {md(alvo.get('reviewNote'))} |"
             )
-    if len(linhas) == 6:
-        linhas.append("| — | — | — | — | nenhum impacto detectado na janela | — |")
+    if sum(1 for p in propostas for _ in (p.get("targets") or [])) == 0:
+        linhas.append("| — | — | — | — | — | — | nenhum impacto detectado na janela | — | — | — | — | — | — |")
     linhas += [
         "",
-        "Contagens da triagem: " + json.dumps(estat, ensure_ascii=False, sort_keys=True),
+        "Contagens de revisão: " + json.dumps(contagens, ensure_ascii=False, sort_keys=True),
+        "Contagens da triagem: " + json.dumps(estaveis, ensure_ascii=False, sort_keys=True),
         "",
     ]
     cjhttp.atomic_write(REVISAO, "\n".join(linhas))
+
+
+def escrever_kit(propostas: list[dict[str, Any]], janela: dict[str, str]) -> None:
+    """Lote legível para o revisor: uma linha por alvo, com campos a preencher."""
+    linhas = [
+        "# E3 — lote de revisão humana (C-09)",
+        "",
+        f"Janela: {janela.get('desde') or '—'} a {janela.get('ate') or '—'}.",
+        "Uma linha por alvo. Preencha apenas as três últimas colunas.",
+        "",
+        "Instruções do revisor:",
+        "1. Conferir sempre na fonte oficial, abrindo a URL da proposição indicada.",
+        "2. Marcar `CONFIRMED` somente se a norma/dispositivo indicado for realmente atingido.",
+        "3. Caso contrário, marcar `REJECTED` e informar o motivo na Observação (obrigatório).",
+        "4. Em dúvida: não confirmar — deixar o veredito em branco e anotar a dúvida.",
+        "5. Usar URL HTTPS oficial da Câmara ou do Senado como evidência conferida.",
+        f"Limiar de precisão fixado antes da revisão: ≥ {int(LIMIAR_PRECISAO * 100)}% "
+        "de acerto entre os casos efetivamente julgados.",
+        "Depois de preenchido, o lote é importado para `docs/E3_REVISOES_APROVADAS.json`;",
+        "o overlay é a única fonte de verdade e sobrevive às reexecuções.",
+        "",
+        "| Proposição (tipo/número/ano) | propositionRef | targetKey | Norma-alvo "
+        "| Dispositivo-alvo | Ementa resumida | URL oficial da proposição "
+        "| Veredito (CONFIRMED/REJECTED) | Evidência conferida (URL) | Observação |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for item in propostas:
+        fontes = item.get("fontes") or []
+        url = str(item.get("url") or "") or str((fontes[0] or {}).get("url") or "")
+        ementa = md(str(item.get("ementa") or "").strip()[:160])
+        rotulo = f"{item.get('sigla')} {item.get('numero')}/{item.get('ano')}"
+        for alvo in item.get("targets") or []:
+            status = alvo.get("reviewStatus") or "PENDENTE"
+            veredito = {"CONFIRMADO": "CONFIRMED", "REJEITADO": "REJECTED"}.get(status, "—")
+            linhas.append(
+                f"| {md(rotulo)} "
+                f"| {md(item.get('id'))} | {md(alvo.get('targetKey'))} "
+                f"| `{md(alvo.get('normUid'))}` "
+                f"| {md(', '.join(alvo.get('articleNumbers') or []) or '—')} "
+                f"| {ementa or '—'} | {md(url or '—')} | {veredito} "
+                f"| {md(alvo.get('evidenceUrl') or '—')} "
+                f"| {md(alvo.get('reviewNote') or '—')} |"
+            )
+    if sum(1 for p in propostas for _ in (p.get("targets") or [])) == 0:
+        linhas.append("| — | — | — | — | — | nenhum impacto detectado na janela | — | — | — | — |")
+    linhas.append("")
+    cjhttp.atomic_write(KIT, "\n".join(linhas))
 
 
 def main() -> int:
@@ -346,6 +424,9 @@ def main() -> int:
     propostas, pares = deduplicar(enriquecidos)
     propostas.sort(key=lambda x: (x.get("sigla", ""), impacto_e.numero_limpo(x.get("numero", "")),
                                   x.get("ano", "")))
+    # C-09: overlay é lido antes de qualquer escrita; decisão ausente = PENDENTE.
+    overlay = oe.carregar()
+    contagens = oe.aplicar(propostas, overlay)
     snap = snapshot(propostas, args.ate)
 
     estat = {
@@ -360,6 +441,7 @@ def main() -> int:
             estado: sum(1 for p in propostas if p.get("situacaoTramitacao") == estado)
             for estado in ("EM_TRAMITE", "ENCERRADA", "DESCONHECIDA")
         },
+        "revisao": contagens,
         "pares_bicamerais_fundidos": pares,
         "mudancas_de_status": len(snap["mudancas"]),
         "fontes": {nome: {
@@ -386,10 +468,11 @@ def main() -> int:
         "propositions": propostas,
     }
     cjhttp.atomic_write(SAIDA, json.dumps(resultado, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
-    escrever_revisao(propostas, resultado["janela"], estat)
+    escrever_revisao(propostas, resultado["janela"], estat, contagens)
+    escrever_kit(propostas, resultado["janela"])
     print(json.dumps({
         "asset": str(SAIDA.relative_to(ROOT)), "snapshot": snap["arquivo"],
-        "estatisticas": estat, "ambiguidades": ambiguos[:5],
+        "estatisticas": estat, "revisao": contagens, "ambiguidades": ambiguos[:5],
     }, ensure_ascii=False, indent=2))
     return 0
 

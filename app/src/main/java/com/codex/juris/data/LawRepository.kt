@@ -357,6 +357,9 @@ class LawRepository private constructor(private val context: Context) {
                     }
                 }.toString()
                 val alvoId = "$id|$normUid"
+                val status = alvo.optText("reviewStatus")?.takeIf {
+                    it in setOf("PENDENTE", "CONFIRMADO", "REJEITADO")
+                } ?: "PENDENTE"
                 upsert(db, "proposition_target", ContentValues().apply {
                     put("id", alvoId)
                     put("proposition_id", id)
@@ -366,6 +369,12 @@ class LawRepository private constructor(private val context: Context) {
                     put("evidence", alvo.optText("evidence").orEmpty())
                     put("confidence", alvo.optText("confidence").orEmpty())
                     put("detected_at", checkedAt)
+                    put("review_status", status)
+                    putNullable("reviewed_by", alvo.optText("reviewedBy").nullIfBlank())
+                    putNullable("reviewed_at", alvo.optText("reviewedAt").nullIfBlank())
+                    putNullable("evidence_url", alvo.optText("evidenceUrl").nullIfBlank())
+                    putNullable("review_note", alvo.optText("reviewNote").nullIfBlank())
+                    putNullable("target_key", alvo.optText("targetKey").nullIfBlank())
                 }, "id", alvoId)
             }
 
@@ -759,7 +768,8 @@ class LawRepository private constructor(private val context: Context) {
                 SELECT p.id, p.sigla, p.numero, p.ano, p.ementa, p.situacao,
                        p.situacao_tramitacao, p.data_situacao, p.data_atualizacao, p.url,
                        p.checked_at, t.norm_uid, t.article_numbers, t.method, t.evidence,
-                       t.confidence
+                       t.confidence, t.target_key, t.review_status, t.reviewed_by,
+                       t.reviewed_at, t.evidence_url, t.review_note
                 FROM proposition_target t
                 JOIN proposition p ON p.id = t.proposition_id
                 WHERE t.norm_uid = ?
@@ -780,7 +790,13 @@ class LawRepository private constructor(private val context: Context) {
                         articleNumbers = numeros,
                         method = cursor.getString(13).orEmpty(),
                         evidence = cursor.getString(14).orEmpty(),
-                        confidence = cursor.getString(15).orEmpty()
+                        confidence = cursor.getString(15).orEmpty(),
+                        targetKey = cursor.getString(16).orEmpty(),
+                        reviewStatus = cursor.getString(17) ?: "PENDENTE",
+                        reviewedBy = cursor.getString(18).orEmpty(),
+                        reviewedAt = cursor.getString(19).orEmpty(),
+                        evidenceUrl = cursor.getString(20).orEmpty(),
+                        reviewNote = cursor.getString(21).orEmpty()
                     )
                     val anterior = agrupado[id]
                     if (anterior == null) {
@@ -803,6 +819,24 @@ class LawRepository private constructor(private val context: Context) {
                     }
                 }
                 agrupado.values.toList()
+            }
+        }
+
+    /** C-09: contadores separados; `PENDENTE` nunca entra como impacto confirmado. */
+    suspend fun propositionReviewCounts(normUid: String): Map<String, Int> =
+        withContext(Dispatchers.IO) {
+            db.readableDatabase.rawQuery(
+                """
+                SELECT COALESCE(review_status, 'PENDENTE') AS status, COUNT(*)
+                FROM proposition_target
+                WHERE norm_uid = ?
+                GROUP BY status
+                """.trimIndent(),
+                arrayOf(normUid)
+            ).use { cursor ->
+                buildMap {
+                    while (cursor.moveToNext()) put(cursor.getString(0), cursor.getInt(1))
+                }
             }
         }
 

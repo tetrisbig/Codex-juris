@@ -313,11 +313,42 @@ qualquer descrição inesperada e campos oficiais em conflito viram
 (`confidence`) é gravada no alvo e persistida na coluna de mesmo nome, sem
 perda silenciosa de proveniência.
 
-**Limites honestos da Fase E:** a revisão humana da amostra E3 está pendente
-(Apêndice C, C-09); o impacto é detectado só na ementa, sem inteiro teor; a API
-v2 da Câmara é explicitamente sujeita a mudanças, por isso o conector é
-tolerante e usa `siglaTipo` confirmado. Nenhuma redação, vigência,
+**Limites honestos da Fase E:** a revisão humana da amostra E3 foi concluída
+no registro C-09 abaixo; a detecção original é feita só na ementa, sem inteiro
+teor; a API v2 da Câmara é explicitamente sujeita a mudanças, por isso o
+conector é tolerante e usa `siglaTipo` confirmado. Nenhuma redação, vigência,
 `recoveryStatus` ou `recoveryDecision` foi alterado pela Fase E. A Fase F
 continua bloqueada por ADR-001.
 
 <!-- FIM METRICAS FASE E -->
+
+## C-09 — revisão humana da amostra E3 (28/11/2026)
+
+- A assistência técnica preparou o lote, mas **nenhum veredito foi promovido
+  sem assinatura humana**. A folha assinada registra Ledson em
+  `2026-11-28T13:21:00Z`, escopo 52/52 (51 `CONFIRMED`, 1 `REJECTED`).
+- `tools/importar_revisao_c09.py` lê o CSV e a folha sem modificá-los, deriva
+  revisor/data da assinatura, casa por `(propositionRef, targetKey)` e grava o
+  overlay com validação e escrita atômica (`oe.salvar`). As fontes anexadas
+  permanecem intactas.
+- Limiar de precisão congelado antes da revisão: **≥ 90% de acerto entre os
+  casos efetivamente julgados**. Todos os 10 alvos com dispositivo explícito
+  no lote conferiram na fonte oficial; os 41 restantes foram confirmados no
+  nível da norma. Nenhum veredito foi revertido no recheque de 28/11.
+- MPV 1360/2026 é o único `REJECTED`: perdeu a eficácia em 15/09/2026 sem
+  conversão em lei (Ofício CN nº 282/2026) e fica apenas como registro
+  histórico, com motivo obrigatório no overlay.
+- Refinos sugeridos (arts. 20, 42-B, 39, 61, 217-A etc.) **não** alteraram os
+  dispositivos do lote: foram registrados na observação para não quebrar o
+  `targetKey`. Observações truncadas na exportação foram cortadas em limite de
+  frase; links alternativos oficiais ficam na observação.
+- Regeneração preserva os vereditos byte a byte; apenas `checkedAt` se
+  atualiza, por ser campo de coleta da Fase E.
+- Persistência v6 somente com `ADD COLUMN`; resultado no SQLite: 51
+  `CONFIRMADO`, 1 `REJEITADO`, 0 `PENDENTE`. Nenhuma redação, vigência,
+  `recoveryStatus`, `recoveryDecision` ou número histórico foi alterado;
+  `history.json` mantém o mesmo `sha256`.
+- Evidências: 104 testes Python, 60 testes Kotlin/0 falhas, Gradle
+  `BUILD SUCCESSFUL`, `verify_phase_e.py` 26/26, `verify_phase_cd.py` e
+  `audit_sqlite.py` aprovados, manifest válido, `ci_dados.py` 5/5 com
+  `publicado: false`, verificador L2 APPROVE.

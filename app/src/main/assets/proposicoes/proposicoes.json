@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-27T23:53:18Z",
+  "checkedAt": "2026-11-28T13:29:50Z",
   "coleta": {
     "camara": {
       "ate": "2026-11-27",
@@ -32,7 +32,7 @@
     "fontes": {
       "camara-proposicoes-v2": {
         "bytes": 310517,
-        "cache_hits": 60,
+        "cache_hits": 65,
         "falhas": 0,
         "requisicoes": 65
       },
@@ -61,6 +61,11 @@
     "normas_no_catalogo": 20,
     "pares_bicamerais_fundidos": 0,
     "propostas_apos_dedupe": 52,
+    "revisao": {
+      "CONFIRMADO": 51,
+      "PENDENTE": 0,
+      "REJEITADO": 1
+    },
     "sem_referencia_ao_catalogo": 420,
     "situacao_tramitacao": {
       "DESCONHECIDA": 3,
@@ -106,8 +111,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503"
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Escopo decidido (autorizado): REJECTED para promoção, com registro histórico preservado. Cabe ao revisor apenas validar o enquadramento desta linha. `REJECTED` para impacto ativo (perdeu eficácia em 15/09/2026; Ofício CN nº 282/2026), mantida como registro histórico. Verificação de conteúdo permaneceu válida (alterava CTB e Lei nº 12.009/2009).",
+          "reviewStatus": "REJEITADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
         }
       ],
       "tramitacoes": [
@@ -172,8 +183,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Dispõe exatamente sobre 122, 123 — consistente com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122,123::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -235,8 +252,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9a0af1a3-42c4-4b09-bd0c-bfd17ccec6fa",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503"
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Norma-alvo confirmada (disp “—”).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
         }
       ],
       "tramitacoes": [],
@@ -267,8 +290,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/0b557d06-c85d-4c2b-92b9-3decd9a0ed3c",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452"
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "Sugestão de refino: dispositivo(s) da CLT citados no projeto. Dispositivo identificado na fonte (não alterado no lote): arts. 392, 392-D e 393 (CLT).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27"
         }
       ],
       "tramitacoes": [],
@@ -301,8 +330,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600021",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -342,8 +377,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600024",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -387,8 +428,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5667469b-ce99-40f4-8d2a-b067e0c87b2c",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452"
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "Consistente (múltiplas leis; alvo CLT confirmado).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27"
         }
       ],
       "tramitacoes": [],
@@ -419,8 +466,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 10.406, de 10 de janeiro de 2002",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406"
+          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406",
+          "reviewNote": "Correlação confirmada: PL 2047/2026 foi apensado ao PL 283/2026, que já estava apensado ao PL 23/2026 (bloco conjunto).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::-::NUMERO_TIPO_ANO::676a50ffd4"
         }
       ],
       "tramitacoes": [
@@ -484,8 +537,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Decreto-Lei n° 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600029",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::56548f034d"
         }
       ],
       "tramitacoes": [
@@ -543,8 +602,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5474625c-973a-456e-a5df-4e5fbb2f5400",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "EXATO: bate com o dispositivo do lote (art. 141).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::141::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [],
@@ -575,8 +640,14 @@
           "articleNumbers": [],
           "confidence": "media",
           "evidence": "Lei nº 10.741",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/880fe6bd-06aa-4cde-b1d1-312118676812",
           "method": "NUMERO_TIPO",
-          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741"
+          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741",
+          "reviewNote": "Refino sugerido: dispositivo art. 20 explicitado no texto. Dispositivo identificado na fonte (não alterado no lote): art. 20 (Estatuto da Pessoa Idosa).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::b50d6369c5"
         }
       ],
       "tramitacoes": [],
@@ -607,8 +678,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/09152b0b-fbff-428c-8dba-ea358466238c",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Alvo CP confirmado; ampla alteração + revogações.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
         }
       ],
       "tramitacoes": [],
@@ -639,8 +716,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/48d19016-74ed-4a67-ad6e-d35fa66099e7",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078"
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Refino sugerido: art. 42-B. Dispositivo identificado na fonte (não alterado no lote): art. 42-B (CDC).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
         }
       ],
       "tramitacoes": [],
@@ -671,8 +754,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503"
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Link original do lote era documento auxiliar genérico; proposição confirmada por rota alternativa (busca oficial por número).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
         }
       ],
       "tramitacoes": [
@@ -734,8 +823,14 @@
           "articleNumbers": [],
           "confidence": "media",
           "evidence": "Lei nº 14.133",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9d99d8ec-2c94-4b0f-80b5-b189d5c6dc1b",
           "method": "NUMERO_TIPO",
-          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133"
+          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133",
+          "reviewNote": "Refino sugerido: arts. 74, 94. Dispositivo identificado na fonte (não alterado no lote): arts. 74 e 94 (Lei de Licitações).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70"
         }
       ],
       "tramitacoes": [],
@@ -768,8 +863,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 11.340, de 7 de agosto de 2006",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600077",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340"
+          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb"
         }
       ],
       "tramitacoes": [
@@ -834,8 +935,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600082",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210"
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Apensado ao PL 34/2026 (linha 16 do lote) — rede de correlatos.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
         }
       ],
       "tramitacoes": [
@@ -900,8 +1007,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Estatuto da Criança e do Adolescente",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600085",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente; integra grupo de projetos apensos ao PL 41/2026.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3"
         }
       ],
       "tramitacoes": [
@@ -963,8 +1076,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f4be6efc-4bed-4e7f-9dc1-11713dbc7ebc",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210"
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Refino sugerido: dispositivos citados (ex.: art. 25). Dispositivo identificado na fonte (não alterado no lote): múltiplos arts. da LEP (reintegração social).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
         }
       ],
       "tramitacoes": [],
@@ -997,8 +1116,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599937",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -1040,8 +1165,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600089",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Dispositivo exato — sem refino necessário.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -1103,8 +1234,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/ec05bca4-29db-46db-b477-8b5f017a8296",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078"
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Refino sugerido: art. 39. Dispositivo identificado na fonte (não alterado no lote): art. 39, inciso XV (CDC).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
         }
       ],
       "tramitacoes": [],
@@ -1135,8 +1272,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Estatuto da Criança e do Adolescente",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/6748d108-0b84-4543-99ef-b0c61e167dd6",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Refino sugerido: art. 81. Dispositivo identificado na fonte (não alterado no lote): art. 81 (ECA).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3"
         }
       ],
       "tramitacoes": [],
@@ -1167,8 +1310,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Documento é acessório (apensação); útil conferir texto-base depois, mas vínculo normativo está explícito.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -1212,8 +1361,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 13.105, de 16 de março de 2015",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9cdce3ce-b5a9-4601-bc9c-da46b9ed341b",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:2015-03-16;13105"
+          "normUid": "urn:lex:br:federal:lei:2015-03-16;13105",
+          "reviewNote": "Refino sugerido: art. 368-A. Dispositivo identificado na fonte (não alterado no lote): art. 368-A (CPC, Cap. XI-A).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2015-03-16;13105::-::NUMERO_TIPO_ANO::4c12acdd80"
         }
       ],
       "tramitacoes": [],
@@ -1244,8 +1399,14 @@
           "articleNumbers": [],
           "confidence": "media",
           "evidence": "Lei nº 14.133",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/7c6c744a-41d7-40e7-b071-c8a13b5d1d9a",
           "method": "NUMERO_TIPO",
-          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133"
+          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133",
+          "reviewNote": "Refino sugerido: art. 25. Dispositivo identificado na fonte (não alterado no lote): art. 25, §10 (Lei de Licitações).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70"
         }
       ],
       "tramitacoes": [],
@@ -1278,8 +1439,14 @@
           ],
           "confidence": "alta",
           "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f973a8e1-0a1e-4954-a278-381b7d4df6b8",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Dispositivo exato (art. 61) — bate com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::61::NUMERO_TIPO_ANO::28bf9c51a0"
         }
       ],
       "tramitacoes": [],
@@ -1312,8 +1479,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600098",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -1351,8 +1524,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/abaa39c3-81d8-424d-8eef-e1775943cc19",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210"
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Nota de rastreabilidade: número de origem Câmara (PL 2.694/2015) x rótulo atual — conferir mapeamento das duas casas.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
         }
       ],
       "tramitacoes": [],
@@ -1385,8 +1564,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503"
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Mesmo caso do PL 33/2026 (URL auxiliar compartilhada); verificado por busca oficial. EXATO: o lote já indicava o art. 320 do CTB e a fonte confirma.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::320::NUMERO_TIPO_ANO::293bcd48b1"
         }
       ],
       "tramitacoes": [
@@ -1448,8 +1633,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d3d401f0-b780-42df-bc3f-c63f8fd41624",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Refino sugerido: art. 232-A. Dispositivo identificado na fonte (não alterado no lote): art. 232-A (ECA).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [],
@@ -1482,8 +1673,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600104",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069"
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
         }
       ],
       "tramitacoes": [
@@ -1539,8 +1736,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078"
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Página de inteiro teor falhou na primeira coleta; verificação concluída pela ficha oficial (busca por número).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
         }
       ],
       "tramitacoes": [
@@ -1596,8 +1799,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/92229b85-e65a-4325-a3c3-5ad9491c9be9",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503"
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Refino sugerido: art. 59-A e demais dispositivos citados. Dispositivo identificado na fonte (não alterado no lote): arts. 59-A e ss. (CTB – patinetes).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
         }
       ],
       "tramitacoes": [],
@@ -1630,8 +1839,14 @@
           ],
           "confidence": "alta",
           "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/3cd6b123-aead-4810-a7d2-9907383564d3",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Conferir cadeia de numeração: veio da Câmara como PL 9905/2018 e tramita no Senado como PL 6008/2023.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::129::NUMERO_TIPO_ANO::28bf9c51a0"
         }
       ],
       "tramitacoes": [],
@@ -1664,8 +1879,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600121",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210"
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
         }
       ],
       "tramitacoes": [
@@ -1727,8 +1948,14 @@
           "articleNumbers": [],
           "confidence": "media",
           "evidence": "Lei no 10.741",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/c174906f-a90e-4ae0-812d-7ec4ee9651eb",
           "method": "NUMERO_TIPO",
-          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741"
+          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741",
+          "reviewNote": "Refino sugerido: arts. 41-A, 41-B e 96. Documento usa nome antigo \"Estatuto do Idoso\". Dispositivo identificado na fonte (não alterado no lote): arts. 41-A, 41-B e 96 (Estatuto da Pessoa Idosa).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::f4d3a4c6da"
         }
       ],
       "tramitacoes": [],
@@ -1759,8 +1986,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Código de Processo Penal",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/1faa74dd-f6e9-4bff-8921-1bce823b7042",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689"
+          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689",
+          "reviewNote": "Refino sugerido: art. 310. Veio da Câmara mantendo numeração. Dispositivo identificado na fonte (não alterado no lote): art. 310 (CPP).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682"
         }
       ],
       "tramitacoes": [],
@@ -1796,8 +2029,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 10.406, de 10 de janeiro de 2002",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600149",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406"
+          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406",
+          "reviewNote": "EXATO: dispositivo confere com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::1814::NUMERO_TIPO_ANO::676a50ffd4"
         }
       ],
       "tramitacoes": [
@@ -1853,8 +2092,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d859c452-77f0-401e-a6d0-cca0a85ebaa8",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Refino sugerido: art. 121, §2º, X; também toca a Lei dos Crimes Hediondos. Dispositivo identificado na fonte (não alterado no lote): art. 121, §2º, X (CP) + Lei 8.072.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
         }
       ],
       "tramitacoes": [],
@@ -1889,8 +2134,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600153",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210"
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "EXATO: dispositivo confere com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::126A::NUMERO_TIPO_ANO::edceddf024"
         }
       ],
       "tramitacoes": [
@@ -1954,8 +2205,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Código de Processo Penal",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600157",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689"
+          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689",
+          "reviewNote": "Dupla alteração; verificar qual norma é o alvo esperado pelo detector.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682"
         }
       ],
       "tramitacoes": [
@@ -2019,8 +2276,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600164",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848"
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Provável refino: art. 61 (agravantes genéricas). Conferir no texto. Dispositivo identificado na fonte (não alterado no lote): provável art. 61 (CP – premeditação).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
         }
       ],
       "tramitacoes": [
@@ -2084,8 +2347,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 8.429, de 2 de junho de 1992",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600170",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1992-06-02;8429"
+          "normUid": "urn:lex:br:federal:lei:1992-06-02;8429",
+          "reviewNote": "Apensada ao PL 4644/2025; consistência mantida.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1992-06-02;8429::-::NUMERO_TIPO_ANO::4c0b05b157"
         }
       ],
       "tramitacoes": [
@@ -2147,8 +2416,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Código Tributário Nacional",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3114481",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Link original corrompido; teor íntegro recuperado por link alternativo. Novo art. 217-A do CTN. Dispositivo identificado na fonte (não alterado no lote): novo art. 217-A (CTN).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NOME_CANONICO::77846ea810"
         }
       ],
       "tramitacoes": [
@@ -2188,8 +2463,14 @@
           ],
           "confidence": "alta",
           "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3084428",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Link original corrompido; teor íntegro recuperado por link alternativo. Altera §2º do art. 32 do CTN.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::32::NUMERO_TIPO_ANO::db64cd876c"
         }
       ],
       "tramitacoes": [
@@ -2227,8 +2508,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3102459",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Dupla alteração — verificar se o alvo esperado pelo detector é o CTN.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
         }
       ],
       "tramitacoes": [
@@ -2266,8 +2553,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107937",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
         }
       ],
       "tramitacoes": [
@@ -2305,8 +2598,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106647",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Possível relação temática com o caso da PLP 29/2026 (art. 32 do CTN) — agrupável para comparação.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
         }
       ],
       "tramitacoes": [
@@ -2344,8 +2643,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107941",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172"
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
         }
       ],
       "tramitacoes": [
@@ -2385,8 +2690,14 @@
           "articleNumbers": [],
           "confidence": "alta",
           "evidence": "Lei nº 11.340, de 7 de agosto de 2006",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2612527",
           "method": "NUMERO_TIPO_ANO",
-          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340"
+          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb"
         }
       ],
       "tramitacoes": [
@@ -2445,8 +2756,14 @@
           ],
           "confidence": "alta",
           "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/473a1931-9ebb-4243-b8b8-7414a6ac23c8",
           "method": "NOME_CANONICO",
-          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452"
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "EXATO: dispositivos conferem com o lote (443, 452A). Trata-se do projeto que revoga o trabalho intermitente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::443,452A::NOME_CANONICO::dcf77acf27"
         }
       ],
       "tramitacoes": [],

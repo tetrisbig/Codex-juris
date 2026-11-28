@@ -210,11 +210,48 @@ Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
 - Autorizado pelo verificador: **commit local** e **tag anotada
   `v1.7-e-phaseE`**. Não autorizado: push, merge ou release.
 
+## C-09 — infraestrutura + importação dos vereditos (concluído)
+
+- Overlay versionado `docs/E3_REVISOES_APROVADAS.json` (`overlayVersion: 1`,
+  **52 decisões**) é a única fonte de verdade dos vereditos. Assinatura do
+  responsável: `Ledson`, `2026-11-28T13:21:00Z`, escopo 52/52
+  (51 `CONFIRMED`, 1 `REJECTED`). Nenhum veredito foi inferido pelo sistema.
+- `tools/overlay_e3.py` valida esquema, ISO8601 UTC, URL HTTPS oficial,
+  duplicidade, referência inexistente e motivo obrigatório em `REJECTED`.
+  `tools/proposicoes_e.py` aplica por `(propositionRef, targetKey)` e gera
+  `docs/E3_REVISAO_AMOSTRA.md` + `docs/E3_KIT_REVISAO.md` por escrita atômica.
+- Asset passa a conter `targetKey`, `reviewStatus`, `reviewedBy`, `reviewedAt`,
+  `evidenceUrl` e `reviewNote`; SQLite sobe para `DB_VERSION = 6` somente com
+  `ALTER TABLE ... ADD COLUMN` (linha antiga preservada com `PENDENTE`).
+- `LawRepository` expõe contadores separados; a tela distingue
+  "Confirmado por revisor (dd/mm)", "Detectado — não revisado" e quarentena
+  de rejeitados com motivo. Nenhum pendente é exibido como afirmativo.
+- Limiar de precisão fixado antes da revisão: **≥ 90% de acerto entre os casos
+  efetivamente julgados**, registrado no cabeçalho do lote.
+- Importação: `tools/importar_revisao_c09.py` lê o CSV e a folha assinada sem
+  modificá-los, casa por `(propositionRef, targetKey)`, preserva os
+  dispositivos do lote (refinos ficam só na observação), corta observações
+  truncadas em limite de frase e grava com `oe.salvar()` (valida + atômica).
+  Asset/documentos/regeneração preservam os vereditos byte a byte; somente
+  `checkedAt` se atualiza por ser campo de coleta, comportamento da Fase E.
+- Evidências pós-importação: 104 testes Python OK, `audit_sqlite.py`
+  `gate_publicacao: true` (0 inválidos, 0 pendentes com revisão, 0 confirmados
+  sem revisão/evidência, 0 rejeitados sem motivo), `verify_phase_e.py` 26/26
+  (`CONFIRMADO 51 / REJEITADO 1 / PENDENTE 0`), `verify_phase_cd.py` aprovado,
+  manifest válido, `ci_dados.py` 5 etapas/`publicado: false`, Gradle
+  `BUILD SUCCESSFUL`, `git diff --check` limpo.
+- `history.json` mantém o `sha256` inalterado; nenhuma redação, vigência,
+  `recoveryStatus` ou `recoveryDecision` foi tocada.
+- ✅ **[GATE-2]** fechado com autorização explícita do dono: Apêndice C,
+  `GERACAO_RELATORIO.md` e `RELATORIO_C_COBERTURA.md` atualizados; commit local
+  e tag anotada `v1.7-e-c09` criados neste fechamento. Sem push, merge ou
+  release.
+- Verificador L2 da importação: **APPROVE**, sem achados bloqueantes.
+
 ## Próximo
 
 1. F: somente com ADR-001 aprovado pelo dono (atualmente bloqueada).
-2. Revisão humana da amostra E3 (C-09) antes de promover impacto a confirmado.
-3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
+2. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
 ## Decisões pendentes do dono (Apêndice C)

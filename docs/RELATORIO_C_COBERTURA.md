@@ -179,4 +179,32 @@ A Fase E não alterou nenhuma métrica C: `history.json` permanece com o mesmo
 3.909 rótulos, 261 colisões, 564 mismatches e 330 dossiês. As 52 relações de
 proposições ficam em asset e tabelas separadas; nenhuma foi promovida a
 redação, vigência ou `recoveryStatus` confirmado. A revisão humana da amostra
-está pendente (Apêndice C, C-09), e a detecção só considera a ementa oficial.
+foi concluída no adendo v6 abaixo (Apêndice C, C-09); a detecção original só
+considerou a ementa oficial.
+
+## Adendo v6 — C-09 (revisão humana da amostra E3, 28/11/2026)
+
+- As 52 relações detectadas foram revisadas linha a linha e assinadas por
+  Ledson em `2026-11-28T13:21:00Z`: **51 `CONFIRMADO` e 1 `REJECTED`**,
+  nenhuma `PENDENTE`. O único `REJECTED` é MPV 1360/2026, que perdeu a eficácia
+  em 15/09/2026 sem conversão em lei; permanece só como registro histórico.
+- Os vereditos estão exclusivamente em `docs/E3_REVISOES_APROVADAS.json`
+  (`overlayVersion: 1`). `docs/E3_REVISAO_AMOSTRA.md` e
+  `docs/E3_KIT_REVISAO.md` são gerados a partir dele e sobrescritos a cada
+  execução; edição manual não é fonte de verdade.
+- Casamento por `(propositionRef, targetKey)`, com `targetKey =
+  normUid | artigos | método | sha256(evidência)[:10]`. Refinos identificados
+  na fonte foram registrados na observação, sem alterar dispositivos nem
+  reaproveitar vereditos sobre evidência modificada.
+- Persistência: `DB_VERSION = 6`, somente `ALTER TABLE ... ADD COLUMN` em
+  `proposition_target`; linhas antigas preservadas com `PENDENTE`. A tela
+  separa “Confirmado por revisor (dd/mm)”, “Detectado — não revisado” e
+  quarentena de rejeitados com motivo.
+- Nenhuma métrica C mudou: `history.json` mantém o mesmo `sha256`
+  (`251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`),
+  3.909 rótulos, 261 colisões, 564 mismatches e 330 dossiês. Nenhuma redação,
+  vigência, `recoveryStatus` ou `recoveryDecision` foi tocada.
+- Evidências: 104 testes Python, 60 testes Kotlin/0 falhas, Gradle
+  `BUILD SUCCESSFUL`, `verify_phase_e.py` 26/26, `verify_phase_cd.py` e
+  `audit_sqlite.py` aprovados, manifest válido, `ci_dados.py` 5/5 com
+  `publicado: false`, verificador L2 APPROVE.

@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 5
+    const val DB_VERSION = 6
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -31,15 +31,39 @@ internal object HistorySchema {
         get() = ARTICLE_HISTORY_BASE_COLUMNS + ARTICLE_HISTORY_ADDED_COLUMNS
 
     /** Diferença tolerante a caixa, usada antes de cada ALTER TABLE. */
-    fun missingColumns(existing: Collection<String>): List<String> {
+    fun missingColumns(
+        existing: Collection<String>,
+        desejadas: List<String> = ARTICLE_HISTORY_ADDED_COLUMNS,
+    ): List<String> {
         val normalized = existing.map { it.lowercase(Locale.ROOT) }.toSet()
-        return ARTICLE_HISTORY_ADDED_COLUMNS.filterNot {
+        return desejadas.filterNot {
             normalized.contains(it.lowercase(Locale.ROOT))
         }
     }
 
     fun alterStatements(existing: Collection<String>): List<String> =
         missingColumns(existing).map { "ALTER TABLE article_history ADD COLUMN $it TEXT" }
+
+    /** C-09: colunas acrescentadas aos alvos de proposição, somente ADD COLUMN. */
+    val PROPOSITION_TARGET_ADDED_COLUMNS: List<String> = listOf(
+        "review_status", "reviewed_by", "reviewed_at", "evidence_url", "review_note",
+        "target_key",
+    )
+
+    const val REVIEW_STATUS_PENDENTE = "PENDENTE"
+
+    fun missingPropositionTargetColumns(existing: Collection<String>): List<String> =
+        missingColumns(existing, PROPOSITION_TARGET_ADDED_COLUMNS)
+
+    /** Linhas antigas passam a ter `PENDENTE`; nenhuma é apagada ou renomeada. */
+    fun alterPropositionTargetStatements(existing: Collection<String>): List<String> =
+        missingPropositionTargetColumns(existing).map { coluna ->
+            if (coluna == "review_status") {
+                "ALTER TABLE proposition_target ADD COLUMN $coluna TEXT NOT NULL DEFAULT '$REVIEW_STATUS_PENDENTE'"
+            } else {
+                "ALTER TABLE proposition_target ADD COLUMN $coluna TEXT"
+            }
+        }
 
     val CREATE_ARTICLE_HISTORY_BASE: String = """
         CREATE TABLE IF NOT EXISTS article_history(
@@ -253,7 +277,13 @@ internal object HistorySchema {
                 method TEXT NOT NULL,
                 evidence TEXT NOT NULL,
                 confidence TEXT NOT NULL,
-                detected_at TEXT NOT NULL
+                detected_at TEXT NOT NULL,
+                review_status TEXT NOT NULL DEFAULT 'PENDENTE',
+                reviewed_by TEXT,
+                reviewed_at TEXT,
+                evidence_url TEXT,
+                review_note TEXT,
+                target_key TEXT
             )
         """.trimIndent(),
         "proposition_status_log" to """
@@ -421,6 +451,10 @@ class LawDatabase(context: Context) :
                 // Fase E: apenas CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS.
                 createV5Objects(db)
             }
+            if (oldVersion < 6) {
+                // C-09: ADD COLUMN apenas; linhas e colunas antigas preservadas.
+                addMissingPropositionTargetColumns(db)
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -443,14 +477,25 @@ class LawDatabase(context: Context) :
     }
 
     /** ALTER seguro: consulta PRAGMA table_info antes de mexer em cada coluna. */
-    private fun addMissingArticleHistoryColumns(db: SQLiteDatabase) {
+    private fun colunasExistentes(db: SQLiteDatabase, tabela: String): Set<String> {
         val existing = mutableSetOf<String>()
-        db.rawQuery("PRAGMA table_info(article_history)", null).use { cursor ->
+        db.rawQuery("PRAGMA table_info($tabela)", null).use { cursor ->
             val nameIndex = cursor.getColumnIndex("name")
             if (nameIndex >= 0) {
                 while (cursor.moveToNext()) existing += cursor.getString(nameIndex)
             }
         }
-        HistorySchema.alterStatements(existing).forEach { db.execSQL(it) }
+        return existing
+    }
+
+    private fun addMissingArticleHistoryColumns(db: SQLiteDatabase) {
+        HistorySchema.alterStatements(colunasExistentes(db, "article_history"))
+            .forEach { db.execSQL(it) }
+    }
+
+    private fun addMissingPropositionTargetColumns(db: SQLiteDatabase) {
+        HistorySchema.alterPropositionTargetStatements(
+            colunasExistentes(db, "proposition_target")
+        ).forEach { db.execSQL(it) }
     }
 }

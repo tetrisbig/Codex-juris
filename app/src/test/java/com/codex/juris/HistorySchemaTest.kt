@@ -6,12 +6,40 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Testes puros do esquema v3/v4/v5 (sem Android/SQLite runtime). */
+/** Testes puros do esquema v3/v4/v5/v6 (sem Android/SQLite runtime). */
 class HistorySchemaTest {
 
     @Test
-    fun versaoDoBancoEhCinco() {
-        assertEquals(5, HistorySchema.DB_VERSION)
+    fun versaoDoBancoEhSeis() {
+        assertEquals(6, HistorySchema.DB_VERSION)
+    }
+
+    @Test
+    fun colunasDaRevisaoC09SaoSomenteAddColumn() {
+        val colunas = HistorySchema.PROPOSITION_TARGET_ADDED_COLUMNS
+        assertEquals(
+            listOf("review_status", "reviewed_by", "reviewed_at", "evidence_url",
+                "review_note", "target_key"),
+            colunas,
+        )
+        val statements = HistorySchema.alterPropositionTargetStatements(emptyList())
+        assertEquals(colunas.size, statements.size)
+        assertTrue(statements.all { it.startsWith("ALTER TABLE proposition_target ADD COLUMN ") })
+        assertTrue(statements.any { "DEFAULT 'PENDENTE'" in it })
+        assertTrue(HistorySchema.alterPropositionTargetStatements(colunas).isEmpty())
+        assertTrue(HistorySchema.alterPropositionTargetStatements(
+            listOf("REVIEW_STATUS", "REVIEWED_BY", "REVIEWED_AT", "EVIDENCE_URL",
+                "REVIEW_NOTE", "TARGET_KEY")).isEmpty())
+    }
+
+    @Test
+    fun tabelaV5DeProposicoesJaNasceComColunasDeRevisao() {
+        val tabela = HistorySchema.V5_TABLES.getValue("proposition_target")
+        HistorySchema.PROPOSITION_TARGET_ADDED_COLUMNS.forEach {
+            assertTrue("coluna $it ausente na instalação limpa", tabela.contains("$it TEXT"))
+        }
+        assertTrue(tabela.contains("review_status TEXT NOT NULL DEFAULT 'PENDENTE'"))
+        assertFalse(HistorySchema.V5_STATEMENTS.any { "DROP " in it.uppercase() })
     }
 
     @Test

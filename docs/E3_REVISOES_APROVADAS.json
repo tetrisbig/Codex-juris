@@ -1,0 +1,478 @@
+{
+  "decisions": [
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428",
+      "note": "Escopo decidido (autorizado): REJECTED para promoção, com registro histórico preservado. Cabe ao revisor apenas validar o enquadramento desta linha. `REJECTED` para impacto ativo (perdeu eficácia em 15/09/2026; Ofício CN nº 282/2026), mantida como registro histórico. Verificação de conteúdo permaneceu válida (alterava CTB e Lei nº 12.009/2009).",
+      "propositionRef": "MPV-1360-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1",
+      "verdict": "REJECTED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042",
+      "note": "Dispõe exatamente sobre 122, 123 — consistente com o lote.",
+      "propositionRef": "PL-10-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122,123::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9a0af1a3-42c4-4b09-bd0c-bfd17ccec6fa",
+      "note": "Norma-alvo confirmada (disp “—”).",
+      "propositionRef": "PL-1229-2024",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/0b557d06-c85d-4c2b-92b9-3decd9a0ed3c",
+      "note": "Sugestão de refino: dispositivo(s) da CLT citados no projeto. Dispositivo identificado na fonte (não alterado no lote): arts. 392, 392-D e 393 (CLT).",
+      "propositionRef": "PL-1701-2021",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600021",
+      "note": "Consistente.",
+      "propositionRef": "PL-21-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600024",
+      "note": "Consistente.",
+      "propositionRef": "PL-22-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5667469b-ce99-40f4-8d2a-b067e0c87b2c",
+      "note": "Consistente (múltiplas leis; alvo CLT confirmado).",
+      "propositionRef": "PL-2234-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024",
+      "note": "Correlação confirmada: PL 2047/2026 foi apensado ao PL 283/2026, que já estava apensado ao PL 23/2026 (bloco conjunto).",
+      "propositionRef": "PL-23-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::-::NUMERO_TIPO_ANO::676a50ffd4",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600029",
+      "note": "Consistente.",
+      "propositionRef": "PL-25-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::56548f034d",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5474625c-973a-456e-a5df-4e5fbb2f5400",
+      "note": "EXATO: bate com o dispositivo do lote (art. 141).",
+      "propositionRef": "PL-2770-2025",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::141::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/880fe6bd-06aa-4cde-b1d1-312118676812",
+      "note": "Refino sugerido: dispositivo art. 20 explicitado no texto. Dispositivo identificado na fonte (não alterado no lote): art. 20 (Estatuto da Pessoa Idosa).",
+      "propositionRef": "PL-2798-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::b50d6369c5",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/09152b0b-fbff-428c-8dba-ea358466238c",
+      "note": "Alvo CP confirmado; ampla alteração + revogações.",
+      "propositionRef": "PL-2905-2022",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/48d19016-74ed-4a67-ad6e-d35fa66099e7",
+      "note": "Refino sugerido: art. 42-B. Dispositivo identificado na fonte (não alterado no lote): art. 42-B (CDC).",
+      "propositionRef": "PL-3221-2021",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
+      "note": "Link original do lote era documento auxiliar genérico; proposição confirmada por rota alternativa (busca oficial por número).",
+      "propositionRef": "PL-33-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9d99d8ec-2c94-4b0f-80b5-b189d5c6dc1b",
+      "note": "Refino sugerido: arts. 74, 94. Dispositivo identificado na fonte (não alterado no lote): arts. 74 e 94 (Lei de Licitações).",
+      "propositionRef": "PL-3364-2025",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600077",
+      "note": "Consistente.",
+      "propositionRef": "PL-34-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600082",
+      "note": "Apensado ao PL 34/2026 (linha 16 do lote) — rede de correlatos.",
+      "propositionRef": "PL-36-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600085",
+      "note": "Consistente; integra grupo de projetos apensos ao PL 41/2026.",
+      "propositionRef": "PL-39-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f4be6efc-4bed-4e7f-9dc1-11713dbc7ebc",
+      "note": "Refino sugerido: dispositivos citados (ex.: art. 25). Dispositivo identificado na fonte (não alterado no lote): múltiplos arts. da LEP (reintegração social).",
+      "propositionRef": "PL-3944-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599937",
+      "note": "Consistente.",
+      "propositionRef": "PL-4-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600089",
+      "note": "Dispositivo exato — sem refino necessário.",
+      "propositionRef": "PL-41-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/ec05bca4-29db-46db-b477-8b5f017a8296",
+      "note": "Refino sugerido: art. 39. Dispositivo identificado na fonte (não alterado no lote): art. 39, inciso XV (CDC).",
+      "propositionRef": "PL-4225-2024",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/6748d108-0b84-4543-99ef-b0c61e167dd6",
+      "note": "Refino sugerido: art. 81. Dispositivo identificado na fonte (não alterado no lote): art. 81 (ECA).",
+      "propositionRef": "PL-4299-2025",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065",
+      "note": "Documento é acessório (apensação); útil conferir texto-base depois, mas vínculo normativo está explícito.",
+      "propositionRef": "PL-45-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9cdce3ce-b5a9-4601-bc9c-da46b9ed341b",
+      "note": "Refino sugerido: art. 368-A. Dispositivo identificado na fonte (não alterado no lote): art. 368-A (CPC, Cap. XI-A).",
+      "propositionRef": "PL-4527-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2015-03-16;13105::-::NUMERO_TIPO_ANO::4c12acdd80",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/7c6c744a-41d7-40e7-b071-c8a13b5d1d9a",
+      "note": "Refino sugerido: art. 25. Dispositivo identificado na fonte (não alterado no lote): art. 25, §10 (Lei de Licitações).",
+      "propositionRef": "PL-4687-2023",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f973a8e1-0a1e-4954-a278-381b7d4df6b8",
+      "note": "Dispositivo exato (art. 61) — bate com o lote.",
+      "propositionRef": "PL-476-2023",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::61::NUMERO_TIPO_ANO::28bf9c51a0",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600098",
+      "note": "Consistente.",
+      "propositionRef": "PL-48-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/abaa39c3-81d8-424d-8eef-e1775943cc19",
+      "note": "Nota de rastreabilidade: número de origem Câmara (PL 2.694/2015) x rótulo atual — conferir mapeamento das duas casas.",
+      "propositionRef": "PL-4962-2025",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
+      "note": "Mesmo caso do PL 33/2026 (URL auxiliar compartilhada); verificado por busca oficial. EXATO: o lote já indicava o art. 320 do CTB e a fonte confirma.",
+      "propositionRef": "PL-50-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::320::NUMERO_TIPO_ANO::293bcd48b1",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d3d401f0-b780-42df-bc3f-c63f8fd41624",
+      "note": "Refino sugerido: art. 232-A. Dispositivo identificado na fonte (não alterado no lote): art. 232-A (ECA).",
+      "propositionRef": "PL-501-2023",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600104",
+      "note": "Consistente.",
+      "propositionRef": "PL-53-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311",
+      "note": "Página de inteiro teor falhou na primeira coleta; verificação concluída pela ficha oficial (busca por número).",
+      "propositionRef": "PL-54-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/92229b85-e65a-4325-a3c3-5ad9491c9be9",
+      "note": "Refino sugerido: art. 59-A e demais dispositivos citados. Dispositivo identificado na fonte (não alterado no lote): arts. 59-A e ss. (CTB – patinetes).",
+      "propositionRef": "PL-5593-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/3cd6b123-aead-4810-a7d2-9907383564d3",
+      "note": "Conferir cadeia de numeração: veio da Câmara como PL 9905/2018 e tramita no Senado como PL 6008/2023.",
+      "propositionRef": "PL-6008-2023",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::129::NUMERO_TIPO_ANO::28bf9c51a0",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600121",
+      "note": "Consistente (nível norma).",
+      "propositionRef": "PL-65-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/c174906f-a90e-4ae0-812d-7ec4ee9651eb",
+      "note": "Refino sugerido: arts. 41-A, 41-B e 96. Documento usa nome antigo \"Estatuto do Idoso\". Dispositivo identificado na fonte (não alterado no lote): arts. 41-A, 41-B e 96 (Estatuto da Pessoa Idosa).",
+      "propositionRef": "PL-670-2019",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::f4d3a4c6da",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/1faa74dd-f6e9-4bff-8921-1bce823b7042",
+      "note": "Refino sugerido: art. 310. Veio da Câmara mantendo numeração. Dispositivo identificado na fonte (não alterado no lote): art. 310 (CPP).",
+      "propositionRef": "PL-714-2023",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600149",
+      "note": "EXATO: dispositivo confere com o lote.",
+      "propositionRef": "PL-78-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::1814::NUMERO_TIPO_ANO::676a50ffd4",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d859c452-77f0-401e-a6d0-cca0a85ebaa8",
+      "note": "Refino sugerido: art. 121, §2º, X; também toca a Lei dos Crimes Hediondos. Dispositivo identificado na fonte (não alterado no lote): art. 121, §2º, X (CP) + Lei 8.072.",
+      "propositionRef": "PL-8-2025",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600153",
+      "note": "EXATO: dispositivo confere com o lote.",
+      "propositionRef": "PL-82-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::126A::NUMERO_TIPO_ANO::edceddf024",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600157",
+      "note": "Dupla alteração; verificar qual norma é o alvo esperado pelo detector.",
+      "propositionRef": "PL-86-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600164",
+      "note": "Provável refino: art. 61 (agravantes genéricas). Conferir no texto. Dispositivo identificado na fonte (não alterado no lote): provável art. 61 (CP – premeditação).",
+      "propositionRef": "PL-90-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600170",
+      "note": "Apensada ao PL 4644/2025; consistência mantida.",
+      "propositionRef": "PL-93-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1992-06-02;8429::-::NUMERO_TIPO_ANO::4c0b05b157",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3114481",
+      "note": "Link original corrompido; teor íntegro recuperado por link alternativo. Novo art. 217-A do CTN. Dispositivo identificado na fonte (não alterado no lote): novo art. 217-A (CTN).",
+      "propositionRef": "PLP-109-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NOME_CANONICO::77846ea810",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3084428",
+      "note": "Link original corrompido; teor íntegro recuperado por link alternativo. Altera §2º do art. 32 do CTN.",
+      "propositionRef": "PLP-29-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::32::NUMERO_TIPO_ANO::db64cd876c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3102459",
+      "note": "Dupla alteração — verificar se o alvo esperado pelo detector é o CTN.",
+      "propositionRef": "PLP-36-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107937",
+      "note": "Consistente (nível norma).",
+      "propositionRef": "PLP-59-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106647",
+      "note": "Possível relação temática com o caso da PLP 29/2026 (art. 32 do CTN) — agrupável para comparação.",
+      "propositionRef": "PLP-60-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107941",
+      "note": "Consistente (nível norma).",
+      "propositionRef": "PLP-66-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2612527",
+      "note": "Consistente.",
+      "propositionRef": "PLP-81-2026",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/473a1931-9ebb-4243-b8b8-7414a6ac23c8",
+      "note": "EXATO: dispositivos conferem com o lote (443, 452A). Trata-se do projeto que revoga o trabalho intermitente.",
+      "propositionRef": "PLS-253-2017",
+      "reviewedAt": "2026-11-28T13:21:00Z",
+      "reviewedBy": "Ledson",
+      "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::443,452A::NOME_CANONICO::dcf77acf27",
+      "verdict": "CONFIRMED"
+    }
+  ],
+  "meta": {
+    "importedFrom": "E3_KIT_REVISAO.md + folha assinada (Ledson 2026-11-28T13:21:00Z, escopo 52/52)",
+    "reviewerName": "Ledson",
+    "updatedAt": "2026-11-28T13:21:00Z"
+  },
+  "overlayVersion": 1
+}
