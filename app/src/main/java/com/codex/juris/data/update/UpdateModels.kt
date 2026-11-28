@@ -87,8 +87,17 @@ object UpdateValidator {
         )
     }
 
-    /** Confere byte a byte e o caminho antes de qualquer substituição de arquivo. */
-    fun errosDeDownload(manifest: UpdateManifest, bytes: Map<String, ByteArray>): List<String> {
+    /**
+     * Confere byte a byte e o caminho antes de qualquer substituição de arquivo.
+     * `locais` permite validar sem download os arquivos já idênticos no aparelho:
+     * o job diário só altera `timeline.json`, então os demais assets não precisam
+     * ser transferidos nem reprocessados na atualização seguinte.
+     */
+    fun errosDeDownload(
+        manifest: UpdateManifest,
+        bytes: Map<String, ByteArray>,
+        locais: Map<String, File> = emptyMap(),
+    ): List<String> {
         val erros = mutableListOf<String>()
         for ((nome, esperado) in manifest.files) {
             val relativo = File(nome)
@@ -104,7 +113,11 @@ object UpdateValidator {
             }
             val conteudo = bytes[nome]
             if (conteudo == null) {
-                erros.add("arquivo ausente: $nome")
+                val local = locais[nome]
+                val localValido = local != null && local.isFile &&
+                    local.length() == esperado.size &&
+                    UpdateChecksum.sha256(local) == esperado.sha256.lowercase()
+                if (!localValido) erros.add("arquivo ausente: $nome")
                 continue
             }
             if (conteudo.size.toLong() != esperado.size) erros.add("tamanho divergente: $nome")

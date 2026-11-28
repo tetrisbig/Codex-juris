@@ -58,8 +58,11 @@ class DataUpdateCoordinator(
     private val baseUrl: String,
     private val versaoAtual: () -> String?,
     private val transporte: UpdateTransport = HttpUpdateTransport(),
-    /** Retorna false se a reingestão falhou: os arquivos são restaurados. */
-    private val aoAplicar: suspend (String, Int) -> Boolean = { _, _ -> true },
+    /** Retorna false se a reingestão falhou: os arquivos são restaurados.
+     *  O conjunto recebido contém somente os arquivos que realmente mudaram. */
+    private val aoAplicar: suspend (String, Set<String>) -> Boolean = { _, _ -> true },
+    /** Assets embutidos no APK: na primeira abertura não há arquivos em filesDir. */
+    private val assetLocal: (String) -> ByteArray? = { null },
 ) {
     companion object {
         private const val MIN_APP_VERSION = "1.7.0"
@@ -115,14 +118,36 @@ class DataUpdateCoordinator(
             )
         }
 
+        // Arquivos já idênticos no aparelho não são transferidos nem reescritos.
+        // Isto evita baixar ~32 MB e reprocessar o history.json de 21 MB quando
+        // o job diário mudou apenas senado/timeline.json.
+        val locais = manifest.files.keys.associateWith { File(raizDados, it) }
         val bytes = linkedMapOf<String, ByteArray>()
+        val alterados = linkedSetOf<String>()
         for ((nome, arquivo) in manifest.files.toSortedMap()) {
+            val esperadoHash = arquivo.sha256.lowercase()
+            val local = locais.getValue(nome)
+            if (local.isFile && local.length() == arquivo.size &&
+                UpdateChecksum.sha256(local) == esperadoHash
+            ) continue
+
+            // Primeira abertura após instalar: o asset embutido é idêntico ao do
+            // manifesto. Copiamos do APK para filesDir sem rede e sem reingestão.
+            val embutido = assetLocal(nome)
+            if (embutido != null && embutido.size.toLong() == arquivo.size &&
+                UpdateChecksum.sha256(embutido) == esperadoHash
+            ) {
+                bytes[nome] = embutido
+                continue
+            }
+
             val conteudo = transporte.buscar(resolver(arquivo.url))
                 ?: return UpdateState(UpdateStatus.ERRO, version = manifest.dataVersion,
                     mensagem = "download falhou: $nome")
             bytes[nome] = conteudo
+            alterados += nome
         }
-        val erros = UpdateValidator.errosDeDownload(manifest, bytes)
+        val erros = UpdateValidator.errosDeDownload(manifest, bytes, locais)
         if (erros.isNotEmpty()) {
             return UpdateState(UpdateStatus.ERRO, version = manifest.dataVersion,
                 mensagem = erros.joinToString("; "))
@@ -157,7 +182,7 @@ class DataUpdateCoordinator(
                 alvo.parentFile?.mkdirs()
                 File(destino, nome).copyTo(alvo, overwrite = true)
             }
-            val aplicado = aoAplicar(manifest.dataVersion, bytes.size)
+            val aplicado = aoAplicar(manifest.dataVersion, alterados.toSet())
             if (!aplicado) {
                 val restaurado = restaurar(backup)
                 if (restaurado) emAndamento.delete()

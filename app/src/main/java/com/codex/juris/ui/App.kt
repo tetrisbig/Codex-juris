@@ -111,11 +111,21 @@ fun CodexApp() {
             baseUrl = prefs.updateBaseUrl,
             versaoAtual = { prefs.dataVersion.ifBlank { repo.versaoBase().orEmpty() } },
             aoAplicar = { versao, arquivos ->
-                val resultado = repo.reingest()
+                // O job diário só muda timeline.json. Nesse caso não relemos os
+                // 21 MB de history.json nem mostramos a tela de ingestão: a OTA
+                // roda em background e a interface abre normalmente.
+                val resultado = when {
+                    arquivos.isEmpty() -> Result.success(Unit)
+                    arquivos == setOf("senado/timeline.json") -> repo.reingestTimelineOnly()
+                    else -> repo.reingest(silencioso = true)
+                }
                 val ok = resultado.isSuccess
-                runCatching { repo.registrarAtualizacao(versao, arquivos, ok) }
+                runCatching { repo.registrarAtualizacao(versao, arquivos.size, ok) }
                 if (ok) prefs.dataVersion = versao
                 ok
+            },
+            assetLocal = { nome ->
+                runCatching { context.assets.open(nome).use { it.readBytes() } }.getOrNull()
             },
         )
     }

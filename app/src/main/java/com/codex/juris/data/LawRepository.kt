@@ -97,32 +97,67 @@ class LawRepository private constructor(private val context: Context) {
         }.getOrDefault(false)
     }
 
-    suspend fun reingest(): Result<Unit> = withContext(Dispatchers.IO) {
+    /**
+     * Reingestão completa. `silencioso=true` é usado pela OTA: a atualização
+     * acontece em background e não volta a mostrar a tela inicial de ingestão.
+     */
+    suspend fun reingest(silencioso: Boolean = false): Result<Unit> = withContext(Dispatchers.IO) {
         mutex.withLock {
-            // Não apaga artigos nem versões: notas e favoritos continuam válidos,
-            // e cada redação alterada vira uma nova linha em article_version.
-            // Os caches leem os mesmos arquivos; descartá-los evita UI com dados antigos.
-            LawVersions.clearCache()
-            SenadoTimeline.clearCache()
-            ingestInternal()
-            ResultadoIngestao.de(_ingest.value)
+            val erro = try {
+                // Não apaga artigos nem versões: notas e favoritos continuam válidos,
+                // e cada redação alterada vira uma nova linha em article_version.
+                LawVersions.clearCache()
+                SenadoTimeline.clearCache()
+                ingestInternal(publicarEstado = !silencioso)
+            } catch (t: Throwable) {
+                t.message ?: t.javaClass.simpleName
+            }
+            if (erro == null) Result.success(Unit)
+            else Result.failure(IllegalStateException(erro))
         }
     }
 
-    private fun ingestInternal() {
+    /**
+     * Caminho rápido da OTA: o job diário muda somente `senado/timeline.json`.
+     * Reingere apenas os eventos da timeline, sem reler os 21 MB de history.json
+     * nem repetir ~50 mil escritas no SQLite.
+     */
+    suspend fun reingestTimelineOnly(): Result<Unit> = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            try {
+                SenadoTimeline.clearCache()
+                val writable = db.writableDatabase
+                writable.beginTransaction()
+                try {
+                    ingestTimeline(writable)
+                    writable.setTransactionSuccessful()
+                } finally {
+                    if (writable.inTransaction()) writable.endTransaction()
+                }
+                Result.success(Unit)
+            } catch (t: Throwable) {
+                Result.failure(t)
+            }
+        }
+    }
+
+    private fun ingestInternal(publicarEstado: Boolean = true): String? {
         val names = listData("laws")
         if (names.isEmpty()) {
-            _ingest.value = IngestState(done = true, error = "Nenhuma norma encontrada nos assets.")
-            return
+            val mensagem = "Nenhuma norma encontrada nos assets."
+            if (publicarEstado) _ingest.value = IngestState(done = true, error = mensagem)
+            return mensagem
         }
 
-        _ingest.value = IngestState(running = true, progress = 0f)
+        if (publicarEstado) _ingest.value = IngestState(running = true, progress = 0f)
         val started = System.currentTimeMillis()
-        val writable = db.writableDatabase
+        var writable: SQLiteDatabase? = null
         var totalArticles = 0
         var insertedNorms = 0
+        var erro: String? = null
 
         try {
+            writable = db.writableDatabase
             writable.beginTransaction()
             names.forEachIndexed { index, name ->
                 val raw = readData("laws/$name")
@@ -132,30 +167,30 @@ class LawRepository private constructor(private val context: Context) {
                 insertArticles(writable, norm)
                 insertedNorms += 1
                 totalArticles += norm.articles.size
-                _ingest.value = IngestState(
-                    running = true,
-                    progress = (index + 1f) / names.size,
-                    norms = insertedNorms,
-                    articles = totalArticles
-                )
+                if (publicarEstado) {
+                    _ingest.value = IngestState(
+                        running = true,
+                        progress = (index + 1f) / names.size,
+                        norms = insertedNorms,
+                        articles = totalArticles
+                    )
+                }
             }
             ingestHistory(writable)
             ingestPropositions(writable)
             ingestJuris(writable)
             writable.setTransactionSuccessful()
         } catch (t: Throwable) {
-            _ingest.value = IngestState(
-                running = false,
-                done = false,
-                error = t.message ?: t.javaClass.simpleName
-            )
+            erro = t.message ?: t.javaClass.simpleName
         } finally {
-            if (writable.inTransaction()) writable.endTransaction()
+            writable?.let { if (it.inTransaction()) it.endTransaction() }
         }
 
-        if (_ingest.value.error == null) {
+        if (erro == null && writable == null) erro = "Banco de dados indisponível"
+        if (erro == null) {
+            val banco = writable!!
             try {
-                writable.insert(
+                banco.insert(
                     "sync_log", null,
                     ContentValues().apply {
                         put("source", "assets/laws")
@@ -169,14 +204,20 @@ class LawRepository private constructor(private val context: Context) {
             } catch (_: Throwable) {
                 // Log de sincronização é opcional; não invalida a base.
             }
-            _ingest.value = IngestState(
-                running = false,
-                progress = 1f,
-                done = true,
-                norms = insertedNorms,
-                articles = totalArticles
-            )
+            if (publicarEstado) {
+                _ingest.value = IngestState(
+                    running = false,
+                    progress = 1f,
+                    done = true,
+                    norms = insertedNorms,
+                    articles = totalArticles
+                )
+            }
+        } else if (publicarEstado) {
+            // Estado sempre terminal: nunca deixa o spinner preso em running=true.
+            _ingest.value = IngestState(running = false, done = false, error = erro)
         }
+        return erro
     }
 
     private fun insertNorm(db: SQLiteDatabase, norm: ParsedNorm) {
