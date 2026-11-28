@@ -250,7 +250,7 @@ continua exatamente a declarada acima (3 capas STF curadas, 3 vínculos literais
 canal OTA e a retenção de 12 versões de metadados; a publicação remota depende
 de o código estar no GitHub e de Pages/GitHub Actions (ou Cloudflare/Netlify)
 estar habilitado. Até lá, a lacuna é explícita e o modo offline segue íntegro.
-Evidências locais da mudança: 123 testes Python, 65 testes Kotlin/0 falhas,
+Evidências locais da mudança: 125 testes Python, 65 testes Kotlin/0 falhas,
 Gradle `BUILD SUCCESSFUL`, `ci_dados.py` 6/6 aprovado e `git diff --check` limpo.
 O primeiro veredito L2 da fase OTA foi REJECT por checkout raso e janela da
 Câmara sem `--desde`; ambos corrigidos com testes de regressão, sem alterar a

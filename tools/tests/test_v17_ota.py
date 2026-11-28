@@ -111,21 +111,40 @@ class TestPublicacaoEstatica(unittest.TestCase):
         self.assertNotIn("git push", workflow)
         self.assertNotIn("workflow_dispatch: false", workflow)
 
-    def test_workflow_preserva_gate_e_janela_aprovada(self):
+    def test_workflow_preserva_gate_e_snapshot_revisado(self):
         workflow = (ROOT / ".github/workflows/atualizar-dados.yml").read_text(encoding="utf-8")
         # verify_phase_cd.py usa git show de commits antigos: checkout raso
         # faria o gate falhar no runner antes do deploy.
         self.assertIn("fetch-depth: 0", workflow)
-        # E3/C-09 revisou alvos da janela inicial; omitir --desde gera
-        # janela.desde vazia e verify_phase_e.py rejeita a coleta.
-        self.assertIn("--desde \"$DESDE\"", workflow)
-        self.assertIn("--numdias 8", workflow)
-        self.assertIn("['janela']['desde']", workflow)
-        self.assertIn("assert desde", workflow)
+        # E3/C-09 é um snapshot com vereditos humanos (51 CONFIRMADO /
+        # 1 REJEITADO), e F1 é curadoria aprovada por ADR-001. Regenerá-los
+        # com data corrente acrescentaria itens sem decisão e mudaria o sha256
+        # das capas, quebrando os testes de reprodução. O job atualiza apenas
+        # a fonte contínua (timeline), sem tocar em snapshots revisados.
+        self.assertNotIn("proposicoes_e.py", workflow)
+        self.assertNotIn("--numdias", workflow)
+        self.assertNotIn("tools/juris_f1.py", workflow)
+        self.assertIn("fetch_senado_timeline.py --refresh", workflow)
         # cjhttp.py importa requests; runner limpo precisa instalá-lo antes
         # de qualquer gerador, senão o gate nem chega a rodar.
         self.assertIn("-r requirements.txt", workflow)
         self.assertIn("requests", (ROOT / "requirements.txt").read_text(encoding="utf-8"))
+
+    def test_snapshot_c09_permanece_congelado(self):
+        # Nenhum teste foi relaxado: as contagens revisadas e a janela
+        # aprovada continuam exatas, protegendo contra veredito inventado.
+        dados = json.loads(
+            (ROOT / "app/src/main/assets/proposicoes/proposicoes.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(dados["janela"], {
+            "ate": "2026-11-27",
+            "camara": "dataInicio/dataFim aplicados ao intervalo de tramitação",
+            "desde": "2026-11-20",
+            "senado": "numdias relativo à requisição; --ate não altera a janela do Senado",
+        })
+        self.assertEqual(dados["estatisticas"]["revisao"], {
+            "PENDENTE": 0, "CONFIRMADO": 51, "REJEITADO": 1,
+        })
 
     def test_geradores_compativeis_com_python_311(self):
         # O runner usa Python 3.11; sintaxe aceita só a partir de 3.12 (como

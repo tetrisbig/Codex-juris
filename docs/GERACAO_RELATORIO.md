@@ -431,7 +431,7 @@ continua bloqueada por ADR-001.
   `DataUpdateTest.canal_padrao_de_atualizacao_e_https_do_dono`. Cobertura:
   preparação com hash conferido, rejeição a asset modificado, retenção de 12,
   `--check` sem gravar, workflow sem `git push`, e URL padrão do dono.
-- Evidências finais locais: **123 testes Python OK**; Gradle
+- Evidências finais locais: **125 testes Python OK**; Gradle
   `:app:testDebugUnitTest :app:assembleDebug` **BUILD SUCCESSFUL** com **65
   testes Kotlin/0 falhas**; `ci_dados.py` **6/6 aprovado**; `build_manifest.py
   --check` e `publicar_pages.py --check` válidos; `git diff --check` limpo.
@@ -451,8 +451,16 @@ continua bloqueada por ADR-001.
   removeu 3 proposições revisadas em C-09, coletadas no dia anterior;
   `--numdias 8` preserva os alvos aprovados (teste local: 54 proposições,
   `51 CONFIRMADO / 1 REJEITADO / 2 PENDENTE`, E e auditoria aprovados).
-  Todos são ajustes operacionais, sem alterar redação, vigência,
-  `recoveryStatus`, capas ou vereditos.
+  Quinto deploy falhou na suíte ao regenerar `proposicoes.json` com data corrente:
+  4 testes fixam o snapshot revisado (`PENDENTE: 0`, `ate=2026-11-27`). Corrigido
+  **congelando** o asset no job, sem relaxar testes: ele contém os vereditos
+  humanos de Ledson (51 `CONFIRMADO` / 1 `REJEITADO`), e refazê-lo poderia
+  derrubar vereditos se a evidência mudasse (`targetKey`). Simulação local do
+  job mostrou que gerar capas F1 com carimbo novo também muda o `sha256` e
+  quebra 2 testes de reprodução; F1 também foi congelado (curadoria ADR-001).
+  A atualização contínua segue apenas em `senado/timeline.json`. Todos são
+  ajustes operacionais, sem alterar redação, vigência, `recoveryStatus`, capas
+  ou vereditos.
 - O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver
   habilitado como **GitHub Actions**. Se o repo for privado, Cloudflare Pages ou
   Netlify servem o mesmo `dist/` gratuitamente. Sem isso, o app permanece

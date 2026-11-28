@@ -303,13 +303,13 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 
 ## Evidências OTA
 
-- `python3 -m unittest discover -s tools/tests -p 'test_*.py'`: **123 testes OK**
-  (inclui os 7 novos de `tools/tests/test_v17_ota.py`).
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'`: **125 testes OK**
+  (inclui os 9 novos de `tools/tests/test_v17_ota.py`).
 - Gradle `:app:testDebugUnitTest :app:assembleDebug` (`--offline`):
   **BUILD SUCCESSFUL em 2m20s**; relatório XML: **65 testes Kotlin,
   0 falhas, 0 erros, 0 ignorados**.
 - `python3 tools/ci_dados.py`: **6/6 etapas aprovadas**, `aprovado: true`,
-  `executado_em=2026-11-28T18:37:07.454902Z`, `publicado: false` (a publicação
+  `executado_em=2026-11-28T19:13:32.630242Z`, `publicado: false` (a publicação
   remota depende do push autorizado e do Pages).
 - `python3 tools/build_manifest.py --check`: `valido: true`.
   `python3 tools/publicar_pages.py --check`: `valido: true`, 24 assets,
@@ -344,22 +344,37 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   Corrigido para `--numdias 8`, preservando os 3 alvos; teste local com
   `--desde 2026-11-20 --ate 2026-11-28 --paginas 1 --numdias 8` gerou 54
   proposições com `51 CONFIRMADO / 1 REJEITADO / 2 PENDENTE`, e
-  `verify_phase_e.py` + `audit_sqlite.py` aprovaram. Quinto deploy será
-  disparado após o merge.
+  `verify_phase_e.py` + `audit_sqlite.py` aprovaram. Correção commitada como
+  `22667ef`, enviada e mesclada via PR `#4` (`mergeCommit 6067f22`,
+  `2026-11-28T19:06:42Z`). Quinto deploy (`46179448525`) falhou na suíte:
+  regenerar `proposicoes.json` com `ate` corrente quebrou 4 testes que fixam
+  o snapshot revisado (`PENDENTE: 0`, `ate=2026-11-27`). Decisão: **congelar**
+  `proposicoes.json` no job, sem relaxar nenhum teste. É o artefato com vereditos
+  humanos de Ledson (51 `CONFIRMADO` / 1 `REJEITADO`); refazê-lo acrescentaria
+  itens sem decisão e poderia derrubar vereditos se a evidência mudasse
+  (`targetKey`). Simulação local do job (`ota_probe6`) mostrou que gerar F1 com
+  carimbo novo também muda o `sha256` e quebra 2 testes de reprodução exata;
+  F1 (curadoria ADR-001) também foi congelado. Atualização contínua permanece
+  apenas em `timeline.json`. Regressão coberta em `test_v17_ota.py`
+  (`assertNotIn("proposicoes_e.py")`, `assertNotIn("tools/juris_f1.py")`,
+  snapshot C09 exato). Correção pendente de commit/merge; sexto deploy a disparar.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
-  `fetch-depth: 0` e leitura de `janela.desde` do asset aprovado em E3/C-09;
-  2º **APPROVE** para commit, push, merge em `master` e Pages. Ressalva
-  operacional não bloqueante: monitorar se alvos E3/C-09 saírem da página 1
-  da Câmara conforme a janela avança; nesse caso o gate bloqueia com segurança.
+  `fetch-depth: 0`; 2º **APPROVE** para commit, push, merge em `master` e Pages;
+  3º **APPROVE** para o congelamento dos snapshots C-09 e F1 (simulação do job
+  com `ci_dados.py` 6/6). A ressalva original (alvos C-09 saírem da página 1)
+  desapareceu; nenhum teste pré-existente foi enfraquecido.
 
 ## Próximo
 
 1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
    anotada `v1.7-f1-phaseF1` (sem push/merge/release).
-2. OTA pronta localmente; aguardando veredito L2 e autorização explícita para
-   subir ao repositório e habilitar Pages. Nenhum push foi feito.
+2. OTA publicada em `master` com Pages `build_type=workflow`; correção final
+   (congelar snapshots C-09 e F1, manter só `timeline.json` como fonte contínua)
+   aprovada por L2 e pendente de commit/merge + 6º deploy. Simulação local do
+   job: `ci_dados.py` 6/6 em `2026-11-28T19:19:33.196723Z`. Push/merge já
+   autorizados e executados nas fases anteriores.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 

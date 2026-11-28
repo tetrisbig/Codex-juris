@@ -81,13 +81,21 @@ push, merge, tag ou release manual foi executado.
 
 O job diário `atualizar-dados.yml` faz checkout com `fetch-depth: 0` porque
 `verify_phase_cd.py` consulta commits antigos com `git show`; checkout raso
-faria o gate falhar no runner. Regenera `senado/timeline.json` e
-`proposicoes/proposicoes.json` a partir de fontes oficiais via `cjhttp`, lendo
-`janela.desde` do asset aprovado em E3/C-09 para não remover alvos já revisados
-pelo overlay; omissão de `--desde` gera janela vazia e é rejeitada por
-`verify_phase_e.py`. Regenera F1 de forma determinística com carimbo UTC novo
-(sem DataJud não verificado), roda `build_manifest.py`, `ci_dados.py` e
+faria o gate falhar no runner. Regenera apenas `senado/timeline.json`, a partir
+de fontes oficiais via `cjhttp`; roda `build_manifest.py`, `ci_dados.py` e
 `publicar_pages.py`.
+
+Os demais assets são **snapshots revisados e não são regenerados**:
+- `proposicoes/proposicoes.json`: vereditos humanos de E3/C-09 (51
+  `CONFIRMADO` / 1 `REJEITADO`, janela 20–27/11). Refazer a coleta acrescentaria
+  proposições sem decisão e, se uma evidência mudasse, o `targetKey` mudaria e
+  derrubaria um veredito humano.
+- `juris/processos.json`: curadoria F1 aprovada por ADR-001. Gerá-lo com carimbo
+  UTC novo muda o `sha256` e quebra os testes de reprodução exata.
+
+Novos itens sem decisão ficariam `PENDENTE` (lacuna explícita, sem veredito
+inventado), mas não agregam valor promocional ao app. A atualização contínua do
+banco vem de `timeline.json`; nenhuma decisão humana é promovida automaticamente.
 Só depois disso `upload-pages-artifact` + `deploy-pages` publicam `dist/`.
 `publicar_pages.py` copia os assets aprovados para `dist/assets/`, grava
 `dist/versoes/indice.json` e mantém no máximo 12 versões de metadados; o
