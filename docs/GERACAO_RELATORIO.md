@@ -407,3 +407,40 @@ continua bloqueada por ADR-001.
 - Verificador L2: 1º REJECT (CLI `--check`), corrigido; 2º **APPROVE**.
 - Com autorização do dono, F1 registrada localmente no commit `9423a5a` e na
   tag anotada `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi feito.
+
+### Atualização contínua (OTA sem VPS)
+
+- Decisão do dono (C-03/C-08): repositório
+  `https://github.com/tetrisbig/Codex-juris.git` e host público
+  `https://tetrisbig.github.io/Codex-juris/`. O remote `origin` foi configurado;
+  nenhum push foi executado localmente.
+- `.github/workflows/atualizar-dados.yml`: `schedule` diário às 05:23 UTC e
+  `workflow_dispatch`; coleta `fetch_senado_timeline.py --refresh` e
+  `proposicoes_e.py --ate <hoje>` via `cjhttp`; F1 regenerada offline com
+  `--checked-at` novo; `build_manifest.py`, `ci_dados.py`,
+  `publicar_pages.py`; deploy por `configure-pages`/`upload-pages-artifact`/
+  `deploy-pages`. O job não faz push, tag, merge nem release.
+- `tools/publicar_pages.py`: revalida manifest, `buildinfo` e `CHECKSUMS`, copia
+  assets para `dist/assets/` com escrita atômica e grava
+  `dist/versoes/indice.json` com retenção de 12 versões de metadados. URLs
+  permanecem relativas (`assets/<arquivo>`); o host é resolvido no app.
+- `Prefs.UPDATE_BASE_URL_PADRAO` passa a valer a URL decidida; gravar `""`
+  continua desligando OTA. `App.kt` já chama `verificarAoAbrir` e, após download
+  válido, `LawRepository.reingest()` — o banco é atualizado sozinho.
+- Testes novos: `tools/tests/test_v17_ota.py` (7 casos) e
+  `DataUpdateTest.canal_padrao_de_atualizacao_e_https_do_dono`. Cobertura:
+  preparação com hash conferido, rejeição a asset modificado, retenção de 12,
+  `--check` sem gravar, workflow sem `git push`, e URL padrão do dono.
+- Evidências finais locais: **123 testes Python OK**; Gradle
+  `:app:testDebugUnitTest :app:assembleDebug` **BUILD SUCCESSFUL** com **65
+  testes Kotlin/0 falhas**; `ci_dados.py` **6/6 aprovado**; `build_manifest.py
+  --check` e `publicar_pages.py --check` válidos; `git diff --check` limpo.
+- O primeiro veredito L2 da fase OTA foi **REJECT**: checkout raso faria
+  `verify_phase_cd.py` falhar em `git show`, e `proposicoes_e.py` sem `--desde`
+  gravaria `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido no
+  workflow com `fetch-depth: 0` e leitura de `janela.desde` do asset aprovado
+  em E3/C-09; regressões cobertas em `tools/tests/test_v17_ota.py`.
+- O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver
+  habilitado como **GitHub Actions**. Se o repo for privado, Cloudflare Pages ou
+  Netlify servem o mesmo `dist/` gratuitamente. Sem isso, o app permanece
+  offline-first e registra lacuna operacional — não finge atualização.

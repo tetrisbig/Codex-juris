@@ -235,3 +235,23 @@ Verificação: 116 testes Python, 64 testes Kotlin/0 falhas, Gradle
 `publicado: false`, `git diff --check` limpo. O primeiro veredito L2 foi
 REJECT por falha na CLI `--check` do gerador; corrigida, com teste de
 regressão, o segundo veredito foi **APPROVE**.
+
+### Cobertura da atualização contínua
+
+O host de publicação e o publicador foram decididos pelo dono (C-03/C-08):
+`https://tetrisbig.github.io/Codex-juris/` servindo o `dist/` gerado no
+repositório `https://github.com/tetrisbig/Codex-juris.git`. O job diário roda
+somente fontes oficiais pelo `cjhttp`, mantém o gate e publica assets com URLs
+relativas; o app valida `sha256`, reingesta o banco e preserva rollback/falha
+silenciosa. Nenhuma nova fonte, capa, tese, texto decisório, veredito humano,
+redação ou vigência foi adicionada por essa mudança: a cobertura jurídica
+continua exatamente a declarada acima (3 capas STF curadas, 3 vínculos literais,
+4 lacunas e `precedent` vazia). A cobertura operacional acrescenta apenas o
+canal OTA e a retenção de 12 versões de metadados; a publicação remota depende
+de o código estar no GitHub e de Pages/GitHub Actions (ou Cloudflare/Netlify)
+estar habilitado. Até lá, a lacuna é explícita e o modo offline segue íntegro.
+Evidências locais da mudança: 123 testes Python, 65 testes Kotlin/0 falhas,
+Gradle `BUILD SUCCESSFUL`, `ci_dados.py` 6/6 aprovado e `git diff --check` limpo.
+O primeiro veredito L2 da fase OTA foi REJECT por checkout raso e janela da
+Câmara sem `--desde`; ambos corrigidos com testes de regressão, sem alterar a
+cobertura jurídica declarada acima.

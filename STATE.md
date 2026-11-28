@@ -278,11 +278,60 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 - Com autorização do dono: commit local `9423a5a` e tag anotada
   `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi executado.
 
+## Autoatualização contínua (fase OTA)
+
+- Worktree correto: `.worktrees/v1.7-ota`, branch `phase-ota`, HEAD `68064bf`.
+  Worktree acidental do ChordPlay removido; sessão movida para o repo certo.
+- Dono declarou repo `https://github.com/tetrisbig/Codex-juris.git` e host
+  `https://tetrisbig.github.io/Codex-juris/` (C-03/C-08 `CONCLUÍDO`). Remote
+  `origin` configurado. Nenhum push, merge, tag ou release executado.
+- `.github/workflows/atualizar-dados.yml`: diário 05:23 UTC + `workflow_dispatch`.
+  Coleta oficial (`fetch_senado_timeline --refresh`, `proposicoes_e --ate hoje`,
+  `juris_f1 --checked-at` offline), `build_manifest.py`, `ci_dados.py`,
+  `publicar_pages.py`, `upload-pages-artifact` e `deploy-pages`. Sem `git push`.
+- `tools/publicar_pages.py`: materializa `dist/assets/`, revalida todos os
+  hashes e grava `dist/versoes/indice.json` com 12 versões de metadados.
+  URLs relativas preservadas; o host é decidido no app, não inferido no gerador.
+- `Prefs.UPDATE_BASE_URL_PADRAO` = URL do dono; `App.kt` já chama
+  `verificarAoAbrir` e `repo.reingest()` após download válido. Modo offline
+  continua disponível gravando `""` no canal.
+- Evidências locais (preenchidas após a suíte abaixo): ver seção
+  `Evidências OTA` ao final deste arquivo. Veredito L2: **pendente**.
+- Publicação remota depende de o código estar no GitHub e Pages estar como
+  **GitHub Actions** (ou Cloudflare/Netlify para repo privado). Até lá, lacuna
+  operacional explícita; nenhuma capa/tese/redação/vigência alterada.
+
+## Evidências OTA
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'`: **123 testes OK**
+  (inclui os 7 novos de `tools/tests/test_v17_ota.py`).
+- Gradle `:app:testDebugUnitTest :app:assembleDebug` (`--offline`):
+  **BUILD SUCCESSFUL em 2m20s**; relatório XML: **65 testes Kotlin,
+  0 falhas, 0 erros, 0 ignorados**.
+- `python3 tools/ci_dados.py`: **6/6 etapas aprovadas**, `aprovado: true`,
+  `executado_em=2026-11-28T18:37:07.454902Z`, `publicado: false` (a publicação
+  remota depende do push autorizado e do Pages).
+- `python3 tools/build_manifest.py --check`: `valido: true`.
+  `python3 tools/publicar_pages.py --check`: `valido: true`, 24 assets,
+  `data_version=1.7.0-20261128T155227Z`. `git diff --check`: limpo.
+- `gh auth status`: login como `tetrisbig` (escopos `repo`, `read:org`, `gist`).
+  `gh repo view`: `Codex-juris`, visibilidade `PUBLIC`, sem branch remota até o
+  push. Remote `origin` configurado; nenhum push executado até este ponto.
+- Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
+  (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
+  `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
+  `fetch-depth: 0` e leitura de `janela.desde` do asset aprovado em E3/C-09;
+  2º **APPROVE** para commit, push, merge em `master` e Pages. Ressalva
+  operacional não bloqueante: monitorar se alvos E3/C-09 saírem da página 1
+  da Câmara conforme a janela avança; nesse caso o gate bloqueia com segurança.
+
 ## Próximo
 
 1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
    anotada `v1.7-f1-phaseF1` (sem push/merge/release).
-2. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
+2. OTA pronta localmente; aguardando veredito L2 e autorização explícita para
+   subir ao repositório e habilitar Pages. Nenhum push foi feito.
+3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
 ## Decisões pendentes do dono (Apêndice C)

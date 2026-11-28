@@ -31,19 +31,25 @@ continua com `recoveryStatus` obrigatório.
 1. `python3 tools/audit_sqlite.py` — exige `gate_publicacao: true`,
    `migracao_somente_add_column: true`, `recovery_status_ausente: 0`,
    `effective_basis_ausente: 0`, `vigencia_calculada_sem_rationale: 0`.
-2. `python3 tools/verify_phase_cd.py` — exige `checks.aprovado: true`.
+2. `python3 tools/verify_phase_cd.py`, `verify_phase_e.py` e `verify_phase_f1.py`
+   — exigem `aprovado: true` em cada um.
 3. Comparação byte a byte dos hashes de todos os assets (`sha256`).
 
 Falha em qualquer etapa: nenhum `buildinfo.json`, nenhum manifest, diagnóstico no
 stdout. `python3 tools/build_manifest.py --check` revalida o manifest já gerado sem gravar.
+`python3 tools/publicar_pages.py --check` revalida também o artefato que será servido.
 
 **Estado real:** o manifest foi gerado localmente em `dist/update-manifest.json`,
-com `data_version` monotônica e URLs **relativas** (`assets/...`). Não há host
-inventado. Existe um workflow declarativo em `.github/workflows/ci-dados.yml`
-(agendado + `workflow_dispatch`), mas ele **não foi executado em runner remoto** —
-não há remoto configurado neste loop. Release pública, retenção de 12 versões e
-dois ciclos de CI **não foram executados**. Isto é lacuna operacional explícita,
-não sucesso declarado.
+com `data_version` monotônica e URLs **relativas** (`assets/...`). O host não é
+inventado: foi decidido pelo dono e registrado em `docs/APENDICE_C_DECISOES.md`
+(C-03). O remote `origin` aponta para `https://github.com/tetrisbig/Codex-juris.git`,
+mas nenhum push foi feito neste loop. O workflow
+`.github/workflows/atualizar-dados.yml` (diário às 05:23 UTC + `workflow_dispatch`)
+executa coleta oficial, gate, manifest, suíte completa, preparação do `dist/` e
+deploy via `actions/deploy-pages@v4`. A publicação remota depende de o código
+existir no repositório e de Pages estar configurado como **GitHub Actions**; se o
+repo for privado, o mesmo `dist/` pode ir para Cloudflare Pages/Netlify. Nenhum
+push, merge, tag ou release manual foi executado.
 
 ## 4. Atualização no app sem reinstalação (G3)
 
@@ -66,8 +72,28 @@ não sucesso declarado.
 - A versão inicial vem do `buildinfo.json` embarcado; depois da primeira OTA, de
   `Prefs.dataVersion`. Perfil mostra "Base jurídica: versão X — verificada em dd/mm"
   e o botão "Verificar atualizações".
-- O canal é configurável em `Prefs.updateBaseUrl`; vazio equivale a modo offline.
-  Nenhum host padrão foi inventado.
+- O canal padrão é `Prefs.UPDATE_BASE_URL_PADRAO` =
+  `https://tetrisbig.github.io/Codex-juris/` (decisão C-03). O campo continua
+  configurável em `Prefs.updateBaseUrl`; gravar valor vazio força modo 100%
+  offline. Nenhuma credencial ou autenticação é enviada pelo app.
+
+### 4.1 Publicação contínua sem VPS
+
+O job diário `atualizar-dados.yml` faz checkout com `fetch-depth: 0` porque
+`verify_phase_cd.py` consulta commits antigos com `git show`; checkout raso
+faria o gate falhar no runner. Regenera `senado/timeline.json` e
+`proposicoes/proposicoes.json` a partir de fontes oficiais via `cjhttp`, lendo
+`janela.desde` do asset aprovado em E3/C-09 para não remover alvos já revisados
+pelo overlay; omissão de `--desde` gera janela vazia e é rejeitada por
+`verify_phase_e.py`. Regenera F1 de forma determinística com carimbo UTC novo
+(sem DataJud não verificado), roda `build_manifest.py`, `ci_dados.py` e
+`publicar_pages.py`.
+Só depois disso `upload-pages-artifact` + `deploy-pages` publicam `dist/`.
+`publicar_pages.py` copia os assets aprovados para `dist/assets/`, grava
+`dist/versoes/indice.json` e mantém no máximo 12 versões de metadados; o
+rollback do app continua usando os assets embutidos no APK. URLs do manifest
+seguem relativas (`assets/...`), e o host é resolvido pelo app. O job não faz
+`git push`, tag, merge ou release.
 
 Cenários com teste automatizado em `app/src/test/java/com/codex/juris/DataUpdateTest.kt`:
 aplicação íntegra, download corrompido (rollback), interrupção com restauração do

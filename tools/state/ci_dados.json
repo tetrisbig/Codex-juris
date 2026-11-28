@@ -1,5 +1,5 @@
 {
-  "executado_em": "2026-11-28T15:56:27.227456Z",
+  "executado_em": "2026-11-28T18:37:07.454902Z",
   "aprovado": true,
   "etapas": [
     {
@@ -52,5 +52,5 @@
     }
   ],
   "publicado": false,
-  "motivo": "publicação exige revisão humana; nenhum remoto configurado neste loop"
+  "motivo": "publicação remota depende de push/Pages autorizados; nenhum push executado neste loop"
 }

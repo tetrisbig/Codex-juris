@@ -4,6 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class Prefs(context: Context) {
+    companion object {
+        /** C-03: host público decidido pelo dono; o app não inventa endpoint. */
+        const val UPDATE_BASE_URL_PADRAO = "https://tetrisbig.github.io/Codex-juris/"
+    }
+
     private val sp: SharedPreferences =
         context.getSharedPreferences("codex_juris", Context.MODE_PRIVATE)
 
@@ -21,9 +26,9 @@ class Prefs(context: Context) {
             .filter { it.isNotBlank() }
         set(value) = sp.edit().putString("history", value.take(12).joinToString("\n")).apply()
 
-    /** G3: canal de atualização é configurável; vazio = modo 100% offline. */
+    /** G3: canal padrão é o Pages do dono; vazio força modo 100% offline. */
     var updateBaseUrl: String
-        get() = sp.getString("update_base_url", "").orEmpty()
+        get() = sp.getString("update_base_url", UPDATE_BASE_URL_PADRAO).orEmpty()
         set(value) = sp.edit().putString("update_base_url", value.trim()).apply()
 
     var dataVersion: String

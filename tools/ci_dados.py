@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""G4: ciclo de dados para runner agendado (sem publicação automática).
+"""G4: validação local usada pelo runner agendado.
 
-Executa suíte offline, auditoria, verificação C/D e validação do manifest.
-Nunca faz push, tag ou release: a publicação continua dependendo de revisão humana.
+Executa suíte offline, auditoria, verificações C/D, E e F1 e validação do
+manifest. Nunca faz push, tag, merge ou release: a publicação é feita pelo
+workflow `.github/workflows/atualizar-dados.yml` somente após este gate.
 Uso: python3 tools/ci_dados.py
 """
 
@@ -48,7 +49,7 @@ def main() -> int:
         "aprovado": aprovado,
         "etapas": etapas,
         "publicado": False,
-        "motivo": "publicação exige revisão humana; nenhum remoto configurado neste loop",
+        "motivo": "publicação remota depende de push/Pages autorizados; nenhum push executado neste loop",
     }
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

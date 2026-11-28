@@ -1,5 +1,6 @@
 package com.codex.juris
 
+import com.codex.juris.data.Prefs
 import com.codex.juris.data.IngestState
 import com.codex.juris.data.ResultadoIngestao
 import com.codex.juris.data.update.DataUpdateCoordinator
@@ -39,6 +40,12 @@ class DataUpdateTest {
          "files":{"laws/lei.md":{"sha256":"${UpdateChecksum.sha256(conteudo.encodeToByteArray())}",
          "size":${conteudo.encodeToByteArray().size},"url":"assets/laws/lei.md"}}}
     """.trimIndent()
+
+    @Test
+    fun canal_padrao_de_atualizacao_e_https_do_dono() {
+        assertTrue(Prefs.UPDATE_BASE_URL_PADRAO.startsWith("https://"))
+        assertEquals("https://tetrisbig.github.io/Codex-juris/", Prefs.UPDATE_BASE_URL_PADRAO)
+    }
 
     @Test
     fun versao_monotonica_e_invalida() {
