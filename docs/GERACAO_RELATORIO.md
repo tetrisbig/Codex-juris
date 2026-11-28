@@ -447,6 +447,10 @@ continua bloqueada por ADR-001.
   geradores. Terceiro deploy falhou em `fetch_redacoes.py`: expressão de
   f-string com backslash exige Python 3.12, mas o runner é 3.11; corrigido e
   protegido por teste `ast.parse(feature_version=(3, 11))` sobre `tools/*.py`.
+  Quarto deploy falhou no gate E: a janela relativa do Senado (`numdias=7`)
+  removeu 3 proposições revisadas em C-09, coletadas no dia anterior;
+  `--numdias 8` preserva os alvos aprovados (teste local: 54 proposições,
+  `51 CONFIRMADO / 1 REJEITADO / 2 PENDENTE`, E e auditoria aprovados).
   Todos são ajustes operacionais, sem alterar redação, vigência,
   `recoveryStatus`, capas ou vereditos.
 - O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver

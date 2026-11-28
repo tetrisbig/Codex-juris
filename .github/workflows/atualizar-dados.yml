@@ -55,8 +55,12 @@ jobs:
           print(desde)
           PY
           )"
+          # A amostra C-09 foi coletada em 27/11 com numdias=7; no dia seguinte
+          # essa janela relativa deixaria fora 3 proposições já revisadas. 8
+          # dias preserva os alvos aprovados; se a fonte mudar, o gate falha
+          # seguro em vez de inventar veredito.
           python3 tools/proposicoes_e.py \
-            --desde "$DESDE" --ate "$(date -u +%F)" --paginas 1 --numdias 7
+            --desde "$DESDE" --ate "$(date -u +%F)" --paginas 1 --numdias 8
           # F1 permanece offline-first: a curadoria aprovada é regenerada com
           # carimbo novo, sem promover capa não verificada e sem texto decisório.
           python3 tools/juris_f1.py \

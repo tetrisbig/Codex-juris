@@ -336,8 +336,16 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   (`46178672773`) falhou na coleta: `fetch_redacoes.py` usava backslash dentro
   de expressão de f-string, sintaxe só aceita a partir do Python 3.12, enquanto
   o runner usa 3.11. Corrigido calculando `digits` antes da f-string, com teste
-  `ast.parse(feature_version=(3, 11))` para todos os geradores. Quarto deploy
-  será disparado após o merge.
+  `ast.parse(feature_version=(3, 11))` para todos os geradores. Correção
+  commitada como `ad3686e`, enviada e mesclada via PR `#3`
+  (`mergeCommit c273df5`, `2026-11-28T19:00:00Z`). Quarto deploy
+  (`46178839615`) falhou no gate E: `numdias=7`, relativo ao dia da coleta,
+  excluiu 3 proposições revisadas em C-09 cuja amostra foi coletada em 27/11.
+  Corrigido para `--numdias 8`, preservando os 3 alvos; teste local com
+  `--desde 2026-11-20 --ate 2026-11-28 --paginas 1 --numdias 8` gerou 54
+  proposições com `51 CONFIRMADO / 1 REJEITADO / 2 PENDENTE`, e
+  `verify_phase_e.py` + `audit_sqlite.py` aprovaram. Quinto deploy será
+  disparado após o merge.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
