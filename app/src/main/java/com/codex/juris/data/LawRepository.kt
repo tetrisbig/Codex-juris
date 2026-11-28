@@ -1219,11 +1219,13 @@ class LawRepository private constructor(private val context: Context) {
             val q = query.trim()
             if (q.length < 2) return@withContext emptyList()
 
-            val numberMatch = Regex("""^(?:art\.?\s*)?(\d[\d.]*(?:-[A-Za-z])?)$""", RegexOption.IGNORE_CASE)
-                .find(q)
-            if (numberMatch != null && !exact) {
-                val number = numberMatch.groupValues[1].trimEnd('.')
-                return@withContext searchByNumber(number, scopeNormUid)
+            val numero = FtsQuery.numeroDaConsulta(q, exact = exact)
+            if (numero != null) {
+                val hits = searchByNumber(numero, scopeNormUid)
+                if (hits.isNotEmpty()) return@withContext hits
+                // Número puro (ex.: lei "15.487" da "15.487/2026") ainda não é artigo:
+                // busca a norma no catálogo e devolve os artigos dela.
+                return@withContext buscarPelaNorma(numero, scopeNormUid)
             }
 
             val match = FtsQuery.build(q, exact) ?: return@withContext emptyList()
@@ -1263,6 +1265,43 @@ class LawRepository private constructor(private val context: Context) {
                 emptyList()
             }
         }
+
+    /**
+     * Busca a norma (lei/decreto/emenda) pelo número extraído da consulta e
+     * devolve os artigos daquela norma — cobre o caso de número legal com ano,
+     * como `15.487/2026`, que não é o número de artigo.
+     */
+    private fun buscarPelaNorma(numero: String, scopeNormUid: String?): List<SearchHit> {
+        val sql = buildString {
+            append(
+                """
+                SELECT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title
+                FROM article a
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE n.citation LIKE '%' || ? || '%'
+                """.trimIndent()
+            )
+            if (scopeNormUid != null) append(" AND a.norm_uid = ?")
+            append(" ORDER BY n.title, a.ord LIMIT 40")
+        }
+        val args = if (scopeNormUid != null) arrayOf(numero, scopeNormUid) else arrayOf(numero)
+        return db.readableDatabase.rawQuery(sql, args).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val article = cursor.toArticle()
+                    add(
+                        SearchHit(
+                            article = article,
+                            shortName = cursor.getString(7),
+                            normTitle = cursor.getString(8),
+                            snippet = snippet(article.text, article.label)
+                        )
+                    )
+                }
+            }
+        }
+    }
 
     private fun searchByNumber(number: String, scopeNormUid: String?): List<SearchHit> {
         val sql = buildString {

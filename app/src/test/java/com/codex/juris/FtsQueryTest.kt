@@ -46,6 +46,29 @@ class FtsQueryTest {
     fun acentosSobrevivemAoSanitize() {
         assertEquals("ação*", FtsQuery.build("ação", exact = false))
     }
+
+    @Test
+    fun numeroComAnoEHComoArtigoEhNormalizado() {
+        assertEquals("927", FtsQuery.numeroDaConsulta("art. 927"))
+        assertEquals("927", FtsQuery.numeroDaConsulta("Art. 927"))
+        assertEquals("5", FtsQuery.numeroDaConsulta("5º"))
+        assertEquals("1.228", FtsQuery.numeroDaConsulta("Art. 1.228."))
+        assertEquals("8-A", FtsQuery.numeroDaConsulta("Art. 8º-A"))
+    }
+
+    @Test
+    fun numeroDeLeiComAnoEComDoDeEComNroDoisNormalizados() {
+        assertEquals("15.487", FtsQuery.numeroDaConsulta("15.487/2026"))
+        assertEquals("15.487", FtsQuery.numeroDaConsulta("15.487, de 2026"))
+        assertEquals("15.487", FtsQuery.numeroDaConsulta("Lei nº 15.487, de 2026"))
+        assertEquals("10.406", FtsQuery.numeroDaConsulta("Lei nº 10.406, de 10 de janeiro de 2002"))
+    }
+
+    @Test
+    fun consultaExataFicaNoFullText() {
+        assertNull(FtsQuery.numeroDaConsulta("\"dano moral\"", exact = true))
+        assertNull(FtsQuery.numeroDaConsulta("15.487/2026", exact = true))
+    }
 }
 
 class ArticleNumberTest {
