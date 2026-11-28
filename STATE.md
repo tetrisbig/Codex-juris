@@ -357,7 +357,13 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   F1 (curadoria ADR-001) também foi congelado. Atualização contínua permanece
   apenas em `timeline.json`. Regressão coberta em `test_v17_ota.py`
   (`assertNotIn("proposicoes_e.py")`, `assertNotIn("tools/juris_f1.py")`,
-  snapshot C09 exato). Correção pendente de commit/merge; sexto deploy a disparar.
+  snapshot C09 exato). Correção commitada como `95b4abf`, enviada e mesclada
+  via PR `#5` (`mergeCommit 8015566`, `2026-11-28T19:23:03Z`). Sexto deploy
+  (`46180901549`) ainda falhou na suíte com `FAILED (failures=1)`; como
+  `ci_dados.py` só registrava a última linha, o nome do teste não aparecia no
+  log. Melhorado o relatório para incluir linhas `FAIL:`/`ERROR:`/
+  `AssertionError:`; sétimo deploy será disparado para identificar a falha
+  específica do Python 3.11 do runner.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
@@ -372,9 +378,9 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
    anotada `v1.7-f1-phaseF1` (sem push/merge/release).
 2. OTA publicada em `master` com Pages `build_type=workflow`; correção final
    (congelar snapshots C-09 e F1, manter só `timeline.json` como fonte contínua)
-   aprovada por L2 e pendente de commit/merge + 6º deploy. Simulação local do
-   job: `ci_dados.py` 6/6 em `2026-11-28T19:19:33.196723Z`. Push/merge já
-   autorizados e executados nas fases anteriores.
+   aprovada por L2, commitada (`95b4abf`), mesclada via PR `#5` e com 6º deploy
+   em andamento (run `46180901549`). Simulação local do job: `ci_dados.py` 6/6
+   em `2026-11-28T19:19:33.196723Z`. Push/merge autorizados e executados.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
