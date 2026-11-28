@@ -100,7 +100,7 @@ class DataUpdateTest {
         val versao = "1.7.0-20261128T010101Z"
         val coordenador = DataUpdateCoordinator(
             dados, tmp, "https://base.local/", { "1.7.0-20261127T000000Z" }, transporte,
-            { v, n -> registrado = v to n; true },
+            { v, nomes -> registrado = v to nomes.size; true },
         )
         val estado = coordenador.verificar()
         assertEquals(UpdateStatus.APLICADO, estado.status)
@@ -222,5 +222,101 @@ class DataUpdateTest {
         assertFalse(File(tmp, "update/em-andamento").exists())
         // Execução seguinte não fica bloqueada pelo marcador órfão.
         assertEquals(UpdateStatus.SILENCIOSO, coordenador.verificar().status)
+    }
+
+    private fun manifestDois(conteudoLei: String, conteudoTimeline: String): String {
+        val hashLei = UpdateChecksum.sha256(conteudoLei.encodeToByteArray())
+        val hashTimeline = UpdateChecksum.sha256(conteudoTimeline.encodeToByteArray())
+        return """
+            {"data_version":"1.7.0-20261128T010101Z","contract_version":2,
+             "min_app_version":"1.7.0","generated_at":"2026-11-28T01:01:01Z",
+             "files":{
+               "laws/lei.md":{"sha256":"$hashLei","size":${conteudoLei.encodeToByteArray().size},"url":"assets/laws/lei.md"},
+               "senado/timeline.json":{"sha256":"$hashTimeline","size":${conteudoTimeline.encodeToByteArray().size},"url":"assets/senado/timeline.json"}
+             }}
+        """.trimIndent()
+    }
+
+    @Test
+    fun arquivo_local_identico_e_valido_sem_download() {
+        val conteudo = "lei já presente no aparelho"
+        val arquivo = temporario.newFile("lei-local.md").apply { writeText(conteudo) }
+        val manifest = UpdateValidator.parse(manifest(conteudo))
+        assertTrue(UpdateValidator.errosDeDownload(
+            manifest, emptyMap(), mapOf("laws/lei.md" to arquivo)).isEmpty())
+        arquivo.writeText("conteúdo diferente")
+        assertFalse(UpdateValidator.errosDeDownload(
+            manifest, emptyMap(), mapOf("laws/lei.md" to arquivo)).isEmpty())
+    }
+
+    @Test
+    fun somente_timeline_muda_e_lei_nao_e_baixada() = runBlocking {
+        val dados = temporario.newFolder("dados-timeline")
+        val lei = "lei já idêntica"
+        val timeline = "{\"eventos\":[1]}"
+        File(dados, "laws/lei.md").apply { parentFile?.mkdirs(); writeText(lei) }
+        val transporte = TransporteFalso(mapOf(
+            "https://base.local/update-manifest.json" to
+                manifestDois(lei, timeline).encodeToByteArray(),
+            "https://base.local/assets/senado/timeline.json" to timeline.encodeToByteArray(),
+        ))
+        var recebidos: Set<String>? = null
+        val coordenador = DataUpdateCoordinator(
+            dados, temporario.newFolder("tmp-timeline"), "https://base.local/",
+            { "1.7.0-20261127T000000Z" }, transporte,
+            { _, nomes -> recebidos = nomes; true },
+        )
+        assertEquals(UpdateStatus.APLICADO, coordenador.verificar().status)
+        assertEquals(setOf("senado/timeline.json"), recebidos)
+        assertFalse(transporte.chamadas.any { it.contains("laws/lei.md") })
+        assertEquals(timeline, File(dados, "senado/timeline.json").readText())
+    }
+
+    @Test
+    fun primeira_abertura_usa_assets_embutidos_e_so_baixa_timeline() = runBlocking {
+        val dados = temporario.newFolder("dados-primeira-abertura")
+        val lei = "lei idêntica embutida no APK"
+        val timeline = "{\"eventos\":[1]}"
+        val transporte = TransporteFalso(mapOf(
+            "https://base.local/update-manifest.json" to
+                manifestDois(lei, timeline).encodeToByteArray(),
+            "https://base.local/assets/senado/timeline.json" to timeline.encodeToByteArray(),
+        ))
+        var recebidos: Set<String>? = null
+        val coordenador = DataUpdateCoordinator(
+            dados, temporario.newFolder("tmp-primeira-abertura"), "https://base.local/",
+            { "1.7.0-20261127T000000Z" }, transporte,
+            { _, nomes -> recebidos = nomes; true },
+            assetLocal = { nome ->
+                if (nome == "laws/lei.md") lei.encodeToByteArray() else null
+            },
+        )
+        assertEquals(UpdateStatus.APLICADO, coordenador.verificar().status)
+        assertEquals(setOf("senado/timeline.json"), recebidos)
+        assertFalse(transporte.chamadas.any { it.contains("laws/lei.md") })
+        assertEquals(lei, File(dados, "laws/lei.md").readText())
+        assertEquals(timeline, File(dados, "senado/timeline.json").readText())
+    }
+
+    @Test
+    fun versao_nova_sem_arquivos_mudados_aplica_sem_baixar_assets() = runBlocking {
+        val dados = temporario.newFolder("dados-sem-mudanca")
+        val lei = "lei idêntica"
+        val timeline = "{\"eventos\":[]}"
+        File(dados, "laws/lei.md").apply { parentFile?.mkdirs(); writeText(lei) }
+        File(dados, "senado/timeline.json").apply { parentFile?.mkdirs(); writeText(timeline) }
+        val transporte = TransporteFalso(mapOf(
+            "https://base.local/update-manifest.json" to
+                manifestDois(lei, timeline).encodeToByteArray(),
+        ))
+        var recebidos: Set<String>? = null
+        val coordenador = DataUpdateCoordinator(
+            dados, temporario.newFolder("tmp-sem-mudanca"), "https://base.local/",
+            { "1.7.0-20261127T000000Z" }, transporte,
+            { _, nomes -> recebidos = nomes; true },
+        )
+        assertEquals(UpdateStatus.APLICADO, coordenador.verificar().status)
+        assertTrue(recebidos.orEmpty().isEmpty())
+        assertEquals(1, transporte.chamadas.size) // somente o manifesto
     }
 }

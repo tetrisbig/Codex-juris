@@ -407,6 +407,51 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   ressalva original (alvos C-09 saírem da página 1) desapareceu; nenhum teste
   pré-existente foi enfraquecido.
 
+## Correção pós-release: demora absoluta na abertura (OTA duplicada)
+
+- Relato do dono: "o aplicativo não carrega a base de dados fica em um
+  carregamento em loop"; esclarecido depois para "ele entra, mas demora um tempo
+  absurdo" e "o problema não é o dispositivo". Não é loop de UI nem falta de
+  memória: na primeira abertura da v1.7.0 o app faz o seed completo a partir dos
+  assets (`ensureIngested()`: `history.json` de 21,5 MB com 6.356 versões,
+  `timeline.json` de 4,6 MB, 20 leis de 5 MB, ~50 mil escritas SQLite) e, logo
+  depois, a OTA baixava os 24 assets (~32 MB) e chamava `reingest()`, repetindo
+  todo o processamento com `IngestScreen` bloqueando a interface.
+- Diagnóstico quantificado: manifesto público `1.7.0-20261128T193153Z` contra
+  `buildinfo.json` embutido `1.7.0-20261128T155227Z`. Comparação por `sha256` e
+  tamanho dos 24 assets mostrou **um único divergente**,
+  `senado/timeline.json` (`7e5f621b…`); os outros 23 são byte-idênticos ao APK,
+  mas eram baixados e reprocessados mesmo assim.
+- Correção em 5 arquivos Kotlin, sem qualquer dado jurídico alterado:
+  - `DataUpdateCoordinator.kt`: novo parâmetro opcional `assetLocal`; arquivos
+    já idênticos em `filesDir/data` **ou nos assets embutidos** são validados
+    por tamanho + `sha256` e não são baixados. Somente downloads de rede entram
+    em `alterados`, o conjunto repassado ao callback; `aoAplicar` recebe
+    `Set<String>` em vez de `Int`. Backup/rollback seguem integrais.
+  - `LawRepository.kt`: `reingestTimelineOnly()` (apenas `ingestTimeline`, sem
+    reler os 21 MB de histórico), `reingest(silencioso = true)` e
+    `ingestInternal(publicarEstado)` com abertura do banco dentro do `try`,
+    `finally` seguro e estado sempre terminal — nunca `running = true` sem erro.
+  - `App.kt`: sem arquivos alterados não há reingestão; só `timeline.json`
+    alterada usa `reingestTimelineOnly()`; demais casos usam reingestão
+    silenciosa, sem derrubar `ingest.done` nem reexibir `IngestScreen`.
+    `assetLocal` ligado a `context.assets`.
+  - `UpdateModels.kt`: `errosDeDownload(..., locais)` valida arquivos locais
+    sem download; assinatura anterior permanece válida.
+  - `DataUpdateTest.kt`: 4 testes novos — local idêntico aceito sem download,
+    só timeline alterada não baixa lei, versão nova sem mudança baixa só o
+    manifesto, primeira abertura com assets embutidos baixa só a timeline.
+- Evidências: `:app:testDebugUnitTest` BUILD SUCCESSFUL, **69/0/0** (antes 65);
+  `python3 -m unittest discover -s tools/tests -p 'test_*.py'` **125 OK**;
+  `git diff --check` limpo. Veredito L2: 1º **REJECT** — o skip olhava somente
+  `filesDir`, então a primeira abertura ainda transferia os 24 assets; corrigido
+  com `assetLocal`; 2º **APPROVE**, com confirmação independente de que apenas
+  `senado/timeline.json` diverge do manifesto. Nenhum push/merge/release/tag.
+- Ressalva: a primeira instalação ainda paga **uma** ingestão de seed
+  offline-first (21,5 MB + ~50 mil upserts). A correção removeu a segunda
+  ingestão redundante da OTA e ~31 MB de download desnecessário; o custo que
+  resta é o seed único, não um loop.
+
 ## Próximo
 
 1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
@@ -420,6 +465,9 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
    autorização do dono; checksums remotos 5/5 OK.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
+4. Correção da demora na abertura: pronta e aprovada pelo L2; aguardando
+   autorização expressa do dono para publicar (push/merge/rebuild/release).
+   Até lá permanece apenas como alteração local na worktree `v1.7-ota`.
 
 ## Decisões pendentes do dono (Apêndice C)
 
