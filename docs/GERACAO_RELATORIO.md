@@ -405,5 +405,5 @@ continua bloqueada por ADR-001.
   metadados consultados e ficam vazios. Cobertura é a listada, não promessa de
   completude.
 - Verificador L2: 1º REJECT (CLI `--check`), corrigido; 2º **APPROVE**.
-- Com autorização do dono, F1 registrada localmente no commit `693d517` e na
+- Com autorização do dono, F1 registrada localmente no commit `9423a5a` e na
   tag anotada `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi feito.

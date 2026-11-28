@@ -275,12 +275,12 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   `:app:testDebugUnitTest :app:assembleDebug` `BUILD SUCCESSFUL`,
   `history.json` com `sha256`
   `251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`.
-- Com autorização do dono: commit local `693d517` e tag anotada
+- Com autorização do dono: commit local `9423a5a` e tag anotada
   `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi executado.
 
 ## Próximo
 
-1. F1 entregue: verificador L2 **APPROVE**, commit local `693d517` e tag
+1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
    anotada `v1.7-f1-phaseF1` (sem push/merge/release).
 2. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
