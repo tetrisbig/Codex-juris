@@ -25,7 +25,8 @@ roda o gate, materializa `dist/assets/` com hashes revalidados, retém metadados
 de 12 versões e publica por GitHub Actions/Pages. O app usa essa URL por padrão,
 sem autenticação. O dono autorizou explicitamente push, merge em `master` e
 Pages; PRs `#1`–`#7` foram mesclados e o deploy `46181611907` passou integralmente.
-Não foi criada tag/release do GitHub. O `update-manifest.json` público foi
+Tag `v1.7-ota` e release com fonte, APKs e site foram publicadas em
+`2026-11-28T20:13Z`. O `update-manifest.json` público foi
 validado com 24/24 assets íntegros; `versoes/indice.json` prevê retenção de 12
 versões (1 publicada até agora). Se o repositório deixar de ser público, o mesmo
 `dist/` pode ser servido por Cloudflare Pages/Netlify sem custo.
