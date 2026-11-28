@@ -669,7 +669,10 @@ def normas_urn(name: str) -> str:
         "EMENDACONSTITUCIONAL": "emenda.constitucional", "DECRETOLEI": "decreto.lei",
         "DECRETO": "decreto", "MEDIDAPROVISORIA": "medida.provisoria",
     }.get(compact, "")
-    return f"urn:lex:br:federal:{kind}:{year}-{month}-{day};{re.sub(r'\D', '', number)}" if kind else ""
+    # Expressão com backslash dentro de f-string só é aceita a partir do
+    # Python 3.12; o runner usa 3.11. Calcular antes mantém compatibilidade.
+    digits = re.sub(r"\D", "", number)
+    return f"urn:lex:br:federal:{kind}:{year}-{month}-{day};{digits}" if kind else ""
 
 
 def clean_lexml_text(value: str) -> str:
