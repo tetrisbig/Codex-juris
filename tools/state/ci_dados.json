@@ -1,5 +1,5 @@
 {
-  "executado_em": "2026-11-27T23:04:10.081714Z",
+  "executado_em": "2026-11-27T23:55:34.191640Z",
   "aprovado": true,
   "etapas": [
     {
@@ -20,6 +20,14 @@
     },
     {
       "etapa": "verificacao_cd",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "verificacao_e",
       "ok": true,
       "exit": 0,
       "resumo": [

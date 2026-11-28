@@ -128,6 +128,56 @@ db.executemany("INSERT OR REPLACE INTO event_target VALUES(" + ",".join("?" * 6)
 db.executemany("INSERT OR REPLACE INTO publication VALUES(" + ",".join("?" * 6) + ")", publications)
 db.executemany("INSERT INTO verification_log VALUES(" + ",".join("?" * 9) + ")", verification_rows)
 
+# ---------- Fase E: proposições (assets produzidos por E1–E3) ----------
+proposicoes = json.loads((ROOT / "app/src/main/assets/proposicoes/proposicoes.json").read_text())
+janela = proposicoes.get("janela") or {}
+for proposta in proposicoes.get("propositions") or []:
+    identificador = str(proposta.get("id") or "")
+    if not identificador or not (proposta.get("targets") or []):
+        continue
+    db.execute(
+        "INSERT OR REPLACE INTO proposition VALUES(" + ",".join("?" * 15) + ")",
+        (
+            identificador, proposta.get("sigla", ""), proposta.get("numero", ""),
+            proposta.get("ano", ""), proposta.get("ementa", ""), proposta.get("situacao", ""),
+            proposta.get("situacaoTramitacao", "DESCONHECIDA"), proposta.get("codSituacao", ""),
+            proposta.get("dataSituacao", ""), proposta.get("dataAtualizacao", ""),
+            proposta.get("url", ""), proposicoes.get("checkedAt", ""),
+            janela.get("desde", ""), janela.get("ate", ""),
+            json.dumps(proposta.get("lacunas") or [], ensure_ascii=False),
+        ),
+    )
+    for fonte in proposta.get("fontes") or []:
+        db.execute(
+            "INSERT OR REPLACE INTO proposition_source VALUES(" + ",".join("?" * 6) + ")",
+            (
+                f"{identificador}|{fonte.get('casa', '')}|{fonte.get('id', '')}",
+                identificador, fonte.get("casa", ""), str(fonte.get("id", "")),
+                fonte.get("url", ""), fonte.get("situacao", ""),
+            ),
+        )
+    for alvo in proposta["targets"]:
+        db.execute(
+            "INSERT OR REPLACE INTO proposition_target VALUES(" + ",".join("?" * 8) + ")",
+            (
+                f"{identificador}|{alvo.get('normUid', '')}", identificador,
+                alvo.get("normUid", ""),
+                json.dumps(alvo.get("articleNumbers") or []),
+                alvo.get("method", ""), alvo.get("evidence", ""),
+                alvo.get("confidence", ""), proposicoes.get("checkedAt", ""),
+            ),
+        )
+    situacao = proposta.get("situacao")
+    if situacao:
+        db.execute(
+            "INSERT OR REPLACE INTO proposition_status_log VALUES(" + ",".join("?" * 6) + ")",
+            (
+                f"{identificador}|{proposta.get('dataSituacao', '')}|{situacao}",
+                identificador, situacao, proposta.get("codSituacao", ""),
+                proposta.get("dataSituacao", ""), proposicoes.get("checkedAt", ""),
+            ),
+        )
+
 db.commit()
 
 # ---------- verificações ----------
@@ -183,6 +233,38 @@ checks["versoes_duplicadas"] = count(
 checks["eventos_duplicados"] = count(
     "SELECT count(*) FROM (SELECT event_id FROM legal_event GROUP BY 1 HAVING count(*)>1)")
 
+# ---------- verificações da Fase E ----------
+checks["proposicoes"] = {
+    "proposition": count("SELECT count(*) FROM proposition"),
+    "proposition_source": count("SELECT count(*) FROM proposition_source"),
+    "proposition_target": count("SELECT count(*) FROM proposition_target"),
+    "proposition_status_log": count("SELECT count(*) FROM proposition_status_log"),
+}
+checks["proposition_target_orfaos"] = count(
+    "SELECT count(*) FROM proposition_target t LEFT JOIN proposition p "
+    "ON t.proposition_id=p.id WHERE p.id IS NULL")
+checks["proposition_target_norm_inexistente"] = count(
+    "SELECT count(*) FROM proposition_target t LEFT JOIN norm n ON t.norm_uid=n.uid "
+    "WHERE n.uid IS NULL")
+checks["proposition_sem_evidencia"] = count(
+    "SELECT count(*) FROM proposition_target WHERE evidence IS NULL OR evidence=''")
+checks["proposition_sem_metodo"] = count(
+    "SELECT count(*) FROM proposition_target WHERE method IS NULL OR method=''")
+checks["proposition_status_orfaos"] = count(
+    "SELECT count(*) FROM proposition_status_log s LEFT JOIN proposition p "
+    "ON s.proposition_id=p.id WHERE p.id IS NULL")
+checks["proposition_tramitacao_invalida"] = count(
+    "SELECT count(*) FROM proposition WHERE situacao_tramitacao NOT IN "
+    "('EM_TRAMITE','ENCERRADA','DESCONHECIDA')")
+checks["proposition_url_nao_oficial"] = count(
+    "SELECT count(*) FROM proposition WHERE url IS NOT NULL AND url<>'' "
+    "AND url NOT LIKE 'https://%.camara.leg.br/%' "
+    "AND url NOT LIKE 'https://www.camara.leg.br/%' "
+    "AND url NOT LIKE 'https://%.senado.leg.br/%' "
+    "AND url NOT LIKE 'https://senado.leg.br/%' "
+    "AND url NOT LIKE 'https://%.senado.gov.br/%' "
+    "AND url NOT LIKE 'https://senado.gov.br/%'")
+
 # ---------- requisitos v1.7 (Fases A/G) ----------
 checks["recovery_status_ausente"] = count(
     "SELECT count(*) FROM article_history WHERE recovery_status IS NULL OR recovery_status=''")
@@ -219,6 +301,13 @@ checks["gate_publicacao"] = all((
     checks["effective_basis_ausente"] == 0,
     checks["vigencia_calculada_sem_rationale"] == 0,
     checks["vigencia_sem_basis"] == 0,
+    checks["proposition_target_orfaos"] == 0,
+    checks["proposition_target_norm_inexistente"] == 0,
+    checks["proposition_sem_evidencia"] == 0,
+    checks["proposition_sem_metodo"] == 0,
+    checks["proposition_status_orfaos"] == 0,
+    checks["proposition_tramitacao_invalida"] == 0,
+    checks["proposition_url_nao_oficial"] == 0,
 ))
 
 # ---------- migração v1 -> v4 ----------

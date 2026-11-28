@@ -139,10 +139,81 @@ Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
 - `git rm -r --cached app/build` removeu 1.006 artefatos de build versionados;
   os arquivos físicos foram preservados e `.gitignore` agora cobre `/app/build`.
 
+## Fase E — proposições em curso (em verificação)
+
+- E1: conector Câmara v2 em `tools/connectors_camara.py`, somente `cjhttp`,
+  `siglaTipo` confirmado, `sigla` registrado como 400, `uri` validada no host
+  oficial e campos ausentes tolerados (API v2 é sujeita a mudanças).
+- E2: conector Senado em `tools/connectors_senado.py` pela rota atual
+  `/dadosabertos/processo`; `/materia/atualizadas` registrado como
+  `(DEPRECATED)` e nunca chamado. Limite 429 acima de 10 req/s documentado.
+- E3: detector conservador em `tools/impacto_e.py`; 476 itens → 52 candidatos,
+  4 ambiguidades descartadas, 420 sem referência ao catálogo. Amostra em
+  `docs/E3_REVISAO_AMOSTRA.md` com 52 linhas pendentes de revisão humana (C-09).
+- E4: área “Em trâmite” em `CompareScreen.kt`, somente leitura local, com data
+  de verificação, link oficial validado e situações não confirmadas contadas à
+  parte. Nenhuma requisição de rede na tela.
+- E5: `DB_VERSION = 5`, quatro tabelas novas e índices `IF NOT EXISTS`, sem
+  `DROP` e sem `ALTER` novo; 52 proposições/52 alvos carregados pela auditoria,
+  0 órfãos e 0 URLs não oficiais. Instalação v4 com normas existentes ingere o
+  asset E uma vez no `ensureIngested()`. Nenhuma redação, vigência,
+  `recoveryStatus` ou `recoveryDecision` alterada.
+- Asset `app/src/main/assets/proposicoes/proposicoes.json` regenerado e
+  `buildinfo.json`, `dist/update-manifest.json` e `dist/CHECKSUMS-v1.7.txt`
+  atualizados pelo `build_manifest.py` com gate aprovado.
+
+### Verificação executada (Fase E)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — **97 testes**,
+  suíte verde (84 anteriores + 13 de E).
+- `python3 tools/audit_sqlite.py` — `gate_publicacao: true`, 52 proposições e
+  52 alvos, `migracao_sem_drop: true`, `migracao_somente_add_column: true`.
+- `python3 tools/verify_phase_cd.py` — `checks.aprovado: true` (verificação
+  C/D preservada; checagem de migração ajustada para `DB_VERSION = 5`).
+- `python3 tools/build_manifest.py --check` — `valido: true`.
+- `python3 tools/verify_phase_e.py` — 15 checks aprovados, 52 proposições e
+  52 alvos; `history.json` com `sha256` idêntico ao da Fase D.
+- `python3 tools/ci_dados.py` — 5 etapas aprovadas, `publicado: false`.
+- Gradle: primeiro build falhou por anotação `@Composable` deslocada na função
+  auxiliar de URL; corrigido. Rerun com `--rerun-tasks`: **BUILD SUCCESSFUL**
+  (41 tarefas, 7m51s), 58 testes Kotlin/0 falhas; rerun incremental:
+  **BUILD SUCCESSFUL** (41 tarefas up-to-date); após a correção do verificado,
+  **BUILD SUCCESSFUL** (3 tarefas executadas, 38 up-to-date).
+
+### Verificador L2 — primeira rodada: REJECT (sem commit/tag)
+
+- **Alta (bloqueante):** a janela da Câmara não era aplicada na coleta e os
+  documentos afirmavam o contrário. Confirmado o significado de
+  `dataInicio`/`dataFim` no OpenAPI 3.0.1 (`/api/v2/api-docs`): intervalo de
+  **tramitação**, não de apresentação. Corrigido: janela repassada no cursor,
+  asset e relatório registram a semântica e a distinção da janela relativa do
+  Senado; lacuna falsa removida.
+- **Média:** produtor gravava `confianca` e consumidor/auditoria liam
+  `confidence`, deixando a coluna vazia. Padronizado para `confidence` e
+  verificado no `verify_phase_e.py`.
+- **Média/baixa:** situação inesperada caía em `EM_TRAMITE`. Substituído por
+  allowlist documentada de situações em curso; `DESCONHECIDA` para valores
+  inesperados e para campos oficiais em conflito.
+- Informativo: `docs/BASELINE_V17.md` passou a constar como modificado durante
+  a revisão; inclusão no commit é intencional (registro das rotas confirmadas).
+- Nenhuma redação, vigência, `recoveryStatus` ou `recoveryDecision` alterada.
+
+### Verificador L2 — segunda rodada: APPROVE
+
+- Reverificação somente-leitura: janela aplicada e documentada, `confidence`
+  gravado/persistido (52/52 linhas não vazias: 48 `alta`, 4 `media`), nenhuma
+  situação inesperada promovida a `EM_TRAMITE`, `history.json` idêntico.
+- Evidências reexecutadas: 97 testes Python OK, `verify_phase_e.py` 15/15,
+  auditoria e `verify_phase_cd.py` aprovados, manifest válido, `ci_dados.py`
+  5 etapas com `publicado: false`, Gradle `BUILD SUCCESSFUL`, `git diff --check`
+  limpo e 0 artefatos de build versionados.
+- Autorizado pelo verificador: **commit local** e **tag anotada
+  `v1.7-e-phaseE`**. Não autorizado: push, merge ou release.
+
 ## Próximo
 
-1. E: conector Câmara, proposições em curso e persistência ADD-only.
-2. F: somente com ADR-001 aprovado pelo dono (atualmente bloqueada).
+1. F: somente com ADR-001 aprovado pelo dono (atualmente bloqueada).
+2. Revisão humana da amostra E3 (C-09) antes de promover impacto a confirmado.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 

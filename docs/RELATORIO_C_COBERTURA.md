@@ -171,3 +171,12 @@ cláusula reconhecível mas sem publicação registrada, e 6 com cláusula não
 classificada. Nenhuma data foi derivada da assinatura do ato ou do texto
 compilado vigente. A tela Comparar distingue confirmada / calculada /
 desconhecida, inclusive para bases antigas que não trazem `effectiveBasis`.
+
+## Adendo v5 — Fase E (proposições em curso, 27/11/2026)
+
+A Fase E não alterou nenhuma métrica C: `history.json` permanece com o mesmo
+`sha256` (`251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`),
+3.909 rótulos, 261 colisões, 564 mismatches e 330 dossiês. As 52 relações de
+proposições ficam em asset e tabelas separadas; nenhuma foi promovida a
+redação, vigência ou `recoveryStatus` confirmado. A revisão humana da amostra
+está pendente (Apêndice C, C-09), e a detecção só considera a ementa oficial.

@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 4
+    const val DB_VERSION = 5
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -207,6 +207,76 @@ internal object HistorySchema {
 
     val V3_STATEMENTS: List<String>
         get() = V3_TABLES.values + V3_INDEXES
+
+    /**
+     * Fase E: proposições em curso. Tabelas novas e índices idempotentes —
+     * nenhuma coluna antiga é alterada e nenhuma tabela é removida.
+     * `proposition_target.norm_uid` referencia a norma do catálogo; quando o
+     * detector não tem certeza, nenhuma linha é gravada (E3).
+     */
+    val V5_TABLES: Map<String, String> = linkedMapOf(
+        "proposition" to """
+            CREATE TABLE IF NOT EXISTS proposition(
+                id TEXT PRIMARY KEY,
+                sigla TEXT NOT NULL,
+                numero TEXT NOT NULL,
+                ano TEXT NOT NULL,
+                ementa TEXT,
+                situacao TEXT,
+                situacao_tramitacao TEXT NOT NULL,
+                cod_situacao TEXT,
+                data_situacao TEXT,
+                data_atualizacao TEXT,
+                url TEXT,
+                checked_at TEXT NOT NULL,
+                janela_desde TEXT,
+                janela_ate TEXT,
+                lacunas TEXT
+            )
+        """.trimIndent(),
+        "proposition_source" to """
+            CREATE TABLE IF NOT EXISTS proposition_source(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                casa TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                url TEXT,
+                situacao TEXT
+            )
+        """.trimIndent(),
+        "proposition_target" to """
+            CREATE TABLE IF NOT EXISTS proposition_target(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                norm_uid TEXT NOT NULL REFERENCES norm(uid),
+                article_numbers TEXT NOT NULL,
+                method TEXT NOT NULL,
+                evidence TEXT NOT NULL,
+                confidence TEXT NOT NULL,
+                detected_at TEXT NOT NULL
+            )
+        """.trimIndent(),
+        "proposition_status_log" to """
+            CREATE TABLE IF NOT EXISTS proposition_status_log(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                situacao TEXT NOT NULL,
+                cod_situacao TEXT,
+                data_situacao TEXT,
+                detected_at TEXT NOT NULL
+            )
+        """.trimIndent()
+    )
+
+    val V5_INDEXES: List<String> = listOf(
+        "CREATE INDEX IF NOT EXISTS idx_proposition_source_prop ON proposition_source(proposition_id)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_target_prop ON proposition_target(proposition_id)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_target_norm ON proposition_target(norm_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_status_prop ON proposition_status_log(proposition_id)"
+    )
+
+    val V5_STATEMENTS: List<String>
+        get() = V5_TABLES.values + V5_INDEXES
 }
 
 class LawDatabase(context: Context) :
@@ -327,6 +397,7 @@ class LawDatabase(context: Context) :
         )
 
         createV3Objects(db)
+        createV5Objects(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -346,6 +417,10 @@ class LawDatabase(context: Context) :
                 // Fase D: ADD COLUMN apenas; effective_basis nunca remove coluna antiga.
                 addMissingArticleHistoryColumns(db)
             }
+            if (oldVersion < 5) {
+                // Fase E: apenas CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS.
+                createV5Objects(db)
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -361,6 +436,10 @@ class LawDatabase(context: Context) :
 
     private fun createV3Objects(db: SQLiteDatabase) {
         HistorySchema.V3_STATEMENTS.forEach { db.execSQL(it) }
+    }
+
+    private fun createV5Objects(db: SQLiteDatabase) {
+        HistorySchema.V5_STATEMENTS.forEach { db.execSQL(it) }
     }
 
     /** ALTER seguro: consulta PRAGMA table_info antes de mexer em cada coluna. */

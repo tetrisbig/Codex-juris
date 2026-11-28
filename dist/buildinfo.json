@@ -6,7 +6,7 @@
     "norms": 20,
     "versions": 6356
   },
-  "data_version": "1.7.0-20261127T221141Z",
+  "data_version": "1.7.0-20261127T235332Z",
   "files": {
     "laws/codigo-civil-lei-10406-2002.md": {
       "sha256": "02f30e533422f8aed9566953b7a731642b3d2293de3c373f5646c8d799ee7137",
@@ -92,14 +92,28 @@
       "sha256": "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b",
       "size": 21512348
     },
+    "proposicoes/proposicoes.json": {
+      "sha256": "ba3f8ad367615a200ce753b71fe41aa2217f782d3eadb2d695415aa1d44d1d76",
+      "size": 92006
+    },
     "senado/timeline.json": {
       "sha256": "c39fe6aa94a7a01fa3524b7567d559df609445d7d55020cbca98a004911acf2e",
       "size": 4622526
     }
   },
-  "generated_at": "2026-11-27T22:11:41.542474Z",
+  "generated_at": "2026-11-27T23:53:32.648778Z",
   "generator_version": "1.7.0",
   "sources": {
+    "proposicoes-camara": {
+      "falhas": [],
+      "last_checked_at": "2026-11-27T23:53:18Z",
+      "last_cursor": "{\"ano\": 2026, \"ate\": \"2026-11-27\", \"desde\": \"2026-11-20\", \"paginas\": 1, \"siglaTipo\": [\"PLP\", \"PLC\", \"PEC\", \"MPV\", \"PL\"]}"
+    },
+    "proposicoes-senado": {
+      "falhas": [],
+      "last_checked_at": "2026-11-27T23:53:18Z",
+      "last_cursor": "{\"numdias\": 7, \"tramitando\": \"S\"}"
+    },
     "senado": {
       "estado": "LACUNA_EXPLICITA",
       "last_checked_at": null,

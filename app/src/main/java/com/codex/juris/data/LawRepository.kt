@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import com.codex.juris.data.update.UpdateJson
 import com.codex.juris.data.update.UpdateVersions
+import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
 
@@ -54,17 +55,33 @@ class LawRepository private constructor(private val context: Context) {
     // ---------------------------------------------------------------- ingestão
 
     suspend fun ensureIngested() = withContext(Dispatchers.IO) {
-        if (normCount() > 0) {
+        // Instalação que já tinha normas antes da v5 precisa ingerir o novo
+        // asset de proposições uma vez; sem isso as tabelas E ficariam vazias.
+        val precisaIngerirE = propositionCount() == 0 && assetTemProposicoes()
+        if (normCount() > 0 && !precisaIngerirE) {
             _ingest.value = IngestState(done = true)
             return@withContext
         }
         mutex.withLock {
-            if (normCount() > 0) {
+            if (normCount() > 0 &&
+                !(propositionCount() == 0 && assetTemProposicoes())
+            ) {
                 _ingest.value = IngestState(done = true)
                 return@withLock
             }
             ingestInternal()
         }
+    }
+
+    private fun propositionCount(): Int = db.readableDatabase.rawQuery(
+        "SELECT count(*) FROM proposition", null
+    ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    private fun assetTemProposicoes(): Boolean {
+        val bruto = readData("proposicoes/proposicoes.json") ?: return false
+        return runCatching {
+            (JSONObject(bruto).optJSONArray("propositions")?.length() ?: 0) > 0
+        }.getOrDefault(false)
     }
 
     suspend fun reingest(): Result<Unit> = withContext(Dispatchers.IO) {
@@ -110,6 +127,7 @@ class LawRepository private constructor(private val context: Context) {
                 )
             }
             ingestHistory(writable)
+            ingestPropositions(writable)
             writable.setTransactionSuccessful()
         } catch (t: Throwable) {
             _ingest.value = IngestState(
@@ -251,6 +269,132 @@ class LawRepository private constructor(private val context: Context) {
             ingestTimeline(db)
         } catch (_: Exception) {
             // Linha do tempo é complementar.
+        }
+    }
+
+    /**
+     * Fase E: ingestão idempotente de proposições com impacto detectado (E3).
+     * Só grava quando há ao menos um alvo no catálogo; nenhum texto legal,
+     * vigência ou `recovery_status` é alterado aqui.
+     */
+    private fun ingestPropositions(db: SQLiteDatabase) {
+        val raw = readData("proposicoes/proposicoes.json") ?: return
+        val raiz = try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            return
+        }
+        val checkedAt = raiz.optText("checkedAt") ?: return
+        val janela = raiz.optJSONObject("janela")
+        val desde = janela?.optText("desde").nullIfBlank()
+        val ate = janela?.optText("ate").nullIfBlank()
+        val propositions = raiz.optJSONArray("propositions") ?: return
+
+        for (index in 0 until propositions.length()) {
+            val prop = propositions.optJSONObject(index) ?: continue
+            val id = prop.optText("id")?.takeIf { it.isNotBlank() } ?: continue
+            val alvos = prop.optJSONArray("targets")
+            if (alvos == null || alvos.length() == 0) continue
+
+            val lacunas = prop.optJSONArray("lacunas")?.let { array ->
+                JSONArray().also { copia ->
+                    for (i in 0 until array.length()) copia.put(array.optString(i))
+                }
+            }?.toString()
+
+            upsert(db, "proposition", ContentValues().apply {
+                put("id", id)
+                put("sigla", prop.optText("sigla").orEmpty())
+                put("numero", prop.optText("numero").orEmpty())
+                put("ano", prop.optText("ano").orEmpty())
+                putNullable("ementa", prop.optText("ementa").nullIfBlank())
+                putNullable("situacao", prop.optText("situacao").nullIfBlank())
+                put(
+                    "situacao_tramitacao",
+                    prop.optText("situacaoTramitacao") ?: "DESCONHECIDA"
+                )
+                putNullable("cod_situacao", prop.optText("codSituacao").nullIfBlank())
+                putNullable("data_situacao", prop.optText("dataSituacao").nullIfBlank())
+                putNullable("data_atualizacao", prop.optText("dataAtualizacao").nullIfBlank())
+                putNullable("url", prop.optText("url").nullIfBlank())
+                put("checked_at", checkedAt)
+                putNullable("janela_desde", desde)
+                putNullable("janela_ate", ate)
+                putNullable("lacunas", lacunas)
+            }, "id", id)
+
+            val fontes = prop.optJSONArray("fontes")
+            if (fontes != null) {
+                for (i in 0 until fontes.length()) {
+                    val fonte = fontes.optJSONObject(i) ?: continue
+                    val casa = fonte.optText("casa").orEmpty()
+                    val sourceId = fonte.optText("id").orEmpty()
+                    if (casa.isBlank() || sourceId.isBlank()) continue
+                    val linhaId = "$id|$casa|$sourceId"
+                    upsert(db, "proposition_source", ContentValues().apply {
+                        put("id", linhaId)
+                        put("proposition_id", id)
+                        put("casa", casa)
+                        put("source_id", sourceId)
+                        putNullable("url", fonte.optText("url").nullIfBlank())
+                        putNullable("situacao", fonte.optText("situacao").nullIfBlank())
+                    }, "id", linhaId)
+                }
+            }
+
+            for (i in 0 until alvos.length()) {
+                val alvo = alvos.optJSONObject(i) ?: continue
+                val normUid = alvo.optText("normUid")?.takeIf { it.isNotBlank() } ?: continue
+                // FK: nunca grava relação com norma fora do catálogo local.
+                val existe = db.rawQuery(
+                    "SELECT 1 FROM norm WHERE uid = ?", arrayOf(normUid)
+                ).use { it.moveToFirst() }
+                if (!existe) continue
+                val numeros = alvo.optJSONArray("articleNumbers")
+                val artigos = JSONArray().also { copia ->
+                    if (numeros != null) {
+                        for (n in 0 until numeros.length()) copia.put(numeros.optString(n))
+                    }
+                }.toString()
+                val alvoId = "$id|$normUid"
+                upsert(db, "proposition_target", ContentValues().apply {
+                    put("id", alvoId)
+                    put("proposition_id", id)
+                    put("norm_uid", normUid)
+                    put("article_numbers", artigos)
+                    put("method", alvo.optText("method").orEmpty())
+                    put("evidence", alvo.optText("evidence").orEmpty())
+                    put("confidence", alvo.optText("confidence").orEmpty())
+                    put("detected_at", checkedAt)
+                }, "id", alvoId)
+            }
+
+            val situacao = prop.optText("situacao").nullIfBlank()
+            if (situacao != null) {
+                val dataSituacao = prop.optText("dataSituacao").nullIfBlank()
+                val logId = "$id|$dataSituacao|$situacao"
+                upsert(db, "proposition_status_log", ContentValues().apply {
+                    put("id", logId)
+                    put("proposition_id", id)
+                    put("situacao", situacao)
+                    putNullable("cod_situacao", prop.optText("codSituacao").nullIfBlank())
+                    putNullable("data_situacao", dataSituacao)
+                    put("detected_at", checkedAt)
+                }, "id", logId)
+            }
+        }
+    }
+
+    /** UPDATE + IGNORE preserva linhas filhas e o histórico de situações. */
+    private fun upsert(
+        db: SQLiteDatabase,
+        tabela: String,
+        valores: ContentValues,
+        chave: String,
+        id: String
+    ) {
+        if (db.update(tabela, valores, "$chave = ?", arrayOf(id)) == 0) {
+            db.insertWithOnConflict(tabela, null, valores, SQLiteDatabase.CONFLICT_IGNORE)
         }
     }
 
@@ -603,6 +747,84 @@ class LawRepository private constructor(private val context: Context) {
                 "article", null, "norm_uid = ? AND number = ?",
                 arrayOf(normUid, number), null, null, "ord"
             ).use { if (it.moveToFirst()) it.toArticle() else null }
+        }
+
+    // ----------------------------------------------------------- Fase E (E5)
+
+    /** Proposições com impacto detectado nesta norma; artigos vêm do detector E3. */
+    suspend fun propositionsForNorm(normUid: String): List<Proposition> =
+        withContext(Dispatchers.IO) {
+            db.readableDatabase.rawQuery(
+                """
+                SELECT p.id, p.sigla, p.numero, p.ano, p.ementa, p.situacao,
+                       p.situacao_tramitacao, p.data_situacao, p.data_atualizacao, p.url,
+                       p.checked_at, t.norm_uid, t.article_numbers, t.method, t.evidence,
+                       t.confidence
+                FROM proposition_target t
+                JOIN proposition p ON p.id = t.proposition_id
+                WHERE t.norm_uid = ?
+                ORDER BY p.checked_at DESC, p.id
+                """.trimIndent(),
+                arrayOf(normUid)
+            ).use { cursor ->
+                val agrupado = linkedMapOf<String, Proposition>()
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(0)
+                    val numeros = runCatching {
+                        JSONArray(cursor.getString(12)).let { arr ->
+                            (0 until arr.length()).map { arr.optString(it) }
+                        }
+                    }.getOrDefault(emptyList())
+                    val alvo = PropositionTarget(
+                        normUid = cursor.getString(11),
+                        articleNumbers = numeros,
+                        method = cursor.getString(13).orEmpty(),
+                        evidence = cursor.getString(14).orEmpty(),
+                        confidence = cursor.getString(15).orEmpty()
+                    )
+                    val anterior = agrupado[id]
+                    if (anterior == null) {
+                        agrupado[id] = Proposition(
+                            id = id,
+                            sigla = cursor.getString(1).orEmpty(),
+                            numero = cursor.getString(2).orEmpty(),
+                            ano = cursor.getString(3).orEmpty(),
+                            ementa = cursor.getString(4).orEmpty(),
+                            situacao = cursor.getString(5).orEmpty(),
+                            situacaoTramitacao = cursor.getString(6).orEmpty(),
+                            dataSituacao = cursor.getString(7),
+                            dataAtualizacao = cursor.getString(8),
+                            url = cursor.getString(9),
+                            checkedAt = cursor.getString(10).orEmpty(),
+                            targets = listOf(alvo)
+                        )
+                    } else {
+                        agrupado[id] = anterior.copy(targets = anterior.targets + alvo)
+                    }
+                }
+                agrupado.values.toList()
+            }
+        }
+
+    /** Histórico datado de situações; linhas antigas nunca são apagadas. */
+    suspend fun propositionStatuses(id: String): List<PropositionStatus> =
+        withContext(Dispatchers.IO) {
+            db.readableDatabase.query(
+                "proposition_status_log",
+                arrayOf("situacao", "data_situacao", "detected_at"),
+                "proposition_id = ?", arrayOf(id), null, null,
+                "data_situacao DESC, detected_at DESC"
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(PropositionStatus(
+                            situacao = cursor.getString(0).orEmpty(),
+                            dataSituacao = cursor.getString(1),
+                            detectedAt = cursor.getString(2).orEmpty()
+                        ))
+                    }
+                }
+            }
         }
 
     suspend fun noteCounts(normUid: String): Map<String, Int> = withContext(Dispatchers.IO) {

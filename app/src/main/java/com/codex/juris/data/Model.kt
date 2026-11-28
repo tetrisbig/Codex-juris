@@ -90,6 +90,38 @@ data class HistoryStats(
     val verificationLogs: Int
 )
 
+/** Fase E: registro datado de mudança de situação (nunca sobrescreve o anterior). */
+data class PropositionStatus(
+    val situacao: String,
+    val dataSituacao: String?,
+    val detectedAt: String
+)
+
+/** Fase E: relação detectada entre uma proposição e uma norma do catálogo. */
+data class PropositionTarget(
+    val normUid: String,
+    val articleNumbers: List<String>,
+    val method: String,
+    val evidence: String,
+    val confidence: String
+)
+
+/** Fase E: proposição em curso; `situacaoTramitacao` nunca é inferida silenciosamente. */
+data class Proposition(
+    val id: String,
+    val sigla: String,
+    val numero: String,
+    val ano: String,
+    val ementa: String,
+    val situacao: String,
+    val situacaoTramitacao: String,
+    val dataSituacao: String?,
+    val dataAtualizacao: String?,
+    val url: String?,
+    val checkedAt: String,
+    val targets: List<PropositionTarget>
+)
+
 data class ParsedArticle(
     val uid: String,
     val label: String,

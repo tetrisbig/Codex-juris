@@ -192,7 +192,7 @@ jurídica conferido por `tools/verify_phase_cd.py`).
 | D1 — controle manual | 50/50 (precisão 100%) sobre cláusulas reais | `tools/state/vigencia_controle_d.json` |
 | D2 — cálculo | 17 datas calculadas; 100% com rationale | `tools/vigencia_d.py` |
 | D2 — lacuna | 6.339 `UNKNOWN`, todos com motivo catalogado | `tools/state/vigencia_d_summary.json` |
-| D3 — esquema | `DB_VERSION = 4`, `effective_basis` por `ALTER TABLE ... ADD COLUMN` | `LawDatabase.kt`, `audit_sqlite.py` |
+| D3 — esquema | `DB_VERSION = 4` na Fase D (5 na Fase E), `effective_basis` por `ALTER TABLE ... ADD COLUMN` | `LawDatabase.kt`, `audit_sqlite.py` |
 | D4 — reconciliação | 6.356 versões com `effectiveBasis`; texto, `normCausa`, `recoveryStatus` e `recoveryDecision` inalterados | `tools/verify_phase_cd.py` |
 
 A reconciliação preencheu 16 `effectiveFrom` antes nulos e estendeu
@@ -267,3 +267,57 @@ está previsto no contrato, mas ainda não é alimentado por job contínuo. A Fa
 permanece bloqueada por ADR-001.
 
 <!-- FIM METRICAS FASE G -->
+
+<!-- INICIO METRICAS FASE E -->
+## Métricas de geração — Fase E (v1.7)
+
+| Etapa | Resultado medido | Evidência |
+|---|---|---|
+| E1 — Câmara v2 | 65 requisições via `cjhttp`, 0 falhas; `siglaTipo` confirmado; `sigla` rejeitado pela API com 400 | `tools/connectors_camara.py`, `tools/state/proposicoes_e.json` |
+| E1 — tolerância | v2 marcada como incompleta/sujeita a mudanças; campos ausentes não inferidos e `uri` validado no host oficial | `tools/tests/test_v17_phase_e.py` |
+| E2 — Senado | 23 requisições via `cjhttp`, 0 falhas; rota atual `/dadosabertos/processo`, limite declarado 429 acima de 10 req/s | `tools/connectors_senado.py` |
+| E2 — depreciação | `/materia/atualizadas` mantida como `(DEPRECATED)` com substituição registrada; nunca usada na coleta | `tools/connectors_senado.py` |
+| E3 — triagem | 476 itens coletados; 420 sem referência ao catálogo; 4 descartados por ambiguidade; 52 candidatos com impacto | `app/src/main/assets/proposicoes/proposicoes.json` |
+| E3 — conservadorismo | aceite exige trecho literal no catálogo e norma única; ano divergente e múltiplas normas são rejeitados | `tools/impacto_e.py`, `tools/tests/test_v17_phase_e.py` |
+| E3 — revisão | 52 linhas em tabela de amostra, todas `pendente de revisão`; nenhum aceite promovido a confirmação humana | `docs/E3_REVISAO_AMOSTRA.md` |
+| E4 — UI | área “Em trâmite” por norma/artigo, com “verificada em”, link oficial validado e contagem de situações não confirmadas | `CompareScreen.kt` |
+| E4 — off-line | UI lê apenas do SQLite/asset; nenhuma requisição de rede na tela; status inesperado não é exibido como confirmado | `CompareScreen.kt` |
+| E5 — persistência | `DB_VERSION = 5`; quatro tabelas novas + quatro índices, todos `IF NOT EXISTS`; migração sem `DROP` e sem `ALTER` novo | `LawDatabase.kt`, `audit_sqlite.py` |
+| E5 — integridade | 52 proposições, 52 fontes, 52 alvos e 52 registros de situação; 0 órfãos, 0 alvos sem evidência/método, 0 URLs não oficiais | `tools/audit_sqlite.py` |
+| E5 — upgrade | instalação v4 com normas existentes ingere o asset E uma vez no `ensureIngested()`; notas, favoritos e versões preservados | `LawRepository.kt` |
+| Verificação | 97 testes Python OK; `verify_phase_e.py` aprovado (15 checks); `ci_dados.py` com 5 etapas aprovadas e `publicado: false` | `tools/state/ci_dados.json`, `tools/verify_phase_e.py` |
+
+A janela declarada do piloto foi 20/11/2026 a 27/11/2026. A especificação
+OpenAPI 3.0.1 da Câmara (`/api/v2/api-docs`) confirma que `dataInicio`/`dataFim`
+delimitam o **intervalo de tramitação** (padrão oficial: 30 dias antes da
+requisição até o dia corrente), e não a data de apresentação. Os dois parâmetros
+foram efetivamente enviados em todas as páginas coletadas e constam no cursor do
+asset; `--ate` também define o ano consultado. O limite numérico da Câmara não
+foi confirmado — o conector registra `LACUNA_EXPLICITA` e a cadência é
+sequencial por tipo, sem paralelismo. O Senado declara 429 acima de 10
+requisições/segundo; a coleta é sequencial e ficou abaixo desse limite. A janela
+do Senado é relativa (`numdias = 7`), equivalente aos 7 dias que terminam na
+requisição; `--ate` não altera essa janela, e o asset registra a distinção.
+
+Nenhuma proposição foi fundida entre casas: sigla+número+ano idênticos não
+apareceram na amostra (`pares_bicamerais_fundidos = 0`). As 4 ambiguidades
+foram descartadas inteiras — inclui ementas que alteram duas ou mais normas do
+catálogo — porque escolher uma delas geraria falso positivo. A classificação
+de trâmite foi explícita: 47 `EM_TRAMITE`, 2 `ENCERRADA` e 3 `DESCONHECIDA`.
+A tela mostra apenas as primeiras; as últimas são contadas como “sem situação
+confirmada”. `EM_TRAMITE` só é atribuído quando `tramitando=Sim` ou quando a
+descrição oficial está numa allowlist documentada de situações em curso;
+qualquer descrição inesperada e campos oficiais em conflito viram
+`DESCONHECIDA`. 17 proposições não tinham URL HTTPS oficial e exibem
+“Link oficial indisponível” em vez de link inventado. A confiança do detector
+(`confidence`) é gravada no alvo e persistida na coluna de mesmo nome, sem
+perda silenciosa de proveniência.
+
+**Limites honestos da Fase E:** a revisão humana da amostra E3 está pendente
+(Apêndice C, C-09); o impacto é detectado só na ementa, sem inteiro teor; a API
+v2 da Câmara é explicitamente sujeita a mudanças, por isso o conector é
+tolerante e usa `siglaTipo` confirmado. Nenhuma redação, vigência,
+`recoveryStatus` ou `recoveryDecision` foi alterado pela Fase E. A Fase F
+continua bloqueada por ADR-001.
+
+<!-- FIM METRICAS FASE E -->

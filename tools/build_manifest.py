@@ -76,6 +76,19 @@ def fontes(raiz: Path = ASSETS) -> dict:
             "estado": "LACUNA_EXPLICITA",
             "motivo": "timeline.json não registra cursors; builds incrementais ainda não publicados",
         }
+
+    # Fase E: cursor/checkedAt vêm do próprio asset de proposições, nunca inventados.
+    caminho_proposicoes = raiz / "proposicoes/proposicoes.json"
+    if caminho_proposicoes.is_file():
+        proposicoes = json.loads(caminho_proposicoes.read_text(encoding="utf-8"))
+        for nome, dados in sorted((proposicoes.get("coleta") or {}).items()):
+            if not isinstance(dados, dict) or not dados.get("cursor"):
+                continue
+            resultado[f"proposicoes-{nome}"] = {
+                "last_cursor": dados["cursor"],
+                "last_checked_at": proposicoes.get("checkedAt"),
+                "falhas": dados.get("falhas") or [],
+            }
     return resultado
 
 

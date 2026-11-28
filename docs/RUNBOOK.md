@@ -111,7 +111,43 @@ Botão de "reportar problema neste dado" depende da decisão do dono sobre o can
 (issue pública, e-mail ou deep link) registrada no Apêndice C. Enquanto não há
 decisão, nenhum canal é inventado e nenhum dado pessoal é coletado.
 
-## 8. Incidentes
+## 8. Proposições em curso (E1–E5)
+
+- Coleta somente via `cjhttp`: `python3 tools/proposicoes_e.py --desde AAAA-MM-DD
+  --ate AAAA-MM-DD --paginas 1 --numdias 7`. A Câmara usa `/proposicoes` com
+  `ano`, `siglaTipo` e `dataInicio`/`dataFim`, que delimitam o **intervalo de
+  tramitação** (confirmado no OpenAPI `/api/v2/api-docs`), não a data de
+  apresentação. O parâmetro `sigla` não é válido nessa rota (400). O Senado usa
+  `/dadosabertos/processo` com `numdias` relativo à requisição;
+  `/materia/atualizadas` está `(DEPRECATED)` e não é chamado. `--ate` controla a
+  janela da Câmara e o ano consultado, mas não altera a janela relativa do
+  Senado — o asset registra essa distinção.
+- Cadência: chamadas sequenciais por tipo; o Senado limita a 429 acima de 10
+  requisições/segundo. A Câmara não publicou limite numérico confirmado — se
+  aparecer 429, parar e registrar em vez de aumentar paralelismo.
+- O detector E3 aceita apenas menção literal no catálogo e uma única norma.
+  Ano divergente, duas ou mais normas e ementa vazia são descartados. O trecho
+  usado fica em `evidence`; a tela nunca mostra alvo sem evidência.
+- Revisão assistida obrigatória: abrir `docs/E3_REVISAO_AMOSTRA.md`, conferir as
+  proposições contra a fonte oficial e só então mudar o veredito de
+  `pendente de revisão`. Enquanto isso, o impacto é tratado como detectado, não
+  como confirmado por humano.
+- O asset `app/src/main/assets/proposicoes/proposicoes.json` é reingerido de
+  forma idempotente nas tabelas `proposition`, `proposition_source`,
+  `proposition_target` e `proposition_status_log` (`DB_VERSION = 5`, apenas
+  `CREATE TABLE/INDEX IF NOT EXISTS`). Instalações que já tinham normas antes da
+  v5 ingerem o asset de proposições uma vez no `ensureIngested()`, sem apagar
+  notas, favoritos ou versões. Regenerar `buildinfo.json`,
+  `dist/update-manifest.json` e `dist/CHECKSUMS-v1.7.txt` pelo
+  `build_manifest.py` depois de qualquer mudança no asset.
+- `tools/verify_phase_e.py` checa URL oficial, evidência, status explícito,
+  esquema ADD-only e integridade; o `ci_dados.py` executa essa verificação
+  antes do `build_manifest.py --check`.
+- A tela “Em trâmite” lê só do SQLite; sem rede, exibe o último snapshot com a
+  data em que foi verificado. Link aberto apenas se o host for oficial das duas
+  casas; caso contrário aparece “Link oficial indisponível”.
+
+## 9. Incidentes
 
 | Sintoma | Ação |
 |---|---|

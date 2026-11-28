@@ -6,12 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Testes puros do esquema v3/v4 (sem Android/SQLite runtime). */
+/** Testes puros do esquema v3/v4/v5 (sem Android/SQLite runtime). */
 class HistorySchemaTest {
 
     @Test
-    fun versaoDoBancoEhQuatro() {
-        assertEquals(4, HistorySchema.DB_VERSION)
+    fun versaoDoBancoEhCinco() {
+        assertEquals(5, HistorySchema.DB_VERSION)
     }
 
     @Test
@@ -79,5 +79,26 @@ class HistorySchemaTest {
         )
         assertFalse(HistorySchema.V3_STATEMENTS.any { "DROP " in it.uppercase() })
         assertTrue(HistorySchema.V3_STATEMENTS.any { "UNIQUE INDEX" in it })
+    }
+
+    @Test
+    fun tabelasV5DeProposicoesSomenteAdicionam() {
+        val tabelas = HistorySchema.V5_TABLES
+        assertEquals(
+            setOf("proposition", "proposition_source", "proposition_target", "proposition_status_log"),
+            tabelas.keys
+        )
+        assertTrue(tabelas.values.all { "CREATE TABLE IF NOT EXISTS" in it })
+        assertFalse(HistorySchema.V5_STATEMENTS.any { "DROP " in it.uppercase() })
+        assertFalse(HistorySchema.V5_STATEMENTS.any { "ALTER " in it.uppercase() })
+        assertTrue(tabelas.getValue("proposition").contains("situacao_tramitacao TEXT NOT NULL"))
+        assertTrue(tabelas.getValue("proposition_target").contains("REFERENCES norm(uid)"))
+        assertTrue(tabelas.getValue("proposition_target").contains("evidence TEXT NOT NULL"))
+        assertTrue(tabelas.getValue("proposition_status_log").contains("detected_at TEXT NOT NULL"))
+        assertTrue(HistorySchema.V5_INDEXES.all { "CREATE INDEX IF NOT EXISTS" in it })
+        assertEquals(
+            HistorySchema.V5_INDEXES.size,
+            HistorySchema.V5_INDEXES.map { it.substringAfter("INDEX ").substringBefore(" ON") }.toSet().size
+        )
     }
 }
