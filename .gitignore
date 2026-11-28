@@ -16,7 +16,9 @@ tools/state/*
 !tools/state/vigencia_controle_d.json
 !tools/state/vigencia_d_summary.json
 tools/senado_cache/
-tools/atos_cache/
+# tools/atos_cache/ é versionado: 45 snapshots HTML oficiais são o corpus
+# determinístico exigido por test_v17_phase_d.py (>=40) e verify_phase_b.py.
+# Sem ele o runner limpo vê corpus vazio e o gate aborta a publicação.
 dist/*.apk
 dist/*-src.zip
 dist/*-tudo.zip

@@ -362,8 +362,12 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   (`46180901549`) ainda falhou na suíte com `FAILED (failures=1)`; como
   `ci_dados.py` só registrava a última linha, o nome do teste não aparecia no
   log. Melhorado o relatório para incluir linhas `FAIL:`/`ERROR:`/
-  `AssertionError:`; sétimo deploy será disparado para identificar a falha
-  específica do Python 3.11 do runner.
+  `AssertionError:`; sétimo deploy (`46181119007`) revelou a causa:
+  `test_v17_phase_d.py::test_corpus_real_e_controle_manual` — `0 not >= 40`.
+  `tools/atos_cache/` (45 HTMLs oficiais, 2,4 MB) era ignorado pelo git e
+  ausente no checkout limpo. Corrigido versionando o cache como fixture
+  determinístico (`.gitignore` ajustado); nenhum teste foi relaxado. Teste
+  isolado passou em checkout a partir do índice (45 arquivos).
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
