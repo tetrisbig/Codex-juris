@@ -286,7 +286,8 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 - Dono declarou repo `https://github.com/tetrisbig/Codex-juris.git` e host
   `https://tetrisbig.github.io/Codex-juris/` (C-03/C-08 `CONCLUÍDO`). Remote
   `origin` configurado; push e merge em `master` executados com autorização
-  explícita (PRs `#1`–`#7`). Nenhuma tag/release do GitHub foi criada.
+  explícita (PRs `#1`–`#8`). Tag anotada `v1.7-ota` e release com todos os
+  artefatos criadas em `2026-11-28T20:13Z` com autorização do dono.
 - `.github/workflows/atualizar-dados.yml`: diário 05:23 UTC + `workflow_dispatch`.
   Coleta oficial **apenas** de `fetch_senado_timeline.py --refresh`;
   `proposicoes.json` (vereditos humanos C-09) e `juris/processos.json`
@@ -388,16 +389,23 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   (`4dff4f19…`) permanecem com os hashes dos snapshots revisados; apenas
   `senado/timeline.json` foi regenerado (`7e5f621b…`). `versoes/indice.json`
   aponta para a versão atual com `retencao: 12` (1 versão publicada até agora).
+- Release `v1.7-ota` publicada em `2026-11-28T20:13Z`, apontando para o `master`
+  `158a7932` (código efetivamente implantado). Seis assets: fonte do `master`,
+  APK debug (`sha256 2abed5a4…`), APK release unsigned (`fe917eb2…`), site
+  `dist/` (`4abbda08…`), pacote consolidado `tudo.zip` (`a2b0b5ce…`) e
+  `CHECKSUMS-v1.7-ota.txt`. `gh release download` + `sha256sum -c`: 5/5 OK.
+  O build release exigiu buscar `lint-gradle` online; o debug foi compilado
+  offline. Nenhum dado jurídico foi alterado.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
   `fetch-depth: 0`; 2º **APPROVE** para commit, push, merge em `master` e Pages;
   3º **APPROVE** para o congelamento dos snapshots C-09 e F1 (simulação do job
   com `ci_dados.py` 6/6); 4º **APPROVE** final para as correções do runner
-   (diagnóstico do gate e corpus versionado), com reprodução independente a
-   partir do `master` remoto `1431328` (6/6) e deploy `46181611907` verde. A
-   ressalva original (alvos C-09 saírem da página 1)
-  desapareceu; nenhum teste pré-existente foi enfraquecido.
+  (diagnóstico do gate e corpus versionado), com reprodução independente a
+  partir do `master` remoto `1431328` (6/6) e deploy `46181611907` verde. A
+  ressalva original (alvos C-09 saírem da página 1) desapareceu; nenhum teste
+  pré-existente foi enfraquecido.
 
 ## Próximo
 
@@ -406,9 +414,10 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 2. OTA concluída: `master` com Pages `build_type=workflow` e deploy
    `46181611907` verde. Correções finais (congelar C-09/F1, manter só
    `timeline.json`, diagnosticar falhas do gate e versionar o corpus do runner)
-   commitadas em `95b4abf`, `6423f2c` e `3976e84`, mescladas via PRs `#5`–`#7`.
-   Manifesto público 200 com 24/24 assets validados. Nenhum push/merge/release
-   adicional sem nova autorização do dono.
+   commitadas em `95b4abf`, `6423f2c` e `3976e84`, mescladas via PRs `#5`–`#7`;
+   documentação final via PR `#8`. Manifesto público 200 com 24/24 assets
+   validados. Tag/release `v1.7-ota` com fonte, APKs e site publicada com
+   autorização do dono; checksums remotos 5/5 OK.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
