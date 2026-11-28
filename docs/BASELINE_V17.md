@@ -115,7 +115,7 @@
 1. Fase F: **decidida** — ADR-001, carimbo `2026-11-28T14:20Z`, autoridade
    Ledson, opção (ii): capa processual (DataJud) + links profundos para
    portais oficiais. F1 entregue em worktree isolado; publicação continua
-   com verificação L2 APPROVE e commit/tag local autorizados (`693d517`,
+   com verificação L2 APPROVE e commit/tag local autorizados (`9423a5a`,
    `v1.7-f1-phaseF1`); sem push, merge ou release.
 2. Fase C: confirmar na documentação do LexML a URL do OAI-PMH antes de implementar.
 3. Fase B: confirmar se as coleções históricas do DOU cobrem os atos anteriores a 2020.
