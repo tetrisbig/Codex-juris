@@ -108,9 +108,10 @@ aplicação íntegra, download corrompido (rollback), interrupção com restaura
 backup, backup ausente (limpa a base e volta aos assets), falha de reingestão
 (`Result.failure`), validação de `url == assets/<arquivo>`, ausência de rede e
 respeito ao TTL. O botão manual "Reprocessar agora" só anuncia sucesso quando a
-reingestão sucede; em falha registra `ok=0` e preserva a base anterior. Não houve
-servidor de teste real nem demonstração presencial; a cobertura é offline e
-determinística.
+reingestão sucede; em falha registra `ok=0` e preserva a base anterior. O host
+público de produção foi validado por HTTP (24/24 assets com hash conferido), mas
+não houve demonstração presencial da reingestão no dispositivo; essa cobertura é
+offline e determinística.
 
 ## 5. Adicionar uma norma ao acervo (G6)
 
