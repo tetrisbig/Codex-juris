@@ -2,6 +2,7 @@
 """Publicação estática contínua: assets preparados, hashes e retenção de versões."""
 from __future__ import annotations
 
+import ast
 import json
 import shutil
 import sys
@@ -124,6 +125,17 @@ class TestPublicacaoEstatica(unittest.TestCase):
         # de qualquer gerador, senão o gate nem chega a rodar.
         self.assertIn("-r requirements.txt", workflow)
         self.assertIn("requests", (ROOT / "requirements.txt").read_text(encoding="utf-8"))
+
+    def test_geradores_compativeis_com_python_311(self):
+        # O runner usa Python 3.11; sintaxe aceita só a partir de 3.12 (como
+        # backslash dentro de expressão de f-string) quebraria a publicação.
+        for caminho in sorted((ROOT / "tools").glob("*.py")):
+            with self.subTest(arquivo=caminho.name):
+                ast.parse(
+                    caminho.read_text(encoding="utf-8"),
+                    filename=str(caminho),
+                    feature_version=(3, 11),
+                )
 
     def test_app_usa_host_decidido_pelo_dono(self):
         fonte = (ROOT / "app/src/main/java/com/codex/juris/data/Prefs.kt").read_text(encoding="utf-8")

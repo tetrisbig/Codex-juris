@@ -444,7 +444,10 @@ continua bloqueada por ADR-001.
   aceitava `main`, não `master`); liberada a branch `master`. Segundo deploy
   falhou na coleta porque o runner limpo não tinha `requests`, usado por
   `tools/cjhttp.py`; criado `requirements.txt` e step de `pip install` antes dos
-  geradores. Ambos são ajustes operacionais, sem alterar redação, vigência,
+  geradores. Terceiro deploy falhou em `fetch_redacoes.py`: expressão de
+  f-string com backslash exige Python 3.12, mas o runner é 3.11; corrigido e
+  protegido por teste `ast.parse(feature_version=(3, 11))` sobre `tools/*.py`.
+  Todos são ajustes operacionais, sem alterar redação, vigência,
   `recoveryStatus`, capas ou vereditos.
 - O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver
   habilitado como **GitHub Actions**. Se o repo for privado, Cloudflare Pages ou

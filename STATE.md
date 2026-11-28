@@ -330,8 +330,14 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   adicionando `master` às `deployment-branch-policies`. Segundo deploy
   (`46177923324`) falhou na coleta: runner limpo não tem `requests`, exigido por
   `tools/cjhttp.py`. Corrigido com `requirements.txt` (`requests>=2.31,<3`) e
-  step `pip install -r requirements.txt` antes dos geradores. Terceiro deploy
-  será disparado após o merge deste correção.
+  step `pip install -r requirements.txt` antes dos geradores. Correção
+  commitada localmente como `1b8a999`, enviada e mesclada via PR `#2`
+  (`mergeCommit a905fd7`, `2026-11-28T18:58:03Z`). Terceiro deploy
+  (`46178672773`) falhou na coleta: `fetch_redacoes.py` usava backslash dentro
+  de expressão de f-string, sintaxe só aceita a partir do Python 3.12, enquanto
+  o runner usa 3.11. Corrigido calculando `digits` antes da f-string, com teste
+  `ast.parse(feature_version=(3, 11))` para todos os geradores. Quarto deploy
+  será disparado após o merge.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
