@@ -119,6 +119,7 @@ class TestPublicacaoEstatica(unittest.TestCase):
         # E3/C-09 revisou alvos da janela inicial; omitir --desde gera
         # janela.desde vazia e verify_phase_e.py rejeita a coleta.
         self.assertIn("--desde \"$DESDE\"", workflow)
+        self.assertIn("--numdias 8", workflow)
         self.assertIn("['janela']['desde']", workflow)
         self.assertIn("assert desde", workflow)
         # cjhttp.py importa requests; runner limpo precisa instalá-lo antes
