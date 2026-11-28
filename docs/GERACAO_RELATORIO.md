@@ -440,6 +440,12 @@ continua bloqueada por ADR-001.
   gravaria `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido no
   workflow com `fetch-depth: 0` e leitura de `janela.desde` do asset aprovado
   em E3/C-09; regressões cobertas em `tools/tests/test_v17_ota.py`.
+- Primeiro deploy remoto falhou por environment protection (`github-pages`
+  aceitava `main`, não `master`); liberada a branch `master`. Segundo deploy
+  falhou na coleta porque o runner limpo não tinha `requests`, usado por
+  `tools/cjhttp.py`; criado `requirements.txt` e step de `pip install` antes dos
+  geradores. Ambos são ajustes operacionais, sem alterar redação, vigência,
+  `recoveryStatus`, capas ou vereditos.
 - O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver
   habilitado como **GitHub Actions**. Se o repo for privado, Cloudflare Pages ou
   Netlify servem o mesmo `dist/` gratuitamente. Sem isso, o app permanece

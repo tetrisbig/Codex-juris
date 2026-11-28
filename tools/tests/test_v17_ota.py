@@ -120,6 +120,10 @@ class TestPublicacaoEstatica(unittest.TestCase):
         self.assertIn("--desde \"$DESDE\"", workflow)
         self.assertIn("['janela']['desde']", workflow)
         self.assertIn("assert desde", workflow)
+        # cjhttp.py importa requests; runner limpo precisa instalá-lo antes
+        # de qualquer gerador, senão o gate nem chega a rodar.
+        self.assertIn("-r requirements.txt", workflow)
+        self.assertIn("requests", (ROOT / "requirements.txt").read_text(encoding="utf-8"))
 
     def test_app_usa_host_decidido_pelo_dono(self):
         fonte = (ROOT / "app/src/main/java/com/codex/juris/data/Prefs.kt").read_text(encoding="utf-8")
