@@ -247,11 +247,15 @@ silenciosa. Nenhuma nova fonte, capa, tese, texto decisório, veredito humano,
 redação ou vigência foi adicionada por essa mudança: a cobertura jurídica
 continua exatamente a declarada acima (3 capas STF curadas, 3 vínculos literais,
 4 lacunas e `precedent` vazia). A cobertura operacional acrescenta apenas o
-canal OTA e a retenção de 12 versões de metadados; a publicação remota depende
-de o código estar no GitHub e de Pages/GitHub Actions (ou Cloudflare/Netlify)
-estar habilitado. Até lá, a lacuna é explícita e o modo offline segue íntegro.
-Evidências locais da mudança: 125 testes Python, 65 testes Kotlin/0 falhas,
-Gradle `BUILD SUCCESSFUL`, `ci_dados.py` 6/6 aprovado e `git diff --check` limpo.
-O primeiro veredito L2 da fase OTA foi REJECT por checkout raso e janela da
-Câmara sem `--desde`; ambos corrigidos com testes de regressão, sem alterar a
-cobertura jurídica declarada acima.
+canal OTA e a retenção de 12 versões de metadados. A publicação remota foi
+concluída em `master` via GitHub Actions/Pages; Cloudflare/Netlify seguem como
+alternativa se o repositório deixar de ser público. O modo offline permanece
+íntegro. Evidências: 125 testes Python, 65 testes Kotlin/0 falhas, Gradle
+`BUILD SUCCESSFUL`, `ci_dados.py` 6/6 aprovado em clone limpo, deploy
+`46181611907` verde e `git diff --check` limpo. O primeiro veredito L2 da fase
+OTA foi REJECT por checkout raso e janela da Câmara sem `--desde`; ambos
+corrigidos com testes de regressão, sem alterar a cobertura jurídica declarada
+acima. O manifesto público (`data_version=1.7.0-20261128T193153Z`) foi validado
+em 24/24 assets por `sha256`/`size`, incluindo `history.json`
+(`251697e5…`) e os snapshots congelados de `proposicoes.json` e
+`juris/processos.json`; somente `senado/timeline.json` é regenerado pelo job.

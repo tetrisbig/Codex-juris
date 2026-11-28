@@ -280,26 +280,31 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 
 ## Autoatualização contínua (fase OTA)
 
-- Worktree correto: `.worktrees/v1.7-ota`, branch `phase-ota`, HEAD `68064bf`.
-  Worktree acidental do ChordPlay removido; sessão movida para o repo certo.
+- Worktree correto: `.worktrees/v1.7-ota`, branch `phase-ota`, HEAD `3976e84`,
+  equivalente ao `master` remoto `1431328`. Worktree acidental do ChordPlay
+  removido; sessão movida para o repo certo.
 - Dono declarou repo `https://github.com/tetrisbig/Codex-juris.git` e host
   `https://tetrisbig.github.io/Codex-juris/` (C-03/C-08 `CONCLUÍDO`). Remote
-  `origin` configurado. Nenhum push, merge, tag ou release executado.
+  `origin` configurado; push e merge em `master` executados com autorização
+  explícita (PRs `#1`–`#7`). Nenhuma tag/release do GitHub foi criada.
 - `.github/workflows/atualizar-dados.yml`: diário 05:23 UTC + `workflow_dispatch`.
-  Coleta oficial (`fetch_senado_timeline --refresh`, `proposicoes_e --ate hoje`,
-  `juris_f1 --checked-at` offline), `build_manifest.py`, `ci_dados.py`,
-  `publicar_pages.py`, `upload-pages-artifact` e `deploy-pages`. Sem `git push`.
+  Coleta oficial **apenas** de `fetch_senado_timeline.py --refresh`;
+  `proposicoes.json` (vereditos humanos C-09) e `juris/processos.json`
+  (curadoria F1/ADR-001) são snapshots congelados. Depois: `build_manifest.py`,
+  `ci_dados.py`, `publicar_pages.py`, `upload-pages-artifact` e `deploy-pages`.
+  Sem `git push`, tag, merge ou release no job.
 - `tools/publicar_pages.py`: materializa `dist/assets/`, revalida todos os
   hashes e grava `dist/versoes/indice.json` com 12 versões de metadados.
   URLs relativas preservadas; o host é decidido no app, não inferido no gerador.
 - `Prefs.UPDATE_BASE_URL_PADRAO` = URL do dono; `App.kt` já chama
   `verificarAoAbrir` e `repo.reingest()` após download válido. Modo offline
   continua disponível gravando `""` no canal.
-- Evidências locais (preenchidas após a suíte abaixo): ver seção
-  `Evidências OTA` ao final deste arquivo. Veredito L2: **pendente**.
-- Publicação remota depende de o código estar no GitHub e Pages estar como
-  **GitHub Actions** (ou Cloudflare/Netlify para repo privado). Até lá, lacuna
-  operacional explícita; nenhuma capa/tese/redação/vigência alterada.
+- Evidências locais e remotas: ver seção `Evidências OTA` ao final deste arquivo.
+  Veredito L2: 1º REJECT; 2º/3º **APPROVE**; 4º **APPROVE** final cobrindo
+  as correções do runner (`6423f2c`, `3976e84`) e o deploy validado.
+- Publicação remota concluída via GitHub Actions/Pages. Cloudflare/Netlify
+  continuam documentados como alternativa se o repo deixar de ser público.
+  Nenhuma capa/tese/redação/vigência/`recoveryStatus` alterada.
 
 ## Evidências OTA
 
@@ -308,15 +313,15 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 - Gradle `:app:testDebugUnitTest :app:assembleDebug` (`--offline`):
   **BUILD SUCCESSFUL em 2m20s**; relatório XML: **65 testes Kotlin,
   0 falhas, 0 erros, 0 ignorados**.
-- `python3 tools/ci_dados.py`: **6/6 etapas aprovadas**, `aprovado: true`,
-  `executado_em=2026-11-28T19:13:32.630242Z`, `publicado: false` (a publicação
-  remota depende do push autorizado e do Pages).
+- `python3 tools/ci_dados.py`: **6/6 etapas aprovadas**, `aprovado: true` no
+  clone limpo em `2026-11-28T19:31:13.773859Z`; a publicação remota é feita
+  somente pelo workflow, nunca por este script (`publicado: false`).
 - `python3 tools/build_manifest.py --check`: `valido: true`.
-  `python3 tools/publicar_pages.py --check`: `valido: true`, 24 assets,
-  `data_version=1.7.0-20261128T155227Z`. `git diff --check`: limpo.
-- `gh auth status`: login como `tetrisbig` (escopos `repo`, `read:org`, `gist`).
-  `gh repo view`: `Codex-juris`, visibilidade `PUBLIC`, sem branch remota até o
-  push. Remote `origin` configurado; nenhum push executado até este ponto.
+  `python3 tools/publicar_pages.py --check`: `valido: true`, 24 assets.
+  `git diff --check`: limpo (exceto trailing whitespace preservado nos HTMLs
+  oficiais do corpus versionado, conteúdo original das fontes).
+- `gh auth status`: login como `tetrisbig` (escopos `gist`, `read:org`, `repo`,
+  `workflow`). `gh repo view`: `Codex-juris`, visibilidade `PUBLIC`.
 - Autorização humana: login `gh` como `tetrisbig`, token com escopo `workflow`
   (necessário para enviar `.github/workflows/`); repo confirmado `PUBLIC`.
 - Commit local `765c810` (`feat: publicacao continua de dados via GitHub Actions
@@ -366,25 +371,44 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   `test_v17_phase_d.py::test_corpus_real_e_controle_manual` — `0 not >= 40`.
   `tools/atos_cache/` (45 HTMLs oficiais, 2,4 MB) era ignorado pelo git e
   ausente no checkout limpo. Corrigido versionando o cache como fixture
-  determinístico (`.gitignore` ajustado); nenhum teste foi relaxado. Teste
-  isolado passou em checkout a partir do índice (45 arquivos).
+  determinístico (`.gitignore` ajustado); nenhum teste foi relaxado. Correção
+  commitada como `3976e84`, enviada e mesclada via PR `#7` (`mergeCommit
+  1431328`, `2026-11-28T19:29:42Z`). Clone local completo (com `.git`, como o
+  runner) passou: `ci_dados.py` 6/6 em `2026-11-28T19:31:13.773859Z`,
+  `publicar_pages.py --check` OK. Oitavo deploy (`46181611907`) passou todos os steps, inclusive
+   `configure-pages`, `upload-pages-artifact` e `deploy-pages`.
+- Validação pública em `2026-11-28T19:33:46Z`:
+  `https://tetrisbig.github.io/Codex-juris/update-manifest.json` HTTP 200
+  (`last-modified: 2026-11-28T19:32:13Z`), `data_version=
+  1.7.0-20261128T193153Z`, versão anterior `1.7.0-20261128T155227Z`,
+  `contract_version: 2`. **24/24 assets** baixados da URL pública com `sha256`
+  e `size` idênticos ao manifesto, sem divergência. `lawversions/history.json`
+  publicado com `sha256=251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`;
+  `juris/processos.json` (`0c682660…`) e `proposicoes/proposicoes.json`
+  (`4dff4f19…`) permanecem com os hashes dos snapshots revisados; apenas
+  `senado/timeline.json` foi regenerado (`7e5f621b…`). `versoes/indice.json`
+  aponta para a versão atual com `retencao: 12` (1 versão publicada até agora).
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
   `fetch-depth: 0`; 2º **APPROVE** para commit, push, merge em `master` e Pages;
   3º **APPROVE** para o congelamento dos snapshots C-09 e F1 (simulação do job
-  com `ci_dados.py` 6/6). A ressalva original (alvos C-09 saírem da página 1)
+  com `ci_dados.py` 6/6); 4º **APPROVE** final para as correções do runner
+   (diagnóstico do gate e corpus versionado), com reprodução independente a
+   partir do `master` remoto `1431328` (6/6) e deploy `46181611907` verde. A
+   ressalva original (alvos C-09 saírem da página 1)
   desapareceu; nenhum teste pré-existente foi enfraquecido.
 
 ## Próximo
 
 1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
    anotada `v1.7-f1-phaseF1` (sem push/merge/release).
-2. OTA publicada em `master` com Pages `build_type=workflow`; correção final
-   (congelar snapshots C-09 e F1, manter só `timeline.json` como fonte contínua)
-   aprovada por L2, commitada (`95b4abf`), mesclada via PR `#5` e com 6º deploy
-   em andamento (run `46180901549`). Simulação local do job: `ci_dados.py` 6/6
-   em `2026-11-28T19:19:33.196723Z`. Push/merge autorizados e executados.
+2. OTA concluída: `master` com Pages `build_type=workflow` e deploy
+   `46181611907` verde. Correções finais (congelar C-09/F1, manter só
+   `timeline.json`, diagnosticar falhas do gate e versionar o corpus do runner)
+   commitadas em `95b4abf`, `6423f2c` e `3976e84`, mescladas via PRs `#5`–`#7`.
+   Manifesto público 200 com 24/24 assets validados. Nenhum push/merge/release
+   adicional sem nova autorização do dono.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 

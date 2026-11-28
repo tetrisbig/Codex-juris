@@ -413,11 +413,12 @@ continua bloqueada por ADR-001.
 - Decisão do dono (C-03/C-08): repositório
   `https://github.com/tetrisbig/Codex-juris.git` e host público
   `https://tetrisbig.github.io/Codex-juris/`. O remote `origin` foi configurado;
-  nenhum push foi executado localmente.
+  o push/merge em `master` foi executado com autorização explícita do dono.
 - `.github/workflows/atualizar-dados.yml`: `schedule` diário às 05:23 UTC e
-  `workflow_dispatch`; coleta `fetch_senado_timeline.py --refresh` e
-  `proposicoes_e.py --ate <hoje>` via `cjhttp`; F1 regenerada offline com
-  `--checked-at` novo; `build_manifest.py`, `ci_dados.py`,
+  `workflow_dispatch`; coleta apenas `fetch_senado_timeline.py --refresh` via
+  `cjhttp`. `proposicoes.json` (vereditos humanos C-09) e `juris/processos.json`
+  (curadoria F1/ADR-001) são snapshots congelados para preservar decisões e
+  reprodução exata. Depois: `build_manifest.py`, `ci_dados.py`,
   `publicar_pages.py`; deploy por `configure-pages`/`upload-pages-artifact`/
   `deploy-pages`. O job não faz push, tag, merge nem release.
 - `tools/publicar_pages.py`: revalida manifest, `buildinfo` e `CHECKSUMS`, copia
@@ -427,7 +428,7 @@ continua bloqueada por ADR-001.
 - `Prefs.UPDATE_BASE_URL_PADRAO` passa a valer a URL decidida; gravar `""`
   continua desligando OTA. `App.kt` já chama `verificarAoAbrir` e, após download
   válido, `LawRepository.reingest()` — o banco é atualizado sozinho.
-- Testes novos: `tools/tests/test_v17_ota.py` (7 casos) e
+- Testes novos: `tools/tests/test_v17_ota.py` (9 casos) e
   `DataUpdateTest.canal_padrao_de_atualizacao_e_https_do_dono`. Cobertura:
   preparação com hash conferido, rejeição a asset modificado, retenção de 12,
   `--check` sem gravar, workflow sem `git push`, e URL padrão do dono.
@@ -461,6 +462,18 @@ continua bloqueada por ADR-001.
   A atualização contínua segue apenas em `senado/timeline.json`. Todos são
   ajustes operacionais, sem alterar redação, vigência, `recoveryStatus`, capas
   ou vereditos.
+- Sexto e sétimo deploys (`46180901549`, `46181119007`) ainda falharam na suíte.
+  O gate passou a registrar linhas `FAIL:`/`ERROR:`/`AssertionError:` no resumo,
+  revelando `test_v17_phase_d.py::test_corpus_real_e_controle_manual` —
+  `0 not >= 40`: `tools/atos_cache/` (45 HTMLs oficiais) era ignorado pelo git
+  e faltava no runner. O corpus foi versionado como fixture determinístico,
+  sem relaxar testes. Correções em `6423f2c` (PR `#6`) e `3976e84` (PR `#7`).
+- Oitavo deploy (`46181611907`) passou integralmente, incluindo `deploy-pages`.
+  Validação pública em `2026-11-28T19:33:46Z`: `update-manifest.json` HTTP 200,
+  `data_version=1.7.0-20261128T193153Z`, 24/24 assets com URL, `sha256` e
+  `size` conferidos; `history.json` mantém
+  `251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`;
+  `versoes/indice.json` aponta para a versão atual com retenção 12.
 - O pipeline remoto só publica quando o código estiver no GitHub e Pages estiver
   habilitado como **GitHub Actions**. Se o repo for privado, Cloudflare Pages ou
   Netlify servem o mesmo `dist/` gratuitamente. Sem isso, o app permanece
