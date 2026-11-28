@@ -443,10 +443,23 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
     manifesto, primeira abertura com assets embutidos baixa só a timeline.
 - Evidências: `:app:testDebugUnitTest` BUILD SUCCESSFUL, **69/0/0** (antes 65);
   `python3 -m unittest discover -s tools/tests -p 'test_*.py'` **125 OK**;
+  `tools/ci_dados.py` 6/6 em `2026-11-28T21:59:51.334784Z`;
   `git diff --check` limpo. Veredito L2: 1º **REJECT** — o skip olhava somente
   `filesDir`, então a primeira abertura ainda transferia os 24 assets; corrigido
   com `assetLocal`; 2º **APPROVE**, com confirmação independente de que apenas
-  `senado/timeline.json` diverge do manifesto. Nenhum push/merge/release/tag.
+  `senado/timeline.json` diverge do manifesto; 3º **APPROVE** para o bump de
+  versão (`versionCode 10`, `versionName 1.7.1`), sem impacto no contrato de dados.
+- Publicação autorizada pelo dono em `2026-11-28T22:13Z`: commits
+  `40d1015` (correção) e `793c6aa` (bump) enviados para `phase-ota`; PR `#10`
+  mesclado em `master` como `4ffb6a0` (`2026-11-28T22:00:24Z`). Tag anotada
+  `v1.7.1-ota` aponta para `4ffb6a0`. Release
+  [`v1.7.1-ota`](https://github.com/tetrisbig/Codex-juris/releases/tag/v1.7.1-ota)
+  com 6 assets: fonte do merge commit, APK debug (`e11a5524…`), APK release
+  unsigned (`e00f59cb…`), site `dist/`, `tudo.zip` e
+  `CHECKSUMS-v1.7.1-ota.txt`. Download remoto + `sha256sum -c`: **5/5 OK**.
+  Manifesto público segue HTTP 200 em `1.7.0-20261128T193153Z` com
+  `min_app_version: 1.7.0`; nenhum dado jurídico, snapshot congelado ou vigência
+  foi alterado. O deploy diário não foi reexecutado (nenhum asset de dados mudou).
 - Ressalva: a primeira instalação ainda paga **uma** ingestão de seed
   offline-first (21,5 MB + ~50 mil upserts). A correção removeu a segunda
   ingestão redundante da OTA e ~31 MB de download desnecessário; o custo que
@@ -465,9 +478,10 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
    autorização do dono; checksums remotos 5/5 OK.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
-4. Correção da demora na abertura: pronta e aprovada pelo L2; aguardando
-   autorização expressa do dono para publicar (push/merge/rebuild/release).
-   Até lá permanece apenas como alteração local na worktree `v1.7-ota`.
+4. Correção da demora na abertura entregue: L2 **APPROVE**, PR `#10` mesclado
+   (`4ffb6a0`), tag/release `v1.7.1-ota` publicada com 6 assets e checksums
+   remotos 5/5 OK. Instalar o APK debug `v1.7.1` sobre o `v1.7.0` com a mesma
+   chave; o release unsigned continua sem instalar.
 
 ## Decisões pendentes do dono (Apêndice C)
 
