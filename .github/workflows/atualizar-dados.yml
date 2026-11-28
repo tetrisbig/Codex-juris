@@ -45,26 +45,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/fetch_senado_timeline.py --refresh
-          # A janela inicial é a decidida/aprovada em E3-C09; mantê-la fixa
-          # impede que a coleta diária remova alvos já revisados (overlay_e3).
-          DESDE="$(python3 - <<'PY'
-          import json
-          with open('app/src/main/assets/proposicoes/proposicoes.json', encoding='utf-8') as f:
-              desde = json.load(f)['janela']['desde']
-          assert desde, 'janela.desde vazia: decisão E3/C-09 não aplicável'
-          print(desde)
-          PY
-          )"
-          # A amostra C-09 foi coletada em 27/11 com numdias=7; no dia seguinte
-          # essa janela relativa deixaria fora 3 proposições já revisadas. 8
-          # dias preserva os alvos aprovados; se a fonte mudar, o gate falha
-          # seguro em vez de inventar veredito.
-          python3 tools/proposicoes_e.py \
-            --desde "$DESDE" --ate "$(date -u +%F)" --paginas 1 --numdias 8
-          # F1 permanece offline-first: a curadoria aprovada é regenerada com
-          # carimbo novo, sem promover capa não verificada e sem texto decisório.
-          python3 tools/juris_f1.py \
-            --checked-at "$(date -u +%Y-%m-%dT%H:%MZ)"
+          # Único asset regenerado: senado/timeline.json é fonte contínua e
+          # não tem snapshot congelado. Os demais são artefatos revisados:
+          # - proposicoes.json: vereditos humanos de E3/C-09 (51 CONFIRMADO /
+          #   1 REJEITADO). Refazer acrescentaria itens sem decisão e, se a
+          #   evidência mudasse, derrubaria vereditos (targetKey muda).
+          # - juris/processos.json: curadoria F1 aprovada por ADR-001; gerar com
+          #   carimbo novo muda o sha256 e quebra os testes de reprodução.
+          # Nenhum veredito é promovido sem decisão humana explícita; o app
+          # continua atualizando o banco em até 24 h (TTL) via manifesto.
 
       - name: Gerar manifesto após o gate
         run: python3 tools/build_manifest.py
