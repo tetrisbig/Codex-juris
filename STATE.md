@@ -317,6 +317,21 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
 - `gh auth status`: login como `tetrisbig` (escopos `repo`, `read:org`, `gist`).
   `gh repo view`: `Codex-juris`, visibilidade `PUBLIC`, sem branch remota até o
   push. Remote `origin` configurado; nenhum push executado até este ponto.
+- Autorização humana: login `gh` como `tetrisbig`, token com escopo `workflow`
+  (necessário para enviar `.github/workflows/`); repo confirmado `PUBLIC`.
+- Commit local `765c810` (`feat: publicacao continua de dados via GitHub Actions
+  e Pages`). Push de `master` e `phase-ota` concluídos. PR `#1` aberto e
+  **MERGED** em `master` (`mergeCommit 41ad894`, `2026-11-28T18:47:21Z`), com
+  aprovação explícita do dono para o merge.
+- Pages configurado via API como `build_type=workflow`, URL
+  `https://tetrisbig.github.io/Codex-juris/`. Primeiro deploy (`46177781938`)
+  falhou em 2 s por environment protection: o ambiente `github-pages` só
+  permitia a branch `main`, enquanto o default é `master`. Corrigido via API
+  adicionando `master` às `deployment-branch-policies`. Segundo deploy
+  (`46177923324`) falhou na coleta: runner limpo não tem `requests`, exigido por
+  `tools/cjhttp.py`. Corrigido com `requirements.txt` (`requests>=2.31,<3`) e
+  step `pip install -r requirements.txt` antes dos geradores. Terceiro deploy
+  será disparado após o merge deste correção.
 - Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
   (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
   `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com

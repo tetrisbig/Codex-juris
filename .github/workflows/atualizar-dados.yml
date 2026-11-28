@@ -37,6 +37,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Instalar dependências Python
+        run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+
       - name: Coletar fontes oficiais
         shell: bash
         run: |

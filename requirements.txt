@@ -1,0 +1,2 @@
+# Única dependência externa dos geradores oficiais (tools/cjhttp.py).
+requests>=2.31,<3
