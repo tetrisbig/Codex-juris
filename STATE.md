@@ -1,34 +1,344 @@
 # Estado do loop — CodexJuris v1.7
 
-Data-base: 2026-11-27 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
+Data-base: 2026-11-28 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
+Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final).
 
-## Última execução
+## Fase B fechada
 
-- Fase A concluída e verificada: `requests.Session` com pool, cache por fonte,
-  checkpoint, breaker, métricas, fixtures, baseline e gate de publicação na auditoria.
-- Nenhum asset da v1.6 foi promovido; `history.json`, `timeline.json` e
-  `GERACAO_RELATORIO.md` (seção 1.6) permanecem com os hashes da entrega estável.
-- Nenhum push ou merge. Fase F permanece bloqueada até ADR aprovado.
+- Commit local `6c16a61`, tag anotada `v1.7-b-phaseB` no branch `phase-b`; sem push.
+- Verificador L2 **APPROVE** e `python3 tools/verify_phase_b.py` reaprovado após o parecer.
+
+## Última execução (Fase B)
+
+- Conector INLABS (`tools/connectors_inlabs.py`) com login/download via `cjhttp`,
+  cookie `inlabs_session_cookie`, header `origem`, janela de 120 dias e
+  credenciais **somente** por `CJ_INLABS_EMAIL`/`CJ_INLABS_PASSWORD`.
+- Parser DOU (`tools/dou_parser.py`): XML/CDATA, ZIP, offsets auditáveis,
+  revogações (com barreira de ruído e veto) e vigência (prazo por extenso).
+- `tools/recovery_b.py`: 2.652/2.652 versões `EVENT_ONLY` e 469/469 atos da
+  baseline com `recoveryDecision`; 4 registros em `recoveryAttempts`
+  (3 URLs DOU distintas, todas HTTP 200 com frameset/PDF/captcha, sem texto).
+- INLABS em manutenção (404 “Sistema em Manutenção”); coleções históricas
+  (`www.in.gov.br/.../base-de-dados`) HTTP 502. **Zero redação promovida**,
+  nenhum `recoveryStatus` alterado (3.670 / 34 / 2.652).
+- Relatórios atualizados: `docs/GERACAO_RELATORIO.md` (seção Fase B) e
+  `docs/RELATORIO_C_COBERTURA.md` (adendo v2 com decisão por norma).
+- Verificador L2 (subagente): **APPROVE**, sem achados bloqueantes; revisou
+  `cjhttp`, `connectors_inlabs`, `dou_parser`, `recovery_b`, `verify_phase_b`,
+  compatibilidade com `LawVersions.kt` e a coerência dos relatórios.
+- Build Gradle completo: **BUILD SUCCESSFUL** (41 tarefas, `testDebugUnitTest`
+  + `assembleDebug`). Artefatos `app/build/` com caminhos do worktree foram
+  restaurados; não entram no commit.
 
 ## Verificação executada
 
-- `python3 -m unittest discover -s tools/tests -p 'test_*.py' -v` — 37 testes.
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — 62 testes OK.
+- `python3 tools/recovery_b.py --probe` — sonda limitada; 4 resultados.
+- `python3 tools/verify_phase_b.py` — `aprovado: true`; 2.652 decisões,
+  469 atos cobertos, nenhuma promoção sem evidência.
 - `python3 tools/audit_sqlite.py` — `gate_publicacao: true`,
   `migracao_somente_add_column: true`, `recovery_status_ausente: 0`.
-- `python3 tools/baseline_v17.py` — determinístico (hash estável entre execuções).
-- `python3 tools/generate_report_v17.py` — determinístico (hash estável).
-- `sh gradlew :app:testDebugUnitTest :app:assembleDebug --offline --rerun-tasks`.
+- `sh gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug --offline
+  --rerun-tasks` com `ANDROID_HOME`/`ANDROID_SDK_ROOT` apontando para
+  `/data/user/0/ai.antigem/files/home/android-sdk` — BUILD SUCCESSFUL.
+
+## Fases C e D fechadas (commits/tags locais, sem push)
+
+- Fase C: commit local `67aaf12`, tag anotada `v1.7-c-phaseC`.
+- Fase D: commit local `a0d053d`, tag anotada `v1.7-d-phaseD`.
+
+- OpenAPI oficial do Senado confirmada em
+  `https://legis.senado.leg.br/dadosabertos/v3/api-docs`: `legislacao/{codigo}`,
+  `/urn`, `/lista`, `/tiposVide` ativos; `/materia/atualizadas` e correlatas
+  `(DEPRECATED)` substituídas por `/dadosabertos/processo` e
+  `/dadosabertos/processo/{id}`. Limite declarado: 429 acima de 10 req/s.
+- C1: 3.909 rótulos, 3.909 idempotentes, 0 sem chave, 261 colisões (`caput`)
+  mantidas como lacuna. C2: LexML `LACUNA_EXPLICITA` — a Parte 4 oficial
+  descreve OAI-PMH, mas não publica URL base viva; endpoint não inventado.
+- C3: 30 versões amostradas, redução média de candidatos 0,95 via
+  `documentos.documento[].vides.vide[]` (fixture real).
+- C4/C5/C6: 564 mismatches reclassificados (234 reenquadrados, 329
+  permanecem, 1 divergência de artigo); 330 dossiês em quarentena;
+  **0 alteração em `history.json` pela Fase C** e statuses 3.670 / 34 / 2.652 intactos.
+- D1: 160 cláusulas reais em 153 atos; precisão 50/50 no controle manual e
+  recall 154/160 (96,25%). D2: 17 datas calculadas, 100% com rationale;
+  6.339 `UNKNOWN` com motivo (5.411 sem ato em cache, 922 com cláusula mas
+  sem publicação registrada, 6 não classificadas). LINDB só com ato lido e
+  sem cláusula — zero aplicações no corpus atual.
+- D3: `DB_VERSION = 4`, `effective_basis` via `ADD COLUMN`-only; Comparar
+  distingue confirmada/calculada/desconhecida, inclusive bases sem o campo.
+- D4: 6.356 versões com `effectiveBasis`; projeção jurídica idêntica a
+  `6c16a61`; hash de `history.json` de
+  `96edf00d…` para `251697e5…`.
+
+## Verificação executada (Fases C/D)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — **78 testes**,
+  suíte verde após ajustar a invariante v1.6 que proibia vigência imediata
+  igual à publicação (agora exige `CALCULATED_FROM_CLAUSE` + cláusula literal).
+- `python3 tools/matching_c.py` — `aprovado: true`; 564 mismatches, 330 dossiês.
+- `python3 tools/verify_phase_cd.py` — `aprovado: true`; 19 checks,
+  nenhuma promoção de redação, migração `ADD COLUMN`-only.
+- `python3 tools/audit_sqlite.py` — `gate_publicacao: true`,
+  `migracao_somente_add_column: true`, `effective_basis_ausente: 0`,
+  `vigencia_calculada_sem_rationale: 0`.
+- Gradle `:app:testDebugUnitTest` + `:app:assembleDebug` — **BUILD SUCCESSFUL**
+  (41 tarefas); rerun de `:app:testDebugUnitTest` após as correções do L2 também
+  **BUILD SUCCESSFUL** (22 tarefas).
+
+## Fase G — verificada L2 (APPROVE) e commitada localmente
+
+- Tag local anotada `v1.7-g-phaseG` no HEAD desta fase. Sem push/merge/release.
+- Verificador L2: **APPROVE** na reexecução sobre `bf4f2a9`, após a correção dos
+  dois bloqueantes do primeiro REJECT. Três achados não bloqueantes foram fechados
+  em seguida: toast de "Base reprocessada" só em sucesso (falha registra `ok=0`),
+  caches de `LawVersions`/`SenadoTimeline` descartados quando o backup desaparece,
+  e documentação atualizada. Nenhum deles altera o contrato verificado.
+
+- G1: `tools/build_manifest.py` gera `buildinfo.json` com `data_version`
+  `1.7.0-20261127T221141Z`, 22 assets com `sha256`/tamanho e contagens reais.
+  `--check` valida sem gravar.
+- G2: `dist/update-manifest.json` e `dist/CHECKSUMS-v1.7.txt`; URLs relativas
+  (`assets/...`), nenhum host inventado. Sem release/publicação externa.
+- G3: `DataUpdateCoordinator`, `HttpUpdateTransport` e modelos puros em
+  `data/update/`; leitura `filesDir/data` com precedência sobre assets; rollback
+  por `.old`, marcador de interrupção, HTTPS obrigatório, redirects até HTTPS,
+  versão inicial do `buildinfo.json`, caches invalidados na reingestão e
+  `data_update_log` com `ok=0` em falha. `AndroidManifest` com `INTERNET`.
+- G4: `tools/ci_dados.py` executou ciclo local aprovado
+  (`tools/state/ci_dados.json`); workflow declarativo em
+  `.github/workflows/ci-dados.yml`. Nenhum remoto/runner remoto, logo zero ciclos
+  de publicação — lacuna operacional explícita.
+- G5/G6/G7: `docs/RUNBOOK.md` com gate, thresholds, playbooks e receita de nova
+  norma (comandos inexistentes removidos); `docs/ADR-001-jurisprudencia.md` e
+  `docs/APENDICE_C_DECISOES.md` com decisões pendentes.
+- G8: canal de feedback segue pendente do dono (Apêndice C).
+- Inventário L2 apontou 13 riscos; os corrigíveis localmente foram tratados.
+  Permanece sem solução: host de release, staging `dist/assets/`, dois ciclos de
+  CI, retenção de 12 versões, job de `anomalies[]` e canal de feedback.
+- Primeiro verificado L2: **REJECT** com 2 bloqueantes — (1) `reingest()` engolia
+  falha e a OTA podia ser marcada `APLICADO` com base não reingerida; (2) backup
+  em `cacheDir` podia ser removido pelo SO e deixar marcador órfão/base parcial.
+  Correções: `reingest(): Result<Unit>` via `ResultadoIngestao`, backup em
+  `filesDir/updates`, limpeza para assets embutidos quando o backup desaparece,
+  HTTPS rejeitado antes de `openConnection`, `url == assets/<arquivo>` e
+  `CHECKSUMS-v1.7.txt` gerado/validado pelo próprio `build_manifest.py`.
+
+### Verificação executada (Fase G)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — **84 testes**,
+  suíte verde (78 anteriores + 6 de G).
+- `python3 tools/build_manifest.py --check` — `valido: true`.
+- `python3 tools/ci_dados.py` — 4 etapas aprovadas; `publicado: false`.
+- Gradle `:app:testDebugUnitTest :app:assembleDebug --offline --rerun-tasks` —
+  **BUILD SUCCESSFUL** (41 tarefas), **57 testes Kotlin** (46 anteriores + 11 de G).
+  Rerun final após as correções do REJECT: **BUILD SUCCESSFUL** (5min47s),
+  41 tarefas executadas, 57 testes Kotlin aprovados. Corrigidas as iterações
+  anteriores: `validja`, `repo.runCatching`, asserção de TTL e, após o REJECT,
+  propagação de falha de reingestão e backup em `filesDir`.
+- `git rm -r --cached app/build` removeu 1.006 artefatos de build versionados;
+  os arquivos físicos foram preservados e `.gitignore` agora cobre `/app/build`.
+
+## Fase E — proposições em curso (em verificação)
+
+- E1: conector Câmara v2 em `tools/connectors_camara.py`, somente `cjhttp`,
+  `siglaTipo` confirmado, `sigla` registrado como 400, `uri` validada no host
+  oficial e campos ausentes tolerados (API v2 é sujeita a mudanças).
+- E2: conector Senado em `tools/connectors_senado.py` pela rota atual
+  `/dadosabertos/processo`; `/materia/atualizadas` registrado como
+  `(DEPRECATED)` e nunca chamado. Limite 429 acima de 10 req/s documentado.
+- E3: detector conservador em `tools/impacto_e.py`; 476 itens → 52 candidatos,
+  4 ambiguidades descartadas, 420 sem referência ao catálogo. Amostra em
+  `docs/E3_REVISAO_AMOSTRA.md` com 52 linhas pendentes de revisão humana (C-09).
+- E4: área “Em trâmite” em `CompareScreen.kt`, somente leitura local, com data
+  de verificação, link oficial validado e situações não confirmadas contadas à
+  parte. Nenhuma requisição de rede na tela.
+- E5: `DB_VERSION = 5`, quatro tabelas novas e índices `IF NOT EXISTS`, sem
+  `DROP` e sem `ALTER` novo; 52 proposições/52 alvos carregados pela auditoria,
+  0 órfãos e 0 URLs não oficiais. Instalação v4 com normas existentes ingere o
+  asset E uma vez no `ensureIngested()`. Nenhuma redação, vigência,
+  `recoveryStatus` ou `recoveryDecision` alterada.
+- Asset `app/src/main/assets/proposicoes/proposicoes.json` regenerado e
+  `buildinfo.json`, `dist/update-manifest.json` e `dist/CHECKSUMS-v1.7.txt`
+  atualizados pelo `build_manifest.py` com gate aprovado.
+
+### Verificação executada (Fase E)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'` — **97 testes**,
+  suíte verde (84 anteriores + 13 de E).
+- `python3 tools/audit_sqlite.py` — `gate_publicacao: true`, 52 proposições e
+  52 alvos, `migracao_sem_drop: true`, `migracao_somente_add_column: true`.
+- `python3 tools/verify_phase_cd.py` — `checks.aprovado: true` (verificação
+  C/D preservada; checagem de migração ajustada para `DB_VERSION = 5`).
+- `python3 tools/build_manifest.py --check` — `valido: true`.
+- `python3 tools/verify_phase_e.py` — 15 checks aprovados, 52 proposições e
+  52 alvos; `history.json` com `sha256` idêntico ao da Fase D.
+- `python3 tools/ci_dados.py` — 5 etapas aprovadas, `publicado: false`.
+- Gradle: primeiro build falhou por anotação `@Composable` deslocada na função
+  auxiliar de URL; corrigido. Rerun com `--rerun-tasks`: **BUILD SUCCESSFUL**
+  (41 tarefas, 7m51s), 58 testes Kotlin/0 falhas; rerun incremental:
+  **BUILD SUCCESSFUL** (41 tarefas up-to-date); após a correção do verificado,
+  **BUILD SUCCESSFUL** (3 tarefas executadas, 38 up-to-date).
+
+### Verificador L2 — primeira rodada: REJECT (sem commit/tag)
+
+- **Alta (bloqueante):** a janela da Câmara não era aplicada na coleta e os
+  documentos afirmavam o contrário. Confirmado o significado de
+  `dataInicio`/`dataFim` no OpenAPI 3.0.1 (`/api/v2/api-docs`): intervalo de
+  **tramitação**, não de apresentação. Corrigido: janela repassada no cursor,
+  asset e relatório registram a semântica e a distinção da janela relativa do
+  Senado; lacuna falsa removida.
+- **Média:** produtor gravava `confianca` e consumidor/auditoria liam
+  `confidence`, deixando a coluna vazia. Padronizado para `confidence` e
+  verificado no `verify_phase_e.py`.
+- **Média/baixa:** situação inesperada caía em `EM_TRAMITE`. Substituído por
+  allowlist documentada de situações em curso; `DESCONHECIDA` para valores
+  inesperados e para campos oficiais em conflito.
+- Informativo: `docs/BASELINE_V17.md` passou a constar como modificado durante
+  a revisão; inclusão no commit é intencional (registro das rotas confirmadas).
+- Nenhuma redação, vigência, `recoveryStatus` ou `recoveryDecision` alterada.
+
+### Verificador L2 — segunda rodada: APPROVE
+
+- Reverificação somente-leitura: janela aplicada e documentada, `confidence`
+  gravado/persistido (52/52 linhas não vazias: 48 `alta`, 4 `media`), nenhuma
+  situação inesperada promovida a `EM_TRAMITE`, `history.json` idêntico.
+- Evidências reexecutadas: 97 testes Python OK, `verify_phase_e.py` 15/15,
+  auditoria e `verify_phase_cd.py` aprovados, manifest válido, `ci_dados.py`
+  5 etapas com `publicado: false`, Gradle `BUILD SUCCESSFUL`, `git diff --check`
+  limpo e 0 artefatos de build versionados.
+- Autorizado pelo verificador: **commit local** e **tag anotada
+  `v1.7-e-phaseE`**. Não autorizado: push, merge ou release.
+
+## C-09 — infraestrutura + importação dos vereditos (concluído)
+
+- Overlay versionado `docs/E3_REVISOES_APROVADAS.json` (`overlayVersion: 1`,
+  **52 decisões**) é a única fonte de verdade dos vereditos. Assinatura do
+  responsável: `Ledson`, `2026-11-28T13:21:00Z`, escopo 52/52
+  (51 `CONFIRMED`, 1 `REJECTED`). Nenhum veredito foi inferido pelo sistema.
+- `tools/overlay_e3.py` valida esquema, ISO8601 UTC, URL HTTPS oficial,
+  duplicidade, referência inexistente e motivo obrigatório em `REJECTED`.
+  `tools/proposicoes_e.py` aplica por `(propositionRef, targetKey)` e gera
+  `docs/E3_REVISAO_AMOSTRA.md` + `docs/E3_KIT_REVISAO.md` por escrita atômica.
+- Asset passa a conter `targetKey`, `reviewStatus`, `reviewedBy`, `reviewedAt`,
+  `evidenceUrl` e `reviewNote`; SQLite sobe para `DB_VERSION = 6` somente com
+  `ALTER TABLE ... ADD COLUMN` (linha antiga preservada com `PENDENTE`).
+- `LawRepository` expõe contadores separados; a tela distingue
+  "Confirmado por revisor (dd/mm)", "Detectado — não revisado" e quarentena
+  de rejeitados com motivo. Nenhum pendente é exibido como afirmativo.
+- Limiar de precisão fixado antes da revisão: **≥ 90% de acerto entre os casos
+  efetivamente julgados**, registrado no cabeçalho do lote.
+- Importação: `tools/importar_revisao_c09.py` lê o CSV e a folha assinada sem
+  modificá-los, casa por `(propositionRef, targetKey)`, preserva os
+  dispositivos do lote (refinos ficam só na observação), corta observações
+  truncadas em limite de frase e grava com `oe.salvar()` (valida + atômica).
+  Asset/documentos/regeneração preservam os vereditos byte a byte; somente
+  `checkedAt` se atualiza por ser campo de coleta, comportamento da Fase E.
+- Evidências pós-importação: 104 testes Python OK, `audit_sqlite.py`
+  `gate_publicacao: true` (0 inválidos, 0 pendentes com revisão, 0 confirmados
+  sem revisão/evidência, 0 rejeitados sem motivo), `verify_phase_e.py` 26/26
+  (`CONFIRMADO 51 / REJEITADO 1 / PENDENTE 0`), `verify_phase_cd.py` aprovado,
+  manifest válido, `ci_dados.py` 5 etapas/`publicado: false`, Gradle
+  `BUILD SUCCESSFUL`, `git diff --check` limpo.
+- `history.json` mantém o `sha256` inalterado; nenhuma redação, vigência,
+  `recoveryStatus` ou `recoveryDecision` foi tocada.
+- ✅ **[GATE-2]** fechado com autorização explícita do dono: Apêndice C,
+  `GERACAO_RELATORIO.md` e `RELATORIO_C_COBERTURA.md` atualizados; commit local
+  e tag anotada `v1.7-e-c09` criados neste fechamento. Sem push, merge ou
+  release.
+- Verificador L2 da importação: **APPROVE**, sem achados bloqueantes.
+
+## Fase F1 — implementada no worktree (sem commit/tag)
+
+- ADR-001 carimbada por Ledson em `2026-11-28T14:20Z`, opção (ii): capa
+  processual (DataJud) + links profundos para portais oficiais. C-01 marcado
+  `CONCLUÍDO` no Apêndice C.
+- Curadoria versionada `docs/F1_FONTES_OFICIAIS.json`; gerador único
+  `tools/juris_f1.py` produz `app/src/main/assets/juris/processos.json` com
+  3 capas STF (`badge=CURADO`), 3 vínculos literais e 4 lacunas. Hash do asset:
+  `0c682660e5ecd7746d9cd22ad1dc1f180ef7281f8aacc89a07c61b6e69ac7eaf`.
+- `DB_VERSION = 7`: `juris_ref`, `juris_favorite`, `precedent` (vazia), todas
+  `CREATE TABLE IF NOT EXISTS`, sem `DROP` e sem `ALTER` novo. Ingestão
+  idempotente; favoritos e aviso local de novos andamentos são somente aditivos.
+- UI: aba “Processos”, área “Processos e julgados”, seção “Processos
+  relacionados” no artigo e resumo na norma. Links apenas HTTPS `*.jus.br`.
+  Offline-first com aviso de idade; deep link exige rede.
+- Nenhum texto decisório, ementa ou tese: `precedent` permanece vazia e todos
+  os vínculos ficam `PENDENTE`. TRT-2 `1004752-21.2020.5.02.0000` é lacuna
+  explícita (DataJud 504), não capa inventada.
+- Gate/manifest/CI: `audit_sqlite.py` `gate_publicacao: true`;
+  `verify_phase_f1.py` 16/16 (inclui a CLI `--check`); `build_manifest.py`
+  aprovado com `data_version 1.7.0-20261128T155227Z`; `ci_dados.py` 6/6,
+  `publicado: false`; `git diff --check` limpo. Verificador L2: 1º REJECT
+  (`KeyError` em `--check`), corrigido; 2º **APPROVE**.
+- Evidências: 116 testes Python OK, 64 testes Kotlin/0 falhas, Gradle
+  `:app:testDebugUnitTest :app:assembleDebug` `BUILD SUCCESSFUL`,
+  `history.json` com `sha256`
+  `251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`.
+- Com autorização do dono: commit local `9423a5a` e tag anotada
+  `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi executado.
+
+## Autoatualização contínua (fase OTA)
+
+- Worktree correto: `.worktrees/v1.7-ota`, branch `phase-ota`, HEAD `68064bf`.
+  Worktree acidental do ChordPlay removido; sessão movida para o repo certo.
+- Dono declarou repo `https://github.com/tetrisbig/Codex-juris.git` e host
+  `https://tetrisbig.github.io/Codex-juris/` (C-03/C-08 `CONCLUÍDO`). Remote
+  `origin` configurado. Nenhum push, merge, tag ou release executado.
+- `.github/workflows/atualizar-dados.yml`: diário 05:23 UTC + `workflow_dispatch`.
+  Coleta oficial (`fetch_senado_timeline --refresh`, `proposicoes_e --ate hoje`,
+  `juris_f1 --checked-at` offline), `build_manifest.py`, `ci_dados.py`,
+  `publicar_pages.py`, `upload-pages-artifact` e `deploy-pages`. Sem `git push`.
+- `tools/publicar_pages.py`: materializa `dist/assets/`, revalida todos os
+  hashes e grava `dist/versoes/indice.json` com 12 versões de metadados.
+  URLs relativas preservadas; o host é decidido no app, não inferido no gerador.
+- `Prefs.UPDATE_BASE_URL_PADRAO` = URL do dono; `App.kt` já chama
+  `verificarAoAbrir` e `repo.reingest()` após download válido. Modo offline
+  continua disponível gravando `""` no canal.
+- Evidências locais (preenchidas após a suíte abaixo): ver seção
+  `Evidências OTA` ao final deste arquivo. Veredito L2: **pendente**.
+- Publicação remota depende de o código estar no GitHub e Pages estar como
+  **GitHub Actions** (ou Cloudflare/Netlify para repo privado). Até lá, lacuna
+  operacional explícita; nenhuma capa/tese/redação/vigência alterada.
+
+## Evidências OTA
+
+- `python3 -m unittest discover -s tools/tests -p 'test_*.py'`: **123 testes OK**
+  (inclui os 7 novos de `tools/tests/test_v17_ota.py`).
+- Gradle `:app:testDebugUnitTest :app:assembleDebug` (`--offline`):
+  **BUILD SUCCESSFUL em 2m20s**; relatório XML: **65 testes Kotlin,
+  0 falhas, 0 erros, 0 ignorados**.
+- `python3 tools/ci_dados.py`: **6/6 etapas aprovadas**, `aprovado: true`,
+  `executado_em=2026-11-28T18:37:07.454902Z`, `publicado: false` (a publicação
+  remota depende do push autorizado e do Pages).
+- `python3 tools/build_manifest.py --check`: `valido: true`.
+  `python3 tools/publicar_pages.py --check`: `valido: true`, 24 assets,
+  `data_version=1.7.0-20261128T155227Z`. `git diff --check`: limpo.
+- `gh auth status`: login como `tetrisbig` (escopos `repo`, `read:org`, `gist`).
+  `gh repo view`: `Codex-juris`, visibilidade `PUBLIC`, sem branch remota até o
+  push. Remote `origin` configurado; nenhum push executado até este ponto.
+- Veredito L2: 1º **REJECT** — checkout raso quebrava `verify_phase_cd.py`
+  (`git show` de commit antigo) e `proposicoes_e.py` sem `--desde` gravava
+  `janela.desde` vazia, reprovada por `verify_phase_e.py`. Corrigido com
+  `fetch-depth: 0` e leitura de `janela.desde` do asset aprovado em E3/C-09;
+  2º **APPROVE** para commit, push, merge em `master` e Pages. Ressalva
+  operacional não bloqueante: monitorar se alvos E3/C-09 saírem da página 1
+  da Câmara conforme a janela avança; nesse caso o gate bloqueia com segurança.
 
 ## Próximo
 
-1. B: conector INLABS/DOU e fallback do Planalto (confirmar coleções históricas).
-2. C/D: LexML (confirmar OAI-PMH) e Câmara v2 (confirmar swagger) — anti-alucinação.
-3. G: gate de publicação no pipeline; E: versão 1.7 e entrega; F: somente com ADR.
+1. F1 entregue: verificador L2 **APPROVE**, commit local `9423a5a` e tag
+   anotada `v1.7-f1-phaseF1` (sem push/merge/release).
+2. OTA pronta localmente; aguardando veredito L2 e autorização explícita para
+   subir ao repositório e habilitar Pages. Nenhum push foi feito.
+3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
+   `markup.strip()`, antes de aplicar a presunção da LINDB.
 
 ## Decisões pendentes do dono (Apêndice C)
 
-- Jurisprudência (Fase F / ADR-001).
+- ~~Jurisprudência (Fase F / ADR-001)~~ — decidida em `2026-11-28T14:20Z`.
 - Próximas normas do acervo.
 - Âmbito municipal.
 - Assinatura do manifest de dados.
 - Canal de feedback.
+- Recuperação efetiva: coleções históricas acessíveis e/ou credencial INLABS válida.

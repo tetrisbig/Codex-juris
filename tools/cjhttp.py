@@ -139,10 +139,21 @@ def get_session() -> requests.Session:
     return _session
 
 
-def _request(url: str, timeout: tuple[float, float], headers: dict[str, str]):
+def _request(
+    url: str,
+    timeout: tuple[float, float],
+    headers: dict[str, str],
+    method: str = "GET",
+    data: dict[str, str] | str | None = None,
+):
     if _transport is not None:
-        return _transport(url, timeout, headers)
-    return get_session().request("GET", url, headers=headers, timeout=timeout, stream=True)
+        if method == "GET":
+            return _transport(url, timeout, headers)
+        return _transport(url, timeout, headers, data)
+    return get_session().request(
+        method, url, headers=headers, timeout=timeout, data=data,
+        stream=(method == "GET"),
+    )
 
 
 def _read_response(response: Any) -> tuple[int, str, bytes]:
@@ -256,13 +267,13 @@ REQUESTS: list[dict[str, Any]] = []
 RUN_ID = os.environ.get("CJ_RUN_ID", dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
 
 
-def log_request(result: FetchResult) -> None:
+def log_request(result: FetchResult, **extra: Any) -> None:
     entry = {
         "run_id": RUN_ID, "source": result.source, "url": result.url,
         "status": result.status, "http_status": result.http_status,
         "from_cache": result.from_cache, "attempts": result.attempts,
         "duration_ms": result.duration_ms, "bytes": len(result.content),
-        "error": result.error, "fetched_at": result.fetched_at,
+        "error": result.error, "fetched_at": result.fetched_at, **extra,
     }
     REQUESTS.append(entry)
     atomic_write(
@@ -305,11 +316,14 @@ def fetch_bytes(
     accept: str = "*/*",
     refresh: bool = False,
     attempts: int | None = None,
+    headers: dict[str, str] | None = None,
 ) -> FetchResult:
     """Busca URL com retry, backoff, jitter, cache e circuit breaker.
 
     Nunca lança para erros de rede/HTTP: traduz em ``FetchResult.status``.
     ``CircuitOpen`` é a única exceção normal, pois exige abortar a fase.
+    ``headers`` serve para cabeçalhos exigidos pela fonte (ex.: ``origem`` e
+    ``Cookie`` do INLABS); o User-Agent do projeto nunca é sobrescrito.
     """
     source_breaker = breaker(source)
     source_breaker.check(source)
@@ -329,9 +343,12 @@ def fetch_bytes(
 
     for attempt in range(1, limit + 1):
         used = attempt
-        headers = {"User-Agent": USER_AGENT, "Accept": accept}
+        request_headers = {"User-Agent": USER_AGENT, "Accept": accept}
+        if headers:
+            request_headers.update(headers)
+            request_headers["User-Agent"] = USER_AGENT
         try:
-            response = _request(url, (CONNECT_TIMEOUT, READ_TIMEOUT), headers)
+            response = _request(url, (CONNECT_TIMEOUT, READ_TIMEOUT), request_headers)
             http_status, mime, content = _read_response(response)
             if http_status >= 400:
                 last_error = f"HTTP {http_status}"
@@ -388,6 +405,170 @@ def fetch_json(url: str, **kwargs: Any) -> Any:
     if result.status != "OK":
         raise ValueError(f"JSON indisponível: {url} ({result.error or result.status})")
     return json.loads(result.text("utf-8"))
+
+
+def post_json(
+    url: str,
+    payload: dict[str, Any],
+    source: str = "desconhecida",
+    attempts: int | None = None,
+    headers: dict[str, str] | None = None,
+) -> FetchResult:
+    """POST JSON com o mesmo retry/backoff/breaker/log do cliente.
+
+    Usado por consultas dinâmicas (ex.: DataJud, que exige POST). A resposta
+    não entra no cache permanente de documentos; a chave de rastreabilidade é
+    ``sha256(URL + corpo canônico)``, registrada no campo ``cache_key`` do log.
+    Nunca lança para falha de rede/HTTP; traduz em ``FetchResult.status``.
+    """
+    source_breaker = breaker(source)
+    source_breaker.check(source)
+    body = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    cache_key = sha256_url(f"{url}|{body}")
+
+    started = time.monotonic()
+    limit = MAX_ATTEMPTS if attempts is None else max(1, attempts)
+    result: FetchResult | None = None
+    last_error = ""
+    http_status: int | None = None
+    used = 0
+
+    for attempt in range(1, limit + 1):
+        used = attempt
+        request_headers = {
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        if headers:
+            request_headers.update(headers)
+            request_headers["User-Agent"] = USER_AGENT
+        try:
+            response = _request(
+                url, (CONNECT_TIMEOUT, READ_TIMEOUT), request_headers,
+                method="POST", data=body,
+            )
+            http_status, mime, content = _read_response(response)
+            if http_status >= 400:
+                last_error = f"HTTP {http_status}"
+                if http_status not in RETRYABLE_STATUS:
+                    break
+            else:
+                result = FetchResult(
+                    url=url, status="OK", mime_type=mime, content=content,
+                    source=source, attempts=attempt, http_status=http_status,
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                )
+                break
+        except (requests.exceptions.Timeout, TimeoutError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except requests.exceptions.RequestException as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except (urllib.error.URLError, OSError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+
+        if attempt < limit:
+            delay = min(BACKOFF_CAP, BACKOFF_BASE ** (attempt - 1))
+            time.sleep(delay * (0.5 + random.random()))
+
+    if result is None:
+        status = "NOT_FOUND" if http_status in NOT_FOUND_STATUS else "ERROR"
+        result = FetchResult(
+            url=url, status=status, mime_type="", content=b"", source=source,
+            attempts=used, duration_ms=int((time.monotonic() - started) * 1000),
+            error=last_error, http_status=http_status,
+        )
+
+    source_breaker.record(result.status == "OK")
+    log_request(result, cache_key=cache_key)
+    return result
+
+
+def post_form(
+    url: str,
+    data: dict[str, str],
+    source: str = "desconhecida",
+    accept: str = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    attempts: int | None = None,
+    headers: dict[str, str] | None = None,
+) -> FetchResult:
+    """POST de formulário (login), com o mesmo retry/breaker/log do GET.
+
+    A resposta de login é efêmera e **nunca** entra no cache permanente: ela
+    carrega cookie de sessão, não documento oficial. Cookies ficam na
+    ``requests.Session`` compartilhada e podem ser lidos por ``cookie()``.
+    """
+    source_breaker = breaker(source)
+    source_breaker.check(source)
+
+    started = time.monotonic()
+    limit = MAX_ATTEMPTS if attempts is None else max(1, attempts)
+    result: FetchResult | None = None
+    last_error = ""
+    http_status: int | None = None
+    used = 0
+
+    for attempt in range(1, limit + 1):
+        used = attempt
+        request_headers = {
+            "User-Agent": USER_AGENT,
+            "Accept": accept,
+            "Content-Type": "application/x-www-form-urlencoded",
+        }
+        if headers:
+            request_headers.update(headers)
+            request_headers["User-Agent"] = USER_AGENT
+        try:
+            response = _request(
+                url, (CONNECT_TIMEOUT, READ_TIMEOUT), request_headers,
+                method="POST", data=data,
+            )
+            http_status, mime, content = _read_response(response)
+            if http_status >= 400:
+                last_error = f"HTTP {http_status}"
+                if http_status not in RETRYABLE_STATUS:
+                    break
+            else:
+                result = FetchResult(
+                    url=url, status="OK", mime_type=mime, content=content,
+                    source=source, attempts=attempt, http_status=http_status,
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                )
+                break
+        except (requests.exceptions.Timeout, TimeoutError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except requests.exceptions.RequestException as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except (urllib.error.URLError, OSError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+
+        if attempt < limit:
+            delay = min(BACKOFF_CAP, BACKOFF_BASE ** (attempt - 1))
+            time.sleep(delay * (0.5 + random.random()))
+
+    if result is None:
+        status = "NOT_FOUND" if http_status in NOT_FOUND_STATUS else "ERROR"
+        result = FetchResult(
+            url=url, status=status, mime_type="", content=b"", source=source,
+            attempts=used, duration_ms=int((time.monotonic() - started) * 1000),
+            error=last_error, http_status=http_status,
+        )
+
+    source_breaker.record(result.status == "OK")
+    log_request(result)
+    return result
+
+
+def cookie(nome: str) -> str:
+    """Valor de um cookie da sessão compartilhada (vazio se ausente)."""
+    try:
+        return get_session().cookies.get(nome) or ""
+    except Exception:
+        return ""
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,209 @@
+{
+  "checkedAt": "2026-11-28T14:20Z",
+  "cobertura": {
+    "declarada": true,
+    "porTribunal": [
+      {
+        "capas": 3,
+        "escopo": "capas literalmente observadas nas páginas oficiais listadas",
+        "tribunal": "STF"
+      }
+    ],
+    "semTeseInferida": true,
+    "semTextoDecisorio": true
+  },
+  "coleta": {
+    "datajud": {
+      "endpoint": "https://api-publica.datajud.cnj.jus.br/api_publica_trt2/_search",
+      "estado": "NAO_CONSULTADO",
+      "motivo": "geração determinística offline; use --rede no ciclo periódico"
+    }
+  },
+  "contract_version": 1,
+  "decisao": {
+    "autoridade": "Ledson",
+    "carimbo": "2026-11-28T14:20Z",
+    "opcao": "ii",
+    "registro": "docs/ADR-001-jurisprudencia.md"
+  },
+  "lacunas": [
+    {
+      "evidenciaUrl": "https://pje.trt2.jus.br/consultaprocessual/",
+      "jurisRef": "Processo 1004752-21.2020.5.02.0000",
+      "motivo": "Citação literal presente na CLT art. 223-G, § 1º, I, mas a consulta à API pública do DataJud (api_publica_trt2) encerrou com 504 Gateway Time-out; nenhum metadado de capa foi confirmado. Nenhuma linha de capa é publicada.",
+      "tribunal": "TRT-2"
+    },
+    {
+      "motivo": "Cobertura declarada: apenas as capas listadas em fontes[], obtidas das páginas oficiais indicadas. ADI 6050, ADI 6069, ADI 6082 e demais remissões presentes nos assets não têm capa confirmada nesta entrega.",
+      "tribunal": "STF"
+    },
+    {
+      "motivo": "STF não consta do índice público consultado. A API não fornece texto decisório, partes ou documentos e tem completude variável por tribunal; falhas de rede são registradas como lacuna explícita, nunca como capa vazia confirmada.",
+      "tribunal": "DataJud (API pública CNJ)"
+    },
+    {
+      "motivo": "Assuntos não constam dos metadados públicos consultados; campo permanece vazio. Nenhuma tese ou ementa é inferida de andamento, e o texto integral de decisões não é coletado.",
+      "tribunal": "Todos"
+    }
+  ],
+  "metodo": "CITACAO_LITERAL_NO_TEXTO_LEGISLATIVO + PAGINA_OFICIAL_DO_TRIBUNAL",
+  "processes": [
+    {
+      "assuntos": [],
+      "badge": "CURADO",
+      "capaId": "7f52ff20164bb746",
+      "checkedAt": "2026-11-28T14:20Z",
+      "classe": "AÇÃO DIRETA DE INCONSTITUCIONALIDADE",
+      "evidenceUrl": "https://portal.stf.jus.br/processos/detalhe.asp?incidente=4989940",
+      "jurisRef": "ADI 5534",
+      "linkType": "stf-portal",
+      "movementsUrl": "https://portal.stf.jus.br/processos/abaAndamentos.asp?incidente=4989940&imprimir=1",
+      "movimentos": [
+        {
+          "data": "2021-03-08",
+          "descricao": "Intimado eletronicamente"
+        },
+        {
+          "data": "2021-03-04",
+          "descricao": "Baixa ao arquivo do STF, Guia nº"
+        },
+        {
+          "data": "2021-03-04",
+          "descricao": "Decisão de julgamento (Lei 9.868/99) publicada no DJE e no DOU"
+        },
+        {
+          "data": "2021-03-03",
+          "descricao": "Transitado(a) em julgado"
+        }
+      ],
+      "numeroProcesso": "4001103-26.2016.1.00.0000",
+      "orgaoJulgador": "Tribunal Pleno",
+      "redator": null,
+      "refId": "bc93065513146788",
+      "relator": "MIN. DIAS TOFFOLI",
+      "source": "portal.stf.jus.br",
+      "targets": [
+        {
+          "articleNumber": "535",
+          "articleUid": "urn:lex:br:federal:lei:2015-03-16;13105#art-535",
+          "evidence": "(Vide ADI 5534)",
+          "evidenceFile": "app/src/main/assets/laws/codigo-de-processo-civil-lei-13105-2015.md",
+          "method": "CITACAO_LITERAL",
+          "normUid": "urn:lex:br:federal:lei:2015-03-16;13105",
+          "refId": "bc93065513146788",
+          "reviewNote": null,
+          "reviewStatus": "PENDENTE",
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "targetKey": "b92f39d889a86e2e"
+        }
+      ],
+      "tribunal": "STF"
+    },
+    {
+      "assuntos": [],
+      "badge": "CURADO",
+      "capaId": "51a12aae510830f9",
+      "checkedAt": "2026-11-28T14:20Z",
+      "classe": "AÇÃO DIRETA DE INCONSTITUCIONALIDADE",
+      "evidenceUrl": "https://portal.stf.jus.br/processos/detalhe.asp?incidente=5481637",
+      "jurisRef": "ADI 5953",
+      "linkType": "stf-portal",
+      "movementsUrl": "https://portal.stf.jus.br/processos/abaAndamentos.asp?incidente=5481637&imprimir=1",
+      "movimentos": [
+        {
+          "data": "2023-11-13",
+          "descricao": "Baixa ao arquivo do STF, Guia nº"
+        },
+        {
+          "data": "2023-11-13",
+          "descricao": "Publicação, DJE"
+        },
+        {
+          "data": "2023-10-30",
+          "descricao": "Intimado eletronicamente"
+        },
+        {
+          "data": "2023-10-10",
+          "descricao": "Extinto o processo"
+        }
+      ],
+      "numeroProcesso": "0072518-69.2018.1.00.0000",
+      "orgaoJulgador": "Tribunal Pleno",
+      "redator": "MIN. GILMAR MENDES",
+      "refId": "1ce565b80521de71",
+      "relator": "MIN. EDSON FACHIN",
+      "source": "portal.stf.jus.br",
+      "targets": [
+        {
+          "articleNumber": "144",
+          "articleUid": "urn:lex:br:federal:lei:2015-03-16;13105#art-144",
+          "evidence": "(Vide ADI 5953)",
+          "evidenceFile": "app/src/main/assets/laws/codigo-de-processo-civil-lei-13105-2015.md",
+          "method": "CITACAO_LITERAL",
+          "normUid": "urn:lex:br:federal:lei:2015-03-16;13105",
+          "refId": "1ce565b80521de71",
+          "reviewNote": null,
+          "reviewStatus": "PENDENTE",
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "targetKey": "01f7666ff6d5cdcc"
+        }
+      ],
+      "tribunal": "STF"
+    },
+    {
+      "assuntos": [],
+      "badge": "CURADO",
+      "capaId": "8a38f29982072588",
+      "checkedAt": "2026-11-28T14:20Z",
+      "classe": "ARGUIÇÃO DE DESCUMPRIMENTO DE PRECEITO FUNDAMENTAL",
+      "evidenceUrl": "https://portal.stf.jus.br/processos/detalhe.asp?incidente=2226954",
+      "jurisRef": "ADPF 54",
+      "linkType": "stf-portal",
+      "movementsUrl": "https://portal.stf.jus.br/processos/abaAndamentos.asp?incidente=2226954&imprimir=1",
+      "movimentos": [
+        {
+          "data": "2019-07-11",
+          "descricao": "Remessa"
+        },
+        {
+          "data": "2019-07-08",
+          "descricao": "Juntada a petição nº"
+        },
+        {
+          "data": "2013-05-10",
+          "descricao": "Baixa ao arquivo do STF, Guia nº"
+        },
+        {
+          "data": "2013-05-10",
+          "descricao": "Decisão de julgamento (Lei 9.882/99) publicada no DJE e no DOU"
+        }
+      ],
+      "numeroProcesso": "0002072-86.2004.0.01.0000",
+      "orgaoJulgador": "Tribunal Pleno",
+      "redator": null,
+      "refId": "3892b1d0ee99013a",
+      "relator": "MIN. MARCO AURÉLIO",
+      "source": "portal.stf.jus.br",
+      "targets": [
+        {
+          "articleNumber": "128",
+          "articleUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848#art-128",
+          "evidence": "(Vide ADPF 54)",
+          "evidenceFile": "app/src/main/assets/laws/codigo-penal-del-2848-1940.md",
+          "method": "CITACAO_LITERAL",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "refId": "3892b1d0ee99013a",
+          "reviewNote": null,
+          "reviewStatus": "PENDENTE",
+          "reviewedAt": null,
+          "reviewedBy": null,
+          "targetKey": "ca81d33d3bcfcd1d"
+        }
+      ],
+      "tribunal": "STF"
+    }
+  ],
+  "regra": "Nenhum metadado é preenchido por inferência. Apenas valores literalmente observados nas páginas oficiais indicadas em evidenceUrl/movementsUrl. Sem decisão humana explícita, a vinculação permanece PENDENTE; nenhuma tese, ementa ou texto decisório é copiado para o app."
+}

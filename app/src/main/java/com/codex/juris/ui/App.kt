@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -53,9 +54,11 @@ import androidx.navigation.NavType
 import com.codex.juris.data.IngestState
 import com.codex.juris.data.LawRepository
 import com.codex.juris.data.Prefs
+import com.codex.juris.data.update.DataUpdateCoordinator
 import com.codex.juris.ui.screens.ArticleScreen
 import com.codex.juris.ui.screens.CompareScreen
 import com.codex.juris.ui.screens.HubScreen
+import com.codex.juris.ui.screens.JurisScreen
 import com.codex.juris.ui.screens.NotesScreen
 import com.codex.juris.ui.screens.ProfileScreen
 import com.codex.juris.ui.screens.ReaderScreen
@@ -69,6 +72,7 @@ object Routes {
     const val SEARCH = "search"
     const val NOTES = "notes"
     const val PROFILE = "profile"
+    const val JURIS = "juris"
 
     fun reader(normUid: String, articleUid: String? = null): String =
         "reader/${Uri.encode(normUid)}" + if (articleUid.isNullOrBlank()) "" else "?art=${Uri.encode(articleUid)}"
@@ -88,6 +92,7 @@ private val tabs = listOf(
     Tab(Routes.HUB, "Leis", Icons.Filled.List),
     Tab(Routes.SEARCH, "Pesquisa", Icons.Filled.Search),
     Tab(Routes.NOTES, "Anotações", Icons.Filled.Edit),
+    Tab(Routes.JURIS, "Processos", Icons.Filled.Info),
     Tab(Routes.PROFILE, "Perfil", Icons.Filled.Person)
 )
 
@@ -99,7 +104,29 @@ fun CodexApp() {
     val scope = rememberCoroutineScope()
     val ingest by repo.ingest.collectAsState()
 
-    LaunchedEffect(Unit) { repo.ensureIngested() }
+    val coordenador = remember(prefs.updateBaseUrl, prefs.dataVersion) {
+        DataUpdateCoordinator(
+            raizDados = java.io.File(context.filesDir, "data"),
+            raizTemporaria = java.io.File(context.filesDir, "updates"),
+            baseUrl = prefs.updateBaseUrl,
+            versaoAtual = { prefs.dataVersion.ifBlank { repo.versaoBase().orEmpty() } },
+            aoAplicar = { versao, arquivos ->
+                val resultado = repo.reingest()
+                val ok = resultado.isSuccess
+                runCatching { repo.registrarAtualizacao(versao, arquivos, ok) }
+                if (ok) prefs.dataVersion = versao
+                ok
+            },
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        repo.ensureIngested()
+        val estado = coordenador.verificarAoAbrir(prefs.lastUpdateCheck)
+        prefs.lastUpdateCheck = System.currentTimeMillis()
+        prefs.lastUpdateResult = estado.status.name +
+            (estado.mensagem?.let { ": $it" } ?: "")
+    }
 
     if (!ingest.done) {
         IngestScreen(ingest) {
@@ -111,7 +138,9 @@ fun CodexApp() {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
-    val showBar = route in setOf(Routes.HUB, Routes.SEARCH, Routes.NOTES, Routes.PROFILE)
+    val showBar = route in setOf(
+        Routes.HUB, Routes.SEARCH, Routes.NOTES, Routes.JURIS, Routes.PROFILE
+    )
 
     Scaffold(
         containerColor = Cj.Surface,
@@ -153,7 +182,16 @@ fun CodexApp() {
             }
 
             composable(Routes.PROFILE) {
-                ProfileScreen(repo = repo)
+                ProfileScreen(repo = repo, prefs = prefs, coordenador = coordenador)
+            }
+
+            composable(Routes.JURIS) {
+                JurisScreen(
+                    repo = repo,
+                    prefs = prefs,
+                    onBack = { nav.popBackStack() },
+                    onOpenArticle = { uid -> nav.navigate(Routes.article(uid)) }
+                )
             }
 
             composable(
@@ -178,7 +216,8 @@ fun CodexApp() {
                     onBack = { nav.popBackStack() },
                     onOpenArticle = { uid -> nav.navigate(Routes.article(uid)) },
                     onCompare = { uid -> nav.navigate(Routes.compare(uid)) },
-                    onShare = { uid -> nav.navigate(Routes.share(uid)) }
+                    onShare = { uid -> nav.navigate(Routes.share(uid)) },
+                    onOpenJuris = { nav.navigate(Routes.JURIS) }
                 )
             }
 
@@ -191,7 +230,8 @@ fun CodexApp() {
                     onBack = { nav.popBackStack() },
                     onOpenArticle = { other -> nav.navigate(Routes.article(other)) },
                     onCompare = { nav.navigate(Routes.compare(uid)) },
-                    onShare = { nav.navigate(Routes.share(uid)) }
+                    onShare = { nav.navigate(Routes.share(uid)) },
+                    onOpenJuris = { nav.navigate(Routes.JURIS) }
                 )
             }
 

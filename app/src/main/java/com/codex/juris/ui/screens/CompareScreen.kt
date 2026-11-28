@@ -57,10 +57,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codex.juris.data.Article
 import com.codex.juris.data.ArticleVersion
+import com.codex.juris.data.EffectiveBasis
 import com.codex.juris.data.LawRepository
 import com.codex.juris.data.LawVersion
 import com.codex.juris.data.LegalEvent
 import com.codex.juris.data.Norm
+import com.codex.juris.data.Proposition
 import com.codex.juris.ui.CjCard
 import com.codex.juris.ui.CjChip
 import com.codex.juris.ui.CjDivider
@@ -87,6 +89,7 @@ private data class TimelineEntry(
     val signedAt: String?,
     val publishedAt: String?,
     val effectiveDate: String?,
+    val effectiveBasis: String?,
     val norm: String,
     val device: String?,
     val operation: String?,
@@ -269,6 +272,7 @@ private fun entryOf(event: LegalEvent?, version: LawVersion?, historyIndex: Int?
         signedAt = signed,
         publishedAt = published,
         effectiveDate = effective,
+        effectiveBasis = version?.effectiveBasis ?: version.stringField("effectiveBasis"),
         norm = norm,
         device = event.stringField("targetLabel") ?: version.stringField("targetLabel")
             ?: event.stringField("targetKey") ?: version.stringField("targetKey"),
@@ -299,6 +303,200 @@ private fun buildTimeline(events: List<LegalEvent>, history: List<LawVersion>): 
     return entries.sortedBy { it.sortKey }
 }
 
+/** Só abre links oficiais das duas casas; nunca inventa URL a partir do ID. */
+private fun urlOficial(url: String?): Boolean {
+    if (url.isNullOrBlank() || !url.startsWith("https://")) return false
+    val host = runCatching { Uri.parse(url).host.orEmpty() }.getOrDefault("").lowercase()
+    return host == "camara.leg.br" || host.endsWith(".camara.leg.br") ||
+        host == "senado.leg.br" || host.endsWith(".senado.leg.br") ||
+        host == "senado.gov.br" || host.endsWith(".senado.gov.br")
+}
+
+/** Artigos vazios significam impacto na norma inteira, não em artigo específico. */
+private fun artigoCorresponde(proposicao: Proposition, numero: String): Boolean {
+    // C-09: alvo rejeitado pelo revisor não pode fazer a proposição aparecer como impacto.
+    val ativos = proposicao.targets.filter { it.reviewStatus != "REJEITADO" }
+    if (ativos.isEmpty()) return false
+    val comArtigo = ativos.filter { it.articleNumbers.isNotEmpty() }
+    if (comArtigo.isEmpty()) return true
+    val numeroSimples = numero.trim().trimStart('0').ifEmpty { "0" }
+    return comArtigo.any { alvo ->
+        alvo.articleNumbers.any { candidato ->
+            candidato.trim().trimStart('0').ifEmpty { "0" } == numeroSimples
+        }
+    }
+}
+
+/**
+ * E4: área “Em trâmite” lida somente do banco local (asset/OTA). Sem rede na UI,
+ * sem status inferido e sem texto legal alterado. Status inesperado é tratado
+ * como não confirmado — nunca é exibido como trâmite confirmado.
+ */
+@Composable
+private fun TramitacaoCard(
+    proposicoes: List<Proposition>,
+    contagens: Map<String, Int>,
+    numeroArtigo: String,
+) {
+    val context = LocalContext.current
+    val estados = setOf("EM_TRAMITE", "ENCERRADA", "DESCONHECIDA")
+    val visiveis = proposicoes.filter { proposta ->
+        proposta.situacaoTramitacao == "EM_TRAMITE" && artigoCorresponde(proposta, numeroArtigo)
+    }
+    val naoConfirmadas = proposicoes.count { proposta ->
+        proposta.situacaoTramitacao !in estados || proposta.situacaoTramitacao == "DESCONHECIDA"
+    }
+    val verificadaEm = proposicoes.map { it.checkedAt }
+        .filter { it.isNotBlank() }.maxOrNull()
+    val rejeitados = proposicoes.flatMap { proposta ->
+        proposta.targets.filter { it.reviewStatus == "REJEITADO" }.map { alvo ->
+            "${proposta.sigla} ${proposta.numero}/${proposta.ano}".trim() to alvo
+        }
+    }
+    val pendentes = contagens["PENDENTE"] ?: 0
+    val confirmados = contagens["CONFIRMADO"] ?: 0
+
+    CjCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Em trâmite",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Cj.OnSurface
+            )
+            Text(
+                if (verificadaEm == null) "Verificada em: não registrado"
+                else "Verificada em ${formatIsoDate(verificadaEm)}",
+                fontSize = 10.sp,
+                color = Cj.OnSurfaceVariant
+            )
+            Text(
+                "Impactos nesta norma: $pendentes detectado(s) não revisado(s) · " +
+                    "$confirmados confirmado(s) por revisor · " +
+                    "${rejeitados.size} rejeitado(s) em quarentena",
+                fontSize = 10.sp,
+                color = Cj.OnSurfaceVariant
+            )
+            if (visiveis.isEmpty()) {
+                Text(
+                    "Nenhuma proposição em trâmite registrada para este dispositivo.",
+                    fontSize = 11.sp,
+                    color = Cj.OnSurfaceVariant
+                )
+            } else {
+                visiveis.take(5).forEach { proposta ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "${proposta.sigla} ${proposta.numero}/${proposta.ano}".trim(),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Cj.OnSurface
+                        )
+                        Text(
+                            proposta.situacao.ifBlank { "Situação não informada pela fonte" },
+                            fontSize = 10.sp,
+                            color = Cj.OnSurfaceVariant
+                        )
+                        val ativos = proposta.targets.filter { it.reviewStatus != "REJEITADO" }
+                        val confirmado = ativos.firstOrNull { it.reviewStatus == "CONFIRMADO" }
+                        if (confirmado != null) {
+                            val data = if (confirmado.reviewedAt.length >= 10)
+                                formatIsoDate(confirmado.reviewedAt).take(5)
+                            else "data não informada"
+                            Text(
+                                "Confirmado por revisor ($data)",
+                                fontSize = 10.sp,
+                                color = Cj.OnSurface
+                            )
+                            if (urlOficial(confirmado.evidenceUrl)) {
+                                Text(
+                                    "Evidência conferida (site oficial)",
+                                    fontSize = 10.sp,
+                                    color = Cj.Primary,
+                                    textDecoration = TextDecoration.Underline,
+                                    modifier = Modifier.clickable {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_VIEW,
+                                                    Uri.parse(confirmado.evidenceUrl))
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                        if (ativos.any { it.reviewStatus == "PENDENTE" }) {
+                            Text(
+                                "Detectado — não revisado",
+                                fontSize = 10.sp,
+                                color = Cj.OnSurfaceVariant
+                            )
+                        }
+                        if (urlOficial(proposta.url)) {
+                            Text(
+                                "Abrir no site oficial",
+                                fontSize = 10.sp,
+                                color = Cj.Primary,
+                                textDecoration = TextDecoration.Underline,
+                                modifier = Modifier.clickable {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse(proposta.url))
+                                        )
+                                    }
+                                }
+                            )
+                        } else {
+                            Text(
+                                "Link oficial indisponível",
+                                fontSize = 10.sp,
+                                color = Cj.OnSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                if (visiveis.size > 5) {
+                    Text(
+                        "+ ${visiveis.size - 5} proposição(ões) no acervo local.",
+                        fontSize = 10.sp,
+                        color = Cj.OnSurfaceVariant
+                    )
+                }
+            }
+            if (rejeitados.isNotEmpty()) {
+                Text(
+                    "Quarentena de impacto — rejeitado pelo revisor, não exibido como impacto:",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Cj.OnSurfaceVariant
+                )
+                rejeitados.take(3).forEach { (rotulo, alvo) ->
+                    val motivo = alvo.reviewNote.ifBlank { "sem motivo registrado" }
+                    Text(
+                        "$rotulo — $motivo",
+                        fontSize = 10.sp,
+                        color = Cj.OnSurfaceVariant
+                    )
+                }
+                if (rejeitados.size > 3) {
+                    Text(
+                        "+ ${rejeitados.size - 3} alvo(s) em quarentena no acervo local.",
+                        fontSize = 10.sp,
+                        color = Cj.OnSurfaceVariant
+                    )
+                }
+            }
+            if (naoConfirmadas > 0) {
+                Text(
+                    "$naoConfirmadas proposição(ões) sem situação confirmada não exibidas.",
+                    fontSize = 10.sp,
+                    color = Cj.OnSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun CompareScreen(
     repo: LawRepository,
@@ -323,6 +521,8 @@ fun CompareScreen(
     var operationFilter by remember { mutableStateOf("Todas") }
     var selectedEntryKey by remember { mutableStateOf<String?>(null) }
     var diffPair by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var proposicoes by remember { mutableStateOf<List<Proposition>>(emptyList()) }
+    var contagensRevisao by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
 
     LaunchedEffect(articleUid) {
         val loaded = repo.article(articleUid)
@@ -335,6 +535,14 @@ fun CompareScreen(
                 .getOrDefault(emptyList())
         }.orEmpty()
         history = repo.articleHistory(articleUid)
+        proposicoes = loaded?.let { artigoCarregado ->
+            runCatching { repo.propositionsForNorm(artigoCarregado.normUid) }
+                .getOrDefault(emptyList())
+        }.orEmpty()
+        contagensRevisao = loaded?.let { artigoCarregado ->
+            runCatching { repo.propositionReviewCounts(artigoCarregado.normUid) }
+                .getOrDefault(emptyMap())
+        }.orEmpty()
         if (history.isNotEmpty()) selectedVersionIndex = history.lastIndex
         diffPair = null
         selectedEntryKey = null
@@ -434,6 +642,8 @@ fun CompareScreen(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+
+            TramitacaoCard(proposicoes, contagensRevisao, currentArticle.number)
 
             if (oldVersion != null && newVersion != null && oldVersion.hash != newVersion.hash) {
                 Row(
@@ -1191,13 +1401,19 @@ private fun TimelineEventRow(
                 fontSize = 10.sp,
                 color = Cj.OnSurfaceVariant
             )
+            val vigorDescricao = EffectiveBasis.descricao(entry.effectiveDate, entry.effectiveBasis)
             Text(
                 "Vigência: ${
-                    entry.effectiveDate?.let(::displayDate) ?: "não confirmada"
-                }",
+                    entry.effectiveDate?.let(::displayDate) ?: "não informada"
+                } · $vigorDescricao",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (entry.effectiveDate == null) Cj.Secondary else Cj.Success
+                color = when {
+                    entry.effectiveDate.isNullOrBlank() -> Cj.Secondary
+                    EffectiveBasis.eCalculada(entry.effectiveBasis) -> Cj.Primary
+                    EffectiveBasis.eConfirmada(entry.effectiveBasis) -> Cj.Success
+                    else -> Cj.Secondary
+                }
             )
             Text(
                 entry.norm,

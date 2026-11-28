@@ -1,0 +1,56 @@
+{
+  "executado_em": "2026-11-28T18:37:07.454902Z",
+  "aprovado": true,
+  "etapas": [
+    {
+      "etapa": "testes",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "OK"
+      ]
+    },
+    {
+      "etapa": "auditoria",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "verificacao_cd",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "verificacao_e",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "verificacao_f1",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    },
+    {
+      "etapa": "manifest",
+      "ok": true,
+      "exit": 0,
+      "resumo": [
+        "}"
+      ]
+    }
+  ],
+  "publicado": false,
+  "motivo": "publicação remota depende de push/Pages autorizados; nenhum push executado neste loop"
+}

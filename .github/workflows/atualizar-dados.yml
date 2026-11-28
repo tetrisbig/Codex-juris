@@ -1,0 +1,76 @@
+name: atualizar-dados
+
+# Publicação contínua de dados, sem VPS e sem API paga.
+# O conteúdo serve apenas arquivos estáticos por GitHub Pages; o app já faz o
+# download, valida sha256 e reingesta o banco sozinho ao abrir (24 h de TTL).
+# Nenhum push, tag, merge ou release é feito por este workflow.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # verify_phase_cd.py consulta commits antigos com git show; checkout
+          # raso faria o gate falhar antes de qualquer publicação.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Coletar fontes oficiais
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/fetch_senado_timeline.py --refresh
+          # A janela inicial é a decidida/aprovada em E3-C09; mantê-la fixa
+          # impede que a coleta diária remova alvos já revisados (overlay_e3).
+          DESDE="$(python3 - <<'PY'
+          import json
+          with open('app/src/main/assets/proposicoes/proposicoes.json', encoding='utf-8') as f:
+              desde = json.load(f)['janela']['desde']
+          assert desde, 'janela.desde vazia: decisão E3/C-09 não aplicável'
+          print(desde)
+          PY
+          )"
+          python3 tools/proposicoes_e.py \
+            --desde "$DESDE" --ate "$(date -u +%F)" --paginas 1 --numdias 7
+          # F1 permanece offline-first: a curadoria aprovada é regenerada com
+          # carimbo novo, sem promover capa não verificada e sem texto decisório.
+          python3 tools/juris_f1.py \
+            --checked-at "$(date -u +%Y-%m-%dT%H:%MZ)"
+
+      - name: Gerar manifesto após o gate
+        run: python3 tools/build_manifest.py
+
+      - name: Suíte completa, auditoria e validação do manifest
+        run: python3 tools/ci_dados.py
+
+      - name: Preparar site estático
+        run: python3 tools/publicar_pages.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

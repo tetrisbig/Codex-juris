@@ -1,0 +1,2773 @@
+{
+  "checkedAt": "2026-11-28T13:29:50Z",
+  "coleta": {
+    "camara": {
+      "ate": "2026-11-27",
+      "cursor": "{\"ano\": 2026, \"ate\": \"2026-11-27\", \"desde\": \"2026-11-20\", \"paginas\": 1, \"siglaTipo\": [\"PLP\", \"PLC\", \"PEC\", \"MPV\", \"PL\"]}",
+      "desde": "2026-11-20",
+      "falhas": [],
+      "janela_semantica": "intervalo de tramitação (dataInicio/dataFim), confirmado no OpenAPI v2",
+      "paginas": 1,
+      "tipos": [
+        "PLP",
+        "PLC",
+        "PEC",
+        "MPV",
+        "PL"
+      ]
+    },
+    "senado": {
+      "cursor": "{\"numdias\": 7, \"tramitando\": \"S\"}",
+      "falhas": [],
+      "limite_itens": 200,
+      "numdias": 7,
+      "rota": "https://legis.senado.leg.br/dadosabertos/processo",
+      "tramitando": "S"
+    }
+  },
+  "contract_version": 1,
+  "estatisticas": {
+    "candidatos_com_impacto": 52,
+    "descartados_ambiguous": 4,
+    "fontes": {
+      "camara-proposicoes-v2": {
+        "bytes": 310517,
+        "cache_hits": 65,
+        "falhas": 0,
+        "requisicoes": 65
+      },
+      "senado-processo": {
+        "bytes": 1380115,
+        "cache_hits": 23,
+        "falhas": 0,
+        "requisicoes": 23
+      }
+    },
+    "itens_coletados": 476,
+    "itens_por_tipo": {
+      "": 2,
+      "MPV": 68,
+      "OFS": 1,
+      "PDL": 60,
+      "PEC": 12,
+      "PFS": 1,
+      "PL": 224,
+      "PLP": 101,
+      "PLS": 2,
+      "RQS": 1,
+      "SUG": 4
+    },
+    "mudancas_de_status": 0,
+    "normas_no_catalogo": 20,
+    "pares_bicamerais_fundidos": 0,
+    "propostas_apos_dedupe": 52,
+    "revisao": {
+      "CONFIRMADO": 51,
+      "PENDENTE": 0,
+      "REJEITADO": 1
+    },
+    "sem_referencia_ao_catalogo": 420,
+    "situacao_tramitacao": {
+      "DESCONHECIDA": 3,
+      "EM_TRAMITE": 47,
+      "ENCERRADA": 2
+    }
+  },
+  "janela": {
+    "ate": "2026-11-27",
+    "camara": "dataInicio/dataFim aplicados ao intervalo de tramitação",
+    "desde": "2026-11-20",
+    "senado": "numdias relativo à requisição; --ate não altera a janela do Senado"
+  },
+  "lacunas": [
+    "Sem inteiro teor: impacto avaliado somente na ementa (heurística conservadora).",
+    "Câmara v2 não publica limite numérico de requisições; cadência sequencial por tipo.",
+    "Senado usa janela relativa (numdias); não há parâmetro absoluto equivalente a --ate/--desde."
+  ],
+  "mudancasStatus": [],
+  "propositions": [
+    {
+      "ano": "2026",
+      "codSituacao": "1292",
+      "dataAtualizacao": "2026-11-17T14:53",
+      "dataSituacao": "2026-11-17T14:53",
+      "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997 - Código de Trânsito Brasileiro, e a Lei nº 12.009, de 29 de julho de 2009.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2625946",
+          "situacao": "Perdeu a Eficácia",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428"
+        }
+      ],
+      "id": "MPV-1360-2026",
+      "lacunas": [],
+      "numero": "1360",
+      "sigla": "MPV",
+      "situacao": "Perdeu a Eficácia",
+      "situacaoTramitacao": "ENCERRADA",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Escopo decidido (autorizado): REJECTED para promoção, com registro histórico preservado. Cabe ao revisor apenas validar o enquadramento desta linha. `REJECTED` para impacto ativo (perdeu eficácia em 15/09/2026; Ofício CN nº 282/2026), mantida como registro histórico. Verificação de conteúdo permaneceu válida (alterava CTB e Lei nº 12.009/2009).",
+          "reviewStatus": "REJEITADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-09-03T13:55",
+          "descricao": "Encerramentos",
+          "situacao": "Perdeu a Eficácia",
+          "url": ""
+        },
+        {
+          "data": "2026-09-16T00:00",
+          "descricao": "Perda de eficácia",
+          "situacao": "Perdeu a Eficácia",
+          "url": ""
+        },
+        {
+          "data": "2026-09-17T00:00",
+          "descricao": "Perda de eficácia",
+          "situacao": "Perdeu a Eficácia",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3180908"
+        },
+        {
+          "data": "2026-09-17T09:19",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Perdeu a Eficácia",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3180782"
+        },
+        {
+          "data": "2026-11-17T14:53",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Perdeu a Eficácia",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3197428"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-05-13T16:04",
+      "dataSituacao": "2026-05-13T16:04",
+      "ementa": "Altera os arts. 122 e 123 da Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para incluir hipótese de aplicação da medida socioeducativa de internação nos casos de ato infracional consistente em maus-tratos a animais; e atendimento psicológico e psicossocial ao término do período de internação.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2599960",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042"
+        }
+      ],
+      "id": "PL-10-2026",
+      "lacunas": [],
+      "numero": "10",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "122",
+            "123"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Dispõe exatamente sobre 122, 123 — consistente com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122,123::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T09:15",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075763"
+        },
+        {
+          "data": "2026-02-09T17:49",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3080407"
+        },
+        {
+          "data": "2026-02-18T16:02",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3084339"
+        },
+        {
+          "data": "2026-03-12T00:00",
+          "descricao": "Notificações",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": ""
+        },
+        {
+          "data": "2026-05-13T16:04",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3129042"
+    },
+    {
+      "ano": "2024",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-26T11:07:10.015000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro), para obrigar o condutor do veículo automotor envolvido em sinistro de trânsito a se submeter a teste, exame clínico ou outro procedimento que permita certificar influência de álcool ou outra substância psicoativa que determine dependência e dispor que o homicídio na direção de veículo automotor será considerado crime inafiançável e insuscetível de graça, indulto e anistia.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8646320",
+          "situacao": "AGUARDANDO INTERPOSIÇÃO DE RECURSO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9a0af1a3-42c4-4b09-bd0c-bfd17ccec6fa"
+        }
+      ],
+      "id": "PL-1229-2024",
+      "lacunas": [],
+      "numero": "1229",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO INTERPOSIÇÃO DE RECURSO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9a0af1a3-42c4-4b09-bd0c-bfd17ccec6fa",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Norma-alvo confirmada (disp “—”).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9a0af1a3-42c4-4b09-bd0c-bfd17ccec6fa"
+    },
+    {
+      "ano": "2021",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-20T03:00:06.863000",
+      "dataSituacao": "2026-11-19",
+      "ementa": "Altera a Consolidação das Leis do Trabalho (CLT), aprovada pelo Decreto-Lei nº 5.452, de 1º de maio de 1943, e as Leis nº 8.212 e nº 8.213, de 24 de julho de 1991, para dispor sobre o direito da empregada gestante à licença-gestante e ao salário-gestante durante períodos de emergência em saúde pública de importância nacional reconhecida pelo Poder Executivo Federal.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8073563",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/0b557d06-c85d-4c2b-92b9-3decd9a0ed3c"
+        }
+      ],
+      "id": "PL-1701-2021",
+      "lacunas": [],
+      "numero": "1701",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/0b557d06-c85d-4c2b-92b9-3decd9a0ed3c",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "Sugestão de refino: dispositivo(s) da CLT citados no projeto. Dispositivo identificado na fonte (não alterado no lote): arts. 392, 392-D e 393 (CLT).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/0b557d06-c85d-4c2b-92b9-3decd9a0ed3c"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-02T09:47",
+      "dataSituacao": "2026-02-02T09:47",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para fortalecer o regime de responsabilização de adolescentes autores de ato infracional análogo a crime de maus-tratos contra animais.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600021",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600021"
+        }
+      ],
+      "id": "PL-21-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "21",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600021",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T09:47",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075833"
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-09T16:46",
+      "dataSituacao": "2026-02-09T16:46",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para criar a Lei “cão Orelha”.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600024",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600024"
+        }
+      ],
+      "id": "PL-22-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "22",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600024",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T09:54",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075836"
+        },
+        {
+          "data": "2026-02-09T16:46",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3080380"
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-20T03:00:09.543000",
+      "dataSituacao": "2026-11-19",
+      "ementa": "Altera o Decreto-Lei nº 5.452, de 1º de maio de 1943 (Consolidação das Leis do Trabalho – CLT), a Lei nº 8.213, de 24 de julho de 1991, a Lei nº 7.418, de 16 de dezembro de 1985, a Lei nº 9.430, de 27 de dezembro de 1996, criando o “SIMPLES TRABALHISTA”.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "7741411",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5667469b-ce99-40f4-8d2a-b067e0c87b2c"
+        }
+      ],
+      "id": "PL-2234-2019",
+      "lacunas": [],
+      "numero": "2234",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5667469b-ce99-40f4-8d2a-b067e0c87b2c",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "Consistente (múltiplas leis; alvo CLT confirmado).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::-::NOME_CANONICO::dcf77acf27"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5667469b-ce99-40f4-8d2a-b067e0c87b2c"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "924",
+      "dataAtualizacao": "2026-07-02T11:40",
+      "dataSituacao": "2026-07-02T11:40",
+      "ementa": "Altera a Lei nº 10.406, de 10 de janeiro de 2002 (Código Civil), para criar a Lei Suzane von Richthofen, com objetivo de ampliar o instituto da indignidade aos parentes colaterais até o quarto grau.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600025",
+          "situacao": "Pronta para Pauta",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024"
+        }
+      ],
+      "id": "PL-23-2026",
+      "lacunas": [],
+      "numero": "23",
+      "sigla": "PL",
+      "situacao": "Pronta para Pauta",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 10.406, de 10 de janeiro de 2002",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406",
+          "reviewNote": "Correlação confirmada: PL 2047/2026 foi apensado ao PL 283/2026, que já estava apensado ao PL 23/2026 (bloco conjunto).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::-::NUMERO_TIPO_ANO::676a50ffd4"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-06-16T14:30",
+          "descricao": "Leitura e publicação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-06-16T14:30",
+          "descricao": "Aprovação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-06-17T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-06-17T12:12",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Pronta para Pauta",
+          "url": ""
+        },
+        {
+          "data": "2026-07-02T11:40",
+          "descricao": "Notificação de Apensação",
+          "situacao": "Pronta para Pauta",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3151024"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "907",
+      "dataAtualizacao": "2026-03-03T17:46",
+      "dataSituacao": "2026-03-03T17:46",
+      "ementa": "Altera o Decreto-Lei n° 2.848, de 7 de dezembro de 1940 (Código Penal), para estabelecer critério mais rigoroso para as causas de aumento de pena dos crimes de homicídio e lesão corporal praticados contra crianças, adolescentes, idosos e pessoas com deficiência.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600029",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600029"
+        }
+      ],
+      "id": "PL-25-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "25",
+      "sigla": "PL",
+      "situacao": "Aguardando Designação de Relator(a)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei n° 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600029",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::56548f034d"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T09:54",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075841"
+        },
+        {
+          "data": "2026-03-02T20:53",
+          "descricao": "Distribuição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3086839"
+        },
+        {
+          "data": "2026-03-03T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Encaminhamento",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106700"
+        },
+        {
+          "data": "2026-03-03T17:46",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2025",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T08:30:18.991000",
+      "dataSituacao": "2026-11-27",
+      "ementa": "Altera o art. 141 da Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para conceder a gratuidade da justiça nas demandas de competência da Justiça da Infância e da Juventude nas quais figure, como parte, criança ou adolescente que seja deficiente ou portador de doença crônica ou incurável.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8844723",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5474625c-973a-456e-a5df-4e5fbb2f5400"
+        }
+      ],
+      "id": "PL-2770-2025",
+      "lacunas": [],
+      "numero": "2770",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "141"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5474625c-973a-456e-a5df-4e5fbb2f5400",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "EXATO: bate com o dispositivo do lote (art. 141).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::141::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/5474625c-973a-456e-a5df-4e5fbb2f5400"
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-24T11:20:56.975000",
+      "dataSituacao": "2026-11-24",
+      "ementa": "Altera a Lei nº 10.741, de 1º de outubro de 2003 (Estatuto da Pessoa Idosa), para estabelecer o direito da pessoa idosa ao turismo que respeite sua peculiar condição de idade.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8892797",
+          "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/880fe6bd-06aa-4cde-b1d1-312118676812"
+        }
+      ],
+      "id": "PL-2798-2019",
+      "lacunas": [],
+      "numero": "2798",
+      "sigla": "PL",
+      "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "media",
+          "evidence": "Lei nº 10.741",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/880fe6bd-06aa-4cde-b1d1-312118676812",
+          "method": "NUMERO_TIPO",
+          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741",
+          "reviewNote": "Refino sugerido: dispositivo art. 20 explicitado no texto. Dispositivo identificado na fonte (não alterado no lote): art. 20 (Estatuto da Pessoa Idosa).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::b50d6369c5"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/880fe6bd-06aa-4cde-b1d1-312118676812"
+    },
+    {
+      "ano": "2022",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T18:29:36.585000",
+      "dataSituacao": "2026-11-11",
+      "ementa": "Altera as Leis nºs 7.210, de 11 de julho de 1984 (Lei de Execução Penal), 9.472, de 16 de julho de 1997 (Lei Geral de Telecomunicações), 10.792, de 1º de dezembro de 2003, e 8.072, de 25 de julho de 1990 (Lei dos Crimes Hediondos), e o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para dispor sobre a comunicação nos estabelecimentos prisionais; e dá outras providências.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8324078",
+          "situacao": "PRONTO PARA DELIBERAÇÃO DO PLENÁRIO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/09152b0b-fbff-428c-8dba-ea358466238c"
+        }
+      ],
+      "id": "PL-2905-2022",
+      "lacunas": [],
+      "numero": "2905",
+      "sigla": "PL",
+      "situacao": "PRONTO PARA DELIBERAÇÃO DO PLENÁRIO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/09152b0b-fbff-428c-8dba-ea358466238c",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Alvo CP confirmado; ampla alteração + revogações.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/09152b0b-fbff-428c-8dba-ea358466238c"
+    },
+    {
+      "ano": "2021",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-24T11:34:01.534000",
+      "dataSituacao": "2026-11-23",
+      "ementa": "Altera a Lei nº 8.078, de 11 de setembro de 1990, para vedar as ligações telefônicas excessivas ao consumidor inadimplente.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8141141",
+          "situacao": "MATÉRIA COM A RELATORIA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/48d19016-74ed-4a67-ad6e-d35fa66099e7"
+        }
+      ],
+      "id": "PL-3221-2021",
+      "lacunas": [],
+      "numero": "3221",
+      "sigla": "PL",
+      "situacao": "MATÉRIA COM A RELATORIA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/48d19016-74ed-4a67-ad6e-d35fa66099e7",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Refino sugerido: art. 42-B. Dispositivo identificado na fonte (não alterado no lote): art. 42-B (CDC).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/48d19016-74ed-4a67-ad6e-d35fa66099e7"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "915",
+      "dataAtualizacao": "2026-04-14T11:37",
+      "dataSituacao": "2026-04-14T11:37",
+      "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro) para permitir que pessoa não alfabetizada obtenha a Carteira Nacional de Habilitação, e dá outras providências.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600076",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+        }
+      ],
+      "id": "PL-33-2026",
+      "lacunas": [],
+      "numero": "33",
+      "sigla": "PL",
+      "situacao": "Aguardando Parecer",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Link original do lote era documento auxiliar genérico; proposição confirmada por rota alternativa (busca oficial por número).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-03T15:58",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-03-18T13:09",
+          "descricao": "Designação de Relator(a)",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-03-19T00:00",
+          "descricao": "Abertura de Prazo",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-04-08T21:11",
+          "descricao": "Encerramento de Prazo",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-04-14T11:37",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+    },
+    {
+      "ano": "2025",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-20T03:00:06.334000",
+      "dataSituacao": "2026-11-19",
+      "ementa": "Altera a Lei nº 14.133, de 1º de abril de 2021 (Lei de Licitações e Contratos Administrativos), para estabelecer requisitos de transparência, participação social e motivação para a contratação de shows artísticos e eventos culturais.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8863424",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9d99d8ec-2c94-4b0f-80b5-b189d5c6dc1b"
+        }
+      ],
+      "id": "PL-3364-2025",
+      "lacunas": [],
+      "numero": "3364",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "media",
+          "evidence": "Lei nº 14.133",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9d99d8ec-2c94-4b0f-80b5-b189d5c6dc1b",
+          "method": "NUMERO_TIPO",
+          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133",
+          "reviewNote": "Refino sugerido: arts. 74, 94. Dispositivo identificado na fonte (não alterado no lote): arts. 74 e 94 (Lei de Licitações).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9d99d8ec-2c94-4b0f-80b5-b189d5c6dc1b"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "907",
+      "dataAtualizacao": "2026-09-04T00:00",
+      "dataSituacao": "2026-09-04T00:00",
+      "ementa": "Altera a Lei nº 11.340, de 7 de agosto de 2006 (Lei Maria da Penha), para vedar a concessão de saída temporária a condenados por crimes praticados no contexto de violência doméstica e familiar contra a mulher.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600077",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600077"
+        }
+      ],
+      "id": "PL-34-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "34",
+      "sigla": "PL",
+      "situacao": "Aguardando Designação de Relator(a)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 11.340, de 7 de agosto de 2006",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600077",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-09-01T14:00",
+          "descricao": "Leitura e publicação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-09-01T14:00",
+          "descricao": "Aprovação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-09-03T10:39",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-09-04T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-09-04T08:47",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-03-18T09:50",
+      "dataSituacao": "2026-03-18T09:50",
+      "ementa": "Altera a Lei nº 7.210, de 11 de julho de 1984 (Lei de Execução Penal), para estabelecer procedimento especial, critérios objetivos de avaliação de risco e medidas obrigatórias de proteção da vítima para a concessão de saída temporária nos casos de violência doméstica e familiar contra a mulher.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600082",
+          "situacao": "STATUS_NAO_INFORMADO",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600082"
+        }
+      ],
+      "id": "PL-36-2026",
+      "lacunas": [
+        "SITUACAO_NAO_INFORMADA",
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "36",
+      "sigla": "PL",
+      "situacao": "STATUS_NAO_INFORMADO",
+      "situacaoTramitacao": "DESCONHECIDA",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600082",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Apensado ao PL 34/2026 (linha 16 do lote) — rede de correlatos.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-13T13:28",
+          "descricao": "Notificacao para Publicação Intermediária",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        },
+        {
+          "data": "2026-03-13T13:28",
+          "descricao": "Notificacao para Publicação Intermediária",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        },
+        {
+          "data": "2026-03-17T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3163786"
+        },
+        {
+          "data": "2026-03-18T09:50",
+          "descricao": "Recebimento",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        },
+        {
+          "data": "2026-03-18T09:50",
+          "descricao": "Apensação",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-02-20T00:00",
+      "dataSituacao": "2026-02-20T00:00",
+      "ementa": "Altera o Estatuto da Criança e do Adolescente para incluir os atos infracionais de abuso, maus-tratos, ferimento ou mutilação de animais e endurecer a hipótese de aplicação da medida socioeducativa de internação",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600085",
+          "situacao": "STATUS_NAO_INFORMADO",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600085"
+        }
+      ],
+      "id": "PL-39-2026",
+      "lacunas": [
+        "SITUACAO_NAO_INFORMADA",
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "39",
+      "sigla": "PL",
+      "situacao": "STATUS_NAO_INFORMADO",
+      "situacaoTramitacao": "DESCONHECIDA",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Estatuto da Criança e do Adolescente",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600085",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente; integra grupo de projetos apensos ao PL 41/2026.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T11:11",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075933"
+        },
+        {
+          "data": "2026-02-02T16:07",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3077343"
+        },
+        {
+          "data": "2026-02-10T14:13",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3080846"
+        },
+        {
+          "data": "2026-02-11T15:32",
+          "descricao": "Retirada pelo(a) Autor(a)",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-02-20T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-25T17:39:42.841000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera a Lei nº 7.210, de 11 de julho de 1984 – Lei de Execução Penal, para promover efetiva reintegração social do preso, internado e egresso.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "7777693",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f4be6efc-4bed-4e7f-9dc1-11713dbc7ebc"
+        }
+      ],
+      "id": "PL-3944-2019",
+      "lacunas": [],
+      "numero": "3944",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f4be6efc-4bed-4e7f-9dc1-11713dbc7ebc",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Refino sugerido: dispositivos citados (ex.: art. 25). Dispositivo identificado na fonte (não alterado no lote): múltiplos arts. da LEP (reintegração social).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f4be6efc-4bed-4e7f-9dc1-11713dbc7ebc"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-02T09:00",
+      "dataSituacao": "2026-02-02T09:00",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente - ECA), para incluir a prática de atos de extrema crueldade ou violência grave contra animais como hipótese de internação",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2599937",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599937"
+        }
+      ],
+      "id": "PL-4-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "4",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2599937",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T09:00",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075724"
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-07-20T10:35",
+      "dataSituacao": "2026-07-20T10:35",
+      "ementa": "Altera o art. 122 da Lei nº 8.069, de 13 de julho de 1990 – Estatuto da Criança e do Adolescente, para prever a possibilidade de aplicação da medida socioeducativa de internação nos casos de ato infracional praticado com extrema crueldade contra a vida de animal não humano.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600089",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600089"
+        }
+      ],
+      "id": "PL-41-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "41",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "122"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600089",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Dispositivo exato — sem refino necessário.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::122::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-12T15:10",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Pronta para Pauta",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065"
+        },
+        {
+          "data": "2026-02-26T11:41",
+          "descricao": "Designação de Relator(a)",
+          "situacao": "Pronta para Pauta",
+          "url": ""
+        },
+        {
+          "data": "2026-05-08T10:29",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Pronta para Pauta",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3126298"
+        },
+        {
+          "data": "2026-07-17T14:41",
+          "descricao": "Aprovação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": ""
+        },
+        {
+          "data": "2026-07-20T10:35",
+          "descricao": "Aprovação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2024",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T13:42:55.035000",
+      "dataSituacao": "2026-03-12",
+      "ementa": "Altera a Lei nº 8.078, de 11 de setembro de 1990 (Código de Defesa do Consumidor) para proibir a cobrança de preço mais elevado sem justificativa técnica, por produtos ou serviços destinados ao público feminino.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8745059",
+          "situacao": "MATÉRIA COM A RELATORIA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/ec05bca4-29db-46db-b477-8b5f017a8296"
+        }
+      ],
+      "id": "PL-4225-2024",
+      "lacunas": [],
+      "numero": "4225",
+      "sigla": "PL",
+      "situacao": "MATÉRIA COM A RELATORIA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/ec05bca4-29db-46db-b477-8b5f017a8296",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Refino sugerido: art. 39. Dispositivo identificado na fonte (não alterado no lote): art. 39, inciso XV (CDC).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/ec05bca4-29db-46db-b477-8b5f017a8296"
+    },
+    {
+      "ano": "2025",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T17:26:23.500000",
+      "dataSituacao": "2026-11-27",
+      "ementa": "Altera as Leis nºs 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), e 9.294, de 15 de julho de 1996, para impor sanções à venda de narguilé e seus acessórios a menores de 18 (dezoito) anos.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8893511",
+          "situacao": "MATÉRIA COM A RELATORIA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/6748d108-0b84-4543-99ef-b0c61e167dd6"
+        }
+      ],
+      "id": "PL-4299-2025",
+      "lacunas": [],
+      "numero": "4299",
+      "sigla": "PL",
+      "situacao": "MATÉRIA COM A RELATORIA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Estatuto da Criança e do Adolescente",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/6748d108-0b84-4543-99ef-b0c61e167dd6",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Refino sugerido: art. 81. Dispositivo identificado na fonte (não alterado no lote): art. 81 (ECA).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NOME_CANONICO::4b070b93d3"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/6748d108-0b84-4543-99ef-b0c61e167dd6"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-12T15:10",
+      "dataSituacao": "2026-02-12T15:10",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para aperfeiçoar as respostas socioeducativas aplicáveis a adolescentes que pratiquem atos infracionais envolvendo maus-tratos, violência ou sofrimento imposto a animais.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600095",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065"
+        }
+      ],
+      "id": "PL-45-2026",
+      "lacunas": [],
+      "numero": "45",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Documento é acessório (apensação); útil conferir texto-base depois, mas vínculo normativo está explícito.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T11:28",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075948"
+        },
+        {
+          "data": "2026-02-12T15:10",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3083065"
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-24T10:49:07.153000",
+      "dataSituacao": "2026-11-20",
+      "ementa": "Altera a Lei nº 13.105, de 16 de março de 2015 (Código de Processo Civil), para disciplinar a realização de audiências públicas em processos judiciais.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "7849436",
+          "situacao": "INCLUÍDA NA PAUTA DA REUNIÃO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9cdce3ce-b5a9-4601-bc9c-da46b9ed341b"
+        }
+      ],
+      "id": "PL-4527-2019",
+      "lacunas": [],
+      "numero": "4527",
+      "sigla": "PL",
+      "situacao": "INCLUÍDA NA PAUTA DA REUNIÃO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 13.105, de 16 de março de 2015",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9cdce3ce-b5a9-4601-bc9c-da46b9ed341b",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:2015-03-16;13105",
+          "reviewNote": "Refino sugerido: art. 368-A. Dispositivo identificado na fonte (não alterado no lote): art. 368-A (CPC, Cap. XI-A).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2015-03-16;13105::-::NUMERO_TIPO_ANO::4c12acdd80"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9cdce3ce-b5a9-4601-bc9c-da46b9ed341b"
+    },
+    {
+      "ano": "2023",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-25T18:56:51.567000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera a Lei nº 14.133, de 1º de abril de 2021, para permitir que os Estados, os Municípios e o Distrito Federal possam prever a obrigatoriedade de programas de integridade em editais de licitação segundo sua realidade e necessidades locais.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8551217",
+          "situacao": "AGUARDANDO INTERPOSIÇÃO DE RECURSO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/7c6c744a-41d7-40e7-b071-c8a13b5d1d9a"
+        }
+      ],
+      "id": "PL-4687-2023",
+      "lacunas": [],
+      "numero": "4687",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO INTERPOSIÇÃO DE RECURSO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "media",
+          "evidence": "Lei nº 14.133",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/7c6c744a-41d7-40e7-b071-c8a13b5d1d9a",
+          "method": "NUMERO_TIPO",
+          "normUid": "urn:lex:br:federal:lei:2021-04-01;14133",
+          "reviewNote": "Refino sugerido: art. 25. Dispositivo identificado na fonte (não alterado no lote): art. 25, §10 (Lei de Licitações).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2021-04-01;14133::-::NUMERO_TIPO::79a0ed8b70"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/7c6c744a-41d7-40e7-b071-c8a13b5d1d9a"
+    },
+    {
+      "ano": "2023",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-25T17:39:27.281000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera o art. 61 do Decreto-Lei nº 2.848, de 7 de dezembro de 1940 – Código Penal, para agravar a pena quando o crime é cometido durante saída temporária, liberdade condicional ou prisão domiciliar ou em situação de evadido do sistema prisional.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8367856",
+          "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f973a8e1-0a1e-4954-a278-381b7d4df6b8"
+        }
+      ],
+      "id": "PL-476-2023",
+      "lacunas": [],
+      "numero": "476",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO DESIGNAÇÃO DO RELATOR",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "61"
+          ],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f973a8e1-0a1e-4954-a278-381b7d4df6b8",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Dispositivo exato (art. 61) — bate com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::61::NUMERO_TIPO_ANO::28bf9c51a0"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/f973a8e1-0a1e-4954-a278-381b7d4df6b8"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-02T11:34",
+      "dataSituacao": "2026-02-02T11:34",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para prever hipótese de aplicação da medida socioeducativa de internação nos casos de ato infracional análogo ao crime de maus-tratos contra animais com resultado morte.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600098",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600098"
+        }
+      ],
+      "id": "PL-48-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "48",
+      "sigla": "PL",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600098",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T11:34",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075952"
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2025",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-26T11:59:48.241000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera a Lei nº 7.210, de 11 de julho de 1984 (Lei de Execução Penal), para dispor sobre a execução indireta de atividades desenvolvidas em unidades penais.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8925596",
+          "situacao": "AGUARDANDO AUDIÊNCIA PÚBLICA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/abaa39c3-81d8-424d-8eef-e1775943cc19"
+        }
+      ],
+      "id": "PL-4962-2025",
+      "lacunas": [],
+      "numero": "4962",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO AUDIÊNCIA PÚBLICA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/abaa39c3-81d8-424d-8eef-e1775943cc19",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Nota de rastreabilidade: número de origem Câmara (PL 2.694/2015) x rótulo atual — conferir mapeamento das duas casas.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/abaa39c3-81d8-424d-8eef-e1775943cc19"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "915",
+      "dataAtualizacao": "2026-04-14T11:37",
+      "dataSituacao": "2026-04-14T11:37",
+      "ementa": "Altera o art. 320 da Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro), para assegurar a gratuidade das vistorias veiculares obrigatórias exigidas por lei.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600100",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+        }
+      ],
+      "id": "PL-50-2026",
+      "lacunas": [],
+      "numero": "50",
+      "sigla": "PL",
+      "situacao": "Aguardando Parecer",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "320"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Mesmo caso do PL 33/2026 (URL auxiliar compartilhada); verificado por busca oficial. EXATO: o lote já indicava o art. 320 do CTB e a fonte confirma.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::320::NUMERO_TIPO_ANO::293bcd48b1"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-04T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3120843"
+        },
+        {
+          "data": "2026-03-18T13:08",
+          "descricao": "Designação de Relator(a)",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-03-19T00:00",
+          "descricao": "Abertura de Prazo",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-04-08T21:11",
+          "descricao": "Encerramento de Prazo",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-04-14T11:37",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3112672"
+    },
+    {
+      "ano": "2023",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-25T15:55:35.407000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para tipificar o crime de submissão de criança ou adolescente a intervenção cirúrgica ou a tratamento de transexualização.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8368586",
+          "situacao": "AGUARDANDO AUDIÊNCIA PÚBLICA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d3d401f0-b780-42df-bc3f-c63f8fd41624"
+        }
+      ],
+      "id": "PL-501-2023",
+      "lacunas": [],
+      "numero": "501",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO AUDIÊNCIA PÚBLICA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d3d401f0-b780-42df-bc3f-c63f8fd41624",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Refino sugerido: art. 232-A. Dispositivo identificado na fonte (não alterado no lote): art. 232-A (ECA).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d3d401f0-b780-42df-bc3f-c63f8fd41624"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "907",
+      "dataAtualizacao": "2026-03-04T00:00",
+      "dataSituacao": "2026-03-04T00:00",
+      "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 – Estatuto da Criança e do Adolescente, para dispor sobre a proibição da comercialização de materiais escolares, de papelaria, brinquedos, acessórios ou similares que contenham ilustrações, textos ou imagens que promovam ou representem violência, automutilação, suicídio ou qualquer forma de conteúdo inadequado ao público infantojuvenil.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600104",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600104"
+        }
+      ],
+      "id": "PL-53-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "53",
+      "sigla": "PL",
+      "situacao": "Aguardando Designação de Relator(a)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.069, de 13 de julho de 1990",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600104",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-07-13;8069",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-07-13;8069::-::NUMERO_TIPO_ANO::feee8ab69c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T11:49",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075959"
+        },
+        {
+          "data": "2026-03-02T20:53",
+          "descricao": "Distribuição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3086975"
+        },
+        {
+          "data": "2026-03-04T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3120849"
+        },
+        {
+          "data": "2026-03-04T14:09",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "925",
+      "dataAtualizacao": "2026-03-17T00:00",
+      "dataSituacao": "2026-03-17T00:00",
+      "ementa": "Altera a Lei nº 8.078, de 11 de setembro de 1990 (Código de Defesa do Consumidor), para vedar a redução unilateral, pelas instituições financeiras, dos limites de crédito de cartão de crédito e de cheque especial sem comunicação prévia, bem como a majoração automática desses limites sem anuência expressa do consumidor.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600105",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311"
+        }
+      ],
+      "id": "PL-54-2026",
+      "lacunas": [],
+      "numero": "54",
+      "sigla": "PL",
+      "situacao": "Tramitando em Conjunto",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.078, de 11 de setembro de 1990",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1990-09-11;8078",
+          "reviewNote": "Página de inteiro teor falhou na primeira coleta; verificação concluída pela ficha oficial (busca por número).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1990-09-11;8078::-::NUMERO_TIPO_ANO::62f2751741"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T11:49",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3075960"
+        },
+        {
+          "data": "2026-03-13T11:01",
+          "descricao": "Despacho de Apensação",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3086512"
+        },
+        {
+          "data": "2026-03-13T13:32",
+          "descricao": "Apensação",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        },
+        {
+          "data": "2026-03-17T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166311"
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-24T11:20:57.391000",
+      "dataSituacao": "2026-11-24",
+      "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997, que institui o Código de Trânsito Brasileiro, para instituir normas para circulação de patinetes e veículos de mobilidade individual autopropelidos.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "7827441",
+          "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/92229b85-e65a-4325-a3c3-5ad9491c9be9"
+        }
+      ],
+      "id": "PL-5593-2019",
+      "lacunas": [],
+      "numero": "5593",
+      "sigla": "PL",
+      "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 9.503, de 23 de setembro de 1997",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/92229b85-e65a-4325-a3c3-5ad9491c9be9",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1997-09-23;9503",
+          "reviewNote": "Refino sugerido: art. 59-A e demais dispositivos citados. Dispositivo identificado na fonte (não alterado no lote): arts. 59-A e ss. (CTB – patinetes).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1997-09-23;9503::-::NUMERO_TIPO_ANO::293bcd48b1"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/92229b85-e65a-4325-a3c3-5ad9491c9be9"
+    },
+    {
+      "ano": "2023",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-25T15:32:32.139000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera o art. 129 do Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para estabelecer causa de aumento de pena na lesão corporal cometida no âmbito de violência doméstica ou por razões da condição do sexo feminino, quando praticada na presença física ou virtual de descendente ou de ascendente da vítima.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8603278",
+          "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/3cd6b123-aead-4810-a7d2-9907383564d3"
+        }
+      ],
+      "id": "PL-6008-2023",
+      "lacunas": [],
+      "numero": "6008",
+      "sigla": "PL",
+      "situacao": "PRONTA PARA A PAUTA NA COMISSÃO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "129"
+          ],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/3cd6b123-aead-4810-a7d2-9907383564d3",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Conferir cadeia de numeração: veio da Câmara como PL 9905/2018 e tramita no Senado como PL 6008/2023.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::129::NUMERO_TIPO_ANO::28bf9c51a0"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/3cd6b123-aead-4810-a7d2-9907383564d3"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "907",
+      "dataAtualizacao": "2026-05-11T11:44",
+      "dataSituacao": "2026-05-11T11:44",
+      "ementa": "Altera a Lei nº 7.210, de 11 de julho de 1984 (Lei de Execução Penal), para condicionar a progressão de regime à efetiva redução da periculosidade do apenado, aferida por exame criminológico.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600121",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600121"
+        }
+      ],
+      "id": "PL-65-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "65",
+      "sigla": "PL",
+      "situacao": "Aguardando Designação de Relator(a)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600121",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::-::NUMERO_TIPO_ANO::edceddf024"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-05-05T14:00",
+          "descricao": "Discussão da Materia pelos(as) Deputados(as)",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-05-05T14:00",
+          "descricao": "Aprovação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-05-08T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-05-08T13:37",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-05-11T11:44",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2019",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T10:39:05.340000",
+      "dataSituacao": "2026-11-27",
+      "ementa": "Altera a Lei no 10.741/2003 (Estatuto do Idoso) para proibir a cobrança de\r\nestacionamento aos idosos.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "7718052",
+          "situacao": "MATÉRIA COM A RELATORIA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/c174906f-a90e-4ae0-812d-7ec4ee9651eb"
+        }
+      ],
+      "id": "PL-670-2019",
+      "lacunas": [],
+      "numero": "670",
+      "sigla": "PL",
+      "situacao": "MATÉRIA COM A RELATORIA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "media",
+          "evidence": "Lei no 10.741",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/c174906f-a90e-4ae0-812d-7ec4ee9651eb",
+          "method": "NUMERO_TIPO",
+          "normUid": "urn:lex:br:federal:lei:2003-10-01;10741",
+          "reviewNote": "Refino sugerido: arts. 41-A, 41-B e 96. Documento usa nome antigo \"Estatuto do Idoso\". Dispositivo identificado na fonte (não alterado no lote): arts. 41-A, 41-B e 96 (Estatuto da Pessoa Idosa).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2003-10-01;10741::-::NUMERO_TIPO::f4d3a4c6da"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/c174906f-a90e-4ae0-812d-7ec4ee9651eb"
+    },
+    {
+      "ano": "2023",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-26T17:15:12.046000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Altera o Decreto-Lei nº 3.689, de 3 de outubro de 1941 (Código de Processo Penal), para estabelecer hipóteses de denegação de liberdade provisória.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8774882",
+          "situacao": "AGUARDANDO RECEBIMENTO DE EMENDAS PERANTE A MESA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/1faa74dd-f6e9-4bff-8921-1bce823b7042"
+        }
+      ],
+      "id": "PL-714-2023",
+      "lacunas": [],
+      "numero": "714",
+      "sigla": "PL",
+      "situacao": "AGUARDANDO RECEBIMENTO DE EMENDAS PERANTE A MESA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Código de Processo Penal",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/1faa74dd-f6e9-4bff-8921-1bce823b7042",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689",
+          "reviewNote": "Refino sugerido: art. 310. Veio da Câmara mantendo numeração. Dispositivo identificado na fonte (não alterado no lote): art. 310 (CPP).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/1faa74dd-f6e9-4bff-8921-1bce823b7042"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-02-20T00:00",
+      "dataSituacao": "2026-02-20T00:00",
+      "ementa": "Altera o art. 1.814 da Lei nº 10.406, de 10 de janeiro de 2002 (Código Civil), para ampliar o grau de parentesco para fins de exclusão da sucessão.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600149",
+          "situacao": "STATUS_NAO_INFORMADO",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600149"
+        }
+      ],
+      "id": "PL-78-2026",
+      "lacunas": [
+        "SITUACAO_NAO_INFORMADA",
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "78",
+      "sigla": "PL",
+      "situacao": "STATUS_NAO_INFORMADO",
+      "situacaoTramitacao": "DESCONHECIDA",
+      "targets": [
+        {
+          "articleNumbers": [
+            "1814"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 10.406, de 10 de janeiro de 2002",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600149",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:2002-01-10;10406",
+          "reviewNote": "EXATO: dispositivo confere com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2002-01-10;10406::1814::NUMERO_TIPO_ANO::676a50ffd4"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T14:05",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3076041"
+        },
+        {
+          "data": "2026-02-02T15:09",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3077307"
+        },
+        {
+          "data": "2026-02-11T15:31",
+          "descricao": "Retirada pelo(a) Autor(a)",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-02-20T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2025",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-27T17:25:39.094000",
+      "dataSituacao": "2026-11-27",
+      "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para prever o gerontocídio como circunstância qualificadora do crime de homicídio, e a Lei nº 8.072, de 25 de julho de 1990 (Lei dos Crimes Hediondos), para incluir o gerontocídio no rol dos crimes hediondos.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "8783695",
+          "situacao": "MATÉRIA COM A RELATORIA",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d859c452-77f0-401e-a6d0-cca0a85ebaa8"
+        }
+      ],
+      "id": "PL-8-2025",
+      "lacunas": [],
+      "numero": "8",
+      "sigla": "PL",
+      "situacao": "MATÉRIA COM A RELATORIA",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d859c452-77f0-401e-a6d0-cca0a85ebaa8",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Refino sugerido: art. 121, §2º, X; também toca a Lei dos Crimes Hediondos. Dispositivo identificado na fonte (não alterado no lote): art. 121, §2º, X (CP) + Lei 8.072.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/d859c452-77f0-401e-a6d0-cca0a85ebaa8"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "915",
+      "dataAtualizacao": "2026-08-06T11:25",
+      "dataSituacao": "2026-08-06T11:25",
+      "ementa": "Acrescenta o Art. 126-A à Lei nº 7.210, de 11 de julho de 1984 (Lei de Execução Penal) para proibir que o condenado que cumpra pena por crimes contra o Estado Democrático de Direito tenha remição de pena por trabalho em áreas estratégicas de atividade do Estado brasileiro.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600153",
+          "situacao": "Aguardando Parecer",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600153"
+        }
+      ],
+      "id": "PL-82-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "82",
+      "sigla": "PL",
+      "situacao": "Aguardando Parecer",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "126A"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 7.210, de 11 de julho de 1984",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600153",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1984-07-11;7210",
+          "reviewNote": "EXATO: dispositivo confere com o lote.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1984-07-11;7210::126A::NUMERO_TIPO_ANO::edceddf024"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-07-08T10:00",
+          "descricao": "Aprovação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-07-13T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-07-13T08:47",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-07-13T13:09",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-08-06T11:25",
+          "descricao": "Designação de Relator(a)",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "907",
+      "dataAtualizacao": "2026-09-08T14:42",
+      "dataSituacao": "2026-09-08T14:42",
+      "ementa": "Altera a Lei nº 12.850, de 2 de agosto de 2013, para majorar a pena do crime de organização criminosa em caso de atuação interestadual; e o Decreto Lei nº 3.689, de 3 de outubro de 1941 (Código de Processo Penal) para vedar o acordo de não persecução penal aos crimes praticados em contexto de organização criminosa, associação criminosa ou milícia privada.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600157",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600157"
+        }
+      ],
+      "id": "PL-86-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "86",
+      "sigla": "PL",
+      "situacao": "Aguardando Designação de Relator(a)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Código de Processo Penal",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600157",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1941-10-03;3689",
+          "reviewNote": "Dupla alteração; verificar qual norma é o alvo esperado pelo detector.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1941-10-03;3689::-::NOME_CANONICO::4620b57682"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-09-01T14:00",
+          "descricao": "Leitura e publicação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-09-01T14:00",
+          "descricao": "Aprovação do Parecer",
+          "situacao": "Aguardando Encaminhamento",
+          "url": ""
+        },
+        {
+          "data": "2026-09-04T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-09-04T08:47",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-09-08T14:42",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Designação de Relator(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "915",
+      "dataAtualizacao": "2026-03-25T13:16",
+      "dataSituacao": "2026-03-25T13:16",
+      "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para incluir a premeditação como circunstância agravante da pena.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600164",
+          "situacao": "Aguardando Parecer",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600164"
+        }
+      ],
+      "id": "PL-90-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "90",
+      "sigla": "PL",
+      "situacao": "Aguardando Parecer",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600164",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1940-12-07;2848",
+          "reviewNote": "Provável refino: art. 61 (agravantes genéricas). Conferir no texto. Dispositivo identificado na fonte (não alterado no lote): provável art. 61 (CP – premeditação).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1940-12-07;2848::-::NUMERO_TIPO_ANO::28bf9c51a0"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T14:39",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3077271"
+        },
+        {
+          "data": "2026-03-02T20:53",
+          "descricao": "Distribuição",
+          "situacao": "Aguardando Parecer",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3087463"
+        },
+        {
+          "data": "2026-03-03T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Aguardando Encaminhamento",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107738"
+        },
+        {
+          "data": "2026-03-03T17:46",
+          "descricao": "Recebimento",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        },
+        {
+          "data": "2026-03-25T13:16",
+          "descricao": "Designação de Relator(a)",
+          "situacao": "Aguardando Parecer",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "925",
+      "dataAtualizacao": "2026-05-19T15:18",
+      "dataSituacao": "2026-05-19T15:18",
+      "ementa": "Altera a Lei nº 8.429, de 2 de junho de 1992, para incluir a prática de assédio sexual, assédio moral e discriminação entre os atos de improbidade administrativa que atentam contra os princípios da administração pública.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2600170",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600170"
+        }
+      ],
+      "id": "PL-93-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "93",
+      "sigla": "PL",
+      "situacao": "Tramitando em Conjunto",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 8.429, de 2 de junho de 1992",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2600170",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1992-06-02;8429",
+          "reviewNote": "Apensada ao PL 4644/2025; consistência mantida.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1992-06-02;8429::-::NUMERO_TIPO_ANO::4c0b05b157"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-02T14:57",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3077279"
+        },
+        {
+          "data": "2026-03-13T11:02",
+          "descricao": "Despacho de Apensação",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3087772"
+        },
+        {
+          "data": "2026-03-17T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Tramitando em Conjunto",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3166539"
+        },
+        {
+          "data": "2026-03-19T09:57",
+          "descricao": "Recebimento",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        },
+        {
+          "data": "2026-05-19T15:18",
+          "descricao": "Apensação",
+          "situacao": "Tramitando em Conjunto",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-04-15T19:07",
+      "dataSituacao": "2026-04-15T19:07",
+      "ementa": "Altera o Código Tributário Nacional para vedar a concessão de benefícios tributários a pessoas condenadas por submissão de trabalhadores a condições análogas às de escravo, por assédio moral ou por contratação de adolescentes nos casos vedados pela legislação trabalhista.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2616799",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3136131"
+        }
+      ],
+      "id": "PLP-109-2026",
+      "lacunas": [],
+      "numero": "109",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Código Tributário Nacional",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3114481",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Link original corrompido; teor íntegro recuperado por link alternativo. Novo art. 217-A do CTN. Dispositivo identificado na fonte (não alterado no lote): novo art. 217-A (CTN).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NOME_CANONICO::77846ea810"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-04-15T19:07",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3114481"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3136131"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-19T11:21",
+      "dataSituacao": "2026-02-19T11:21",
+      "ementa": "Altera o § 2º do art. 32 da Lei nº 5.172, de 25 de outubro de 1966 – Código Tributário Nacional, para explicitar que a qualificação, por lei municipal, de áreas urbanizáveis ou de expansão urbana, para fins de incidência do IPTU, está condicionada ao requisito mínimo previsto no § 1º do referido artigo.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2603196",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3095617"
+        }
+      ],
+      "id": "PLP-29-2026",
+      "lacunas": [],
+      "numero": "29",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "32"
+          ],
+          "confidence": "alta",
+          "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3084428",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Link original corrompido; teor íntegro recuperado por link alternativo. Altera §2º do art. 32 do CTN.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::32::NUMERO_TIPO_ANO::db64cd876c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-19T11:21",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3084428"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3095617"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-02-24T20:56",
+      "dataSituacao": "2026-02-24T20:56",
+      "ementa": "Altera a Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional) e a Lei nº 7.713, de 22 de dezembro de 1988, para instituir hipótese específica de isenção do Imposto sobre a Renda da Pessoa Física incidente sobre rendimentos do trabalho percebidos por professores em efetivo exercício na educação básica e superior, até o limite mensal de R$ 10.000,00, e dá outras providências.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2604365",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3102459"
+        }
+      ],
+      "id": "PLP-36-2026",
+      "lacunas": [],
+      "numero": "36",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3102459",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Dupla alteração — verificar se o alvo esperado pelo detector é o CTN.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-02-24T20:56",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3087406"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3102459"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-03-17T09:43",
+      "dataSituacao": "2026-03-17T09:43",
+      "ementa": "Altera a Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional), para estabelecer normas gerais sobre a fiscalização tributária orientadora no âmbito da União",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2609138",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107937"
+        }
+      ],
+      "id": "PLP-59-2026",
+      "lacunas": [],
+      "numero": "59",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107937",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-17T09:43",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3098438"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107937"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-03-17T09:44",
+      "dataSituacao": "2026-03-17T09:44",
+      "ementa": "Altera a Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional), para estabelecer a pavimentação como requisito obrigatório para a incidência do IPTU e restringir a tributação em áreas de expansão urbana sem infraestrutura.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2609139",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106647"
+        }
+      ],
+      "id": "PLP-60-2026",
+      "lacunas": [],
+      "numero": "60",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106647",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Possível relação temática com o caso da PLP 29/2026 (art. 32 do CTN) — agrupável para comparação.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-17T09:44",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3098439"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3106647"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "1201",
+      "dataAtualizacao": "2026-03-17T19:17",
+      "dataSituacao": "2026-03-17T19:17",
+      "ementa": "Altera a Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional), para estender às entidades culturais sem fins lucrativos a imunidade tributária sobre o patrimônio, a renda e os serviços.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2609776",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107941"
+        }
+      ],
+      "id": "PLP-66-2026",
+      "lacunas": [],
+      "numero": "66",
+      "sigla": "PLP",
+      "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 5.172, de 25 de outubro de 1966",
+          "evidenceUrl": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107941",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:1966-10-25;5172",
+          "reviewNote": "Consistente (nível norma).",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:1966-10-25;5172::-::NUMERO_TIPO_ANO::db64cd876c"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-17T19:17",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Aguardando Despacho do Presidente da Câmara dos Deputados (Chancela)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3099497"
+        }
+      ],
+      "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3107941"
+    },
+    {
+      "ano": "2026",
+      "codSituacao": "950",
+      "dataAtualizacao": "2026-04-14T00:00",
+      "dataSituacao": "2026-04-14T00:00",
+      "ementa": "Altera a Lei nº 11.340, de 7 de agosto de 2006 (Lei Maria da Penha), para instituir a reserva mínima de gênero na composição dos órgãos judiciais especializados em violência doméstica e familiar contra a mulher e determinar a criação de Câmaras especializadas nos Tribunais.",
+      "fontes": [
+        {
+          "casa": "CD",
+          "id": "2612527",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2612527"
+        }
+      ],
+      "id": "PLP-81-2026",
+      "lacunas": [
+        "URL_OFICIAL_NAO_HTTPS"
+      ],
+      "numero": "81",
+      "sigla": "PLP",
+      "situacao": "Retirado pelo(a) Autor(a)",
+      "situacaoTramitacao": "ENCERRADA",
+      "targets": [
+        {
+          "articleNumbers": [],
+          "confidence": "alta",
+          "evidence": "Lei nº 11.340, de 7 de agosto de 2006",
+          "evidenceUrl": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2612527",
+          "method": "NUMERO_TIPO_ANO",
+          "normUid": "urn:lex:br:federal:lei:2006-08-07;11340",
+          "reviewNote": "Consistente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:lei:2006-08-07;11340::-::NUMERO_TIPO_ANO::e3429ed7eb"
+        }
+      ],
+      "tramitacoes": [
+        {
+          "data": "2026-03-26T17:14",
+          "descricao": "Apresentação de Proposição",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3105779"
+        },
+        {
+          "data": "2026-03-26T18:01",
+          "descricao": "Apresentação de Requerimento",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3105885"
+        },
+        {
+          "data": "2026-04-14T00:00",
+          "descricao": "Retirada pelo(a) Autor(a)",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        },
+        {
+          "data": "2026-04-14T00:00",
+          "descricao": "Publicação de Proposição",
+          "situacao": "Retirado pelo(a) Autor(a)",
+          "url": ""
+        }
+      ],
+      "url": ""
+    },
+    {
+      "ano": "2017",
+      "codSituacao": "",
+      "dataAtualizacao": "2026-11-26T19:37:29.454000",
+      "dataSituacao": "2026-11-25",
+      "ementa": "Revoga o §3° do art. 443 e o art. 452-A, e altera o “caput” do art. 443 da Consolidação das Leis do Trabalho (CLT), aprovado pelo Decreto – Lei nº 5.452, de 1º de maio de 1943, com a redação dada pela lei nº 13.467, de 13 de julho de 2017, a fim de revogar o trabalho intermitente.",
+      "fontes": [
+        {
+          "casa": "SF",
+          "id": "6358877",
+          "situacao": "APROVADO PARECER NA COMISSÃO",
+          "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/473a1931-9ebb-4243-b8b8-7414a6ac23c8"
+        }
+      ],
+      "id": "PLS-253-2017",
+      "lacunas": [],
+      "numero": "253",
+      "sigla": "PLS",
+      "situacao": "APROVADO PARECER NA COMISSÃO",
+      "situacaoTramitacao": "EM_TRAMITE",
+      "targets": [
+        {
+          "articleNumbers": [
+            "443",
+            "452A"
+          ],
+          "confidence": "alta",
+          "evidence": "Consolidação das Leis do Trabalho",
+          "evidenceUrl": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/473a1931-9ebb-4243-b8b8-7414a6ac23c8",
+          "method": "NOME_CANONICO",
+          "normUid": "urn:lex:br:federal:decreto.lei:1943-05-01;5452",
+          "reviewNote": "EXATO: dispositivos conferem com o lote (443, 452A). Trata-se do projeto que revoga o trabalho intermitente.",
+          "reviewStatus": "CONFIRMADO",
+          "reviewedAt": "2026-11-28T13:21:00Z",
+          "reviewedBy": "Ledson",
+          "targetKey": "urn:lex:br:federal:decreto.lei:1943-05-01;5452::443,452A::NOME_CANONICO::dcf77acf27"
+        }
+      ],
+      "tramitacoes": [],
+      "url": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/473a1931-9ebb-4243-b8b8-7414a6ac23c8"
+    }
+  ]
+}

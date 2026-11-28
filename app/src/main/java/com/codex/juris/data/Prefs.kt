@@ -4,6 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class Prefs(context: Context) {
+    companion object {
+        /** C-03: host público decidido pelo dono; o app não inventa endpoint. */
+        const val UPDATE_BASE_URL_PADRAO = "https://tetrisbig.github.io/Codex-juris/"
+    }
+
     private val sp: SharedPreferences =
         context.getSharedPreferences("codex_juris", Context.MODE_PRIVATE)
 
@@ -20,6 +25,28 @@ class Prefs(context: Context) {
             .split('\n')
             .filter { it.isNotBlank() }
         set(value) = sp.edit().putString("history", value.take(12).joinToString("\n")).apply()
+
+    /** G3: canal padrão é o Pages do dono; vazio força modo 100% offline. */
+    var updateBaseUrl: String
+        get() = sp.getString("update_base_url", UPDATE_BASE_URL_PADRAO).orEmpty()
+        set(value) = sp.edit().putString("update_base_url", value.trim()).apply()
+
+    var dataVersion: String
+        get() = sp.getString("data_version", "").orEmpty()
+        set(value) = sp.edit().putString("data_version", value).apply()
+
+    var lastUpdateCheck: Long
+        get() = sp.getLong("last_update_check", 0L)
+        set(value) = sp.edit().putLong("last_update_check", value).apply()
+
+    var lastUpdateResult: String
+        get() = sp.getString("last_update_result", "").orEmpty()
+        set(value) = sp.edit().putString("last_update_result", value).apply()
+
+    /** F1: última data de andamento vista por processo (aviso local best-effort). */
+    var jurisSeen: String
+        get() = sp.getString("juris_seen", "").orEmpty()
+        set(value) = sp.edit().putString("juris_seen", value).apply()
 
     fun pushHistory(query: String) {
         val q = query.trim()

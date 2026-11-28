@@ -53,7 +53,8 @@ class DatabaseTest(unittest.TestCase):
             DB_SOURCE, re.S,
         ).group(1)
         added = re.findall(r'"([a-z_]+)"', added)
-        self.assertEqual(len(added), 14)
+        self.assertEqual(len(added), 15)
+        self.assertIn("effective_basis", added)
         for column in added:
             self.db.execute(f"ALTER TABLE article_history ADD COLUMN {column} TEXT")
         self.assertNotIn("DROP ", DB_SOURCE.upper())

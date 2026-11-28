@@ -132,8 +132,16 @@ class IntegrityTest(unittest.TestCase):
                     "vigência" in rationale or "vacatio" in rationale,
                     f"vigência sem evidência: {entry['articleUid']}",
                 )
-                self.assertNotEqual(version["effectiveFrom"], version.get("eventDate"))
-                self.assertNotEqual(version["effectiveFrom"], version.get("publishedAt"))
+                # A v1.6 exigia datas diferentes de assinatura/publicação. Na v1.7,
+                # vigência imediata pode coincidir com a publicação — mas somente
+                # com cláusula literal e basis CALCULATED_FROM_CLAUSE explícito.
+                for campo in ("eventDate", "publishedAt"):
+                    if version["effectiveFrom"] == version.get(campo):
+                        self.assertEqual(
+                            version.get("effectiveBasis"), "CALCULATED_FROM_CLAUSE",
+                            f"data igual a {campo} sem cláusula: {entry['articleUid']}",
+                        )
+                        self.assertIn("cláusula", rationale)
 
     def test_event_only_has_no_text(self):
         for entry in self.entries.values():

@@ -76,7 +76,8 @@ fun ReaderScreen(
     onBack: () -> Unit,
     onOpenArticle: (String) -> Unit,
     onCompare: (String) -> Unit,
-    onShare: (String) -> Unit
+    onShare: (String) -> Unit,
+    onOpenJuris: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -256,6 +257,13 @@ fun ReaderScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 110.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    ProcessosRelacionadosResumo(
+                        repo = repo,
+                        normUid = normUid,
+                        onOpenArea = onOpenJuris
+                    )
+                }
                 itemsIndexed(articles, key = { _, article -> article.uid }) { index, article ->
                     val previous = articles.getOrNull(index - 1)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

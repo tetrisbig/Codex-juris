@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 3
+    const val DB_VERSION = 7
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -20,26 +20,50 @@ internal object HistorySchema {
         "norm_causa", "note", "source", "confidence", "published_at"
     )
 
-    /** Colunas acrescentadas em v3 — todas nullable para preservar dados antigos. */
+    /** Colunas acrescentadas em v3/v4 — todas nullable para preservar dados antigos. */
     val ARTICLE_HISTORY_ADDED_COLUMNS: List<String> = listOf(
         "event_id", "event_date", "signed_at", "operation", "target_key", "target_label",
         "recovery_status", "verification", "evidence_url", "previous_text", "next_text",
-        "rationale", "effects_from", "effects_to"
+        "rationale", "effects_from", "effects_to", "effective_basis"
     )
 
     val ARTICLE_HISTORY_COLUMNS: List<String>
         get() = ARTICLE_HISTORY_BASE_COLUMNS + ARTICLE_HISTORY_ADDED_COLUMNS
 
     /** Diferença tolerante a caixa, usada antes de cada ALTER TABLE. */
-    fun missingColumns(existing: Collection<String>): List<String> {
+    fun missingColumns(
+        existing: Collection<String>,
+        desejadas: List<String> = ARTICLE_HISTORY_ADDED_COLUMNS,
+    ): List<String> {
         val normalized = existing.map { it.lowercase(Locale.ROOT) }.toSet()
-        return ARTICLE_HISTORY_ADDED_COLUMNS.filterNot {
+        return desejadas.filterNot {
             normalized.contains(it.lowercase(Locale.ROOT))
         }
     }
 
     fun alterStatements(existing: Collection<String>): List<String> =
         missingColumns(existing).map { "ALTER TABLE article_history ADD COLUMN $it TEXT" }
+
+    /** C-09: colunas acrescentadas aos alvos de proposição, somente ADD COLUMN. */
+    val PROPOSITION_TARGET_ADDED_COLUMNS: List<String> = listOf(
+        "review_status", "reviewed_by", "reviewed_at", "evidence_url", "review_note",
+        "target_key",
+    )
+
+    const val REVIEW_STATUS_PENDENTE = "PENDENTE"
+
+    fun missingPropositionTargetColumns(existing: Collection<String>): List<String> =
+        missingColumns(existing, PROPOSITION_TARGET_ADDED_COLUMNS)
+
+    /** Linhas antigas passam a ter `PENDENTE`; nenhuma é apagada ou renomeada. */
+    fun alterPropositionTargetStatements(existing: Collection<String>): List<String> =
+        missingPropositionTargetColumns(existing).map { coluna ->
+            if (coluna == "review_status") {
+                "ALTER TABLE proposition_target ADD COLUMN $coluna TEXT NOT NULL DEFAULT '$REVIEW_STATUS_PENDENTE'"
+            } else {
+                "ALTER TABLE proposition_target ADD COLUMN $coluna TEXT"
+            }
+        }
 
     val CREATE_ARTICLE_HISTORY_BASE: String = """
         CREATE TABLE IF NOT EXISTS article_history(
@@ -85,6 +109,39 @@ internal object HistorySchema {
             rationale TEXT,
             effects_from TEXT,
             effects_to TEXT,
+            PRIMARY KEY(article_uid, sequence)
+        )
+    """.trimIndent()
+
+    /** Instalação nova v4: mesma tabela v3 + effective_basis (Fase D). */
+    val CREATE_ARTICLE_HISTORY_V4: String = """
+        CREATE TABLE IF NOT EXISTS article_history(
+            article_uid TEXT NOT NULL,
+            sequence INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            text TEXT NOT NULL,
+            effective_from TEXT,
+            effective_to TEXT,
+            norm_causa TEXT,
+            note TEXT,
+            source TEXT,
+            confidence TEXT,
+            published_at TEXT,
+            event_id TEXT,
+            event_date TEXT,
+            signed_at TEXT,
+            operation TEXT,
+            target_key TEXT,
+            target_label TEXT,
+            recovery_status TEXT,
+            verification TEXT,
+            evidence_url TEXT,
+            previous_text TEXT,
+            next_text TEXT,
+            rationale TEXT,
+            effects_from TEXT,
+            effects_to TEXT,
+            effective_basis TEXT,
             PRIMARY KEY(article_uid, sequence)
         )
     """.trimIndent()
@@ -174,6 +231,148 @@ internal object HistorySchema {
 
     val V3_STATEMENTS: List<String>
         get() = V3_TABLES.values + V3_INDEXES
+
+    /**
+     * Fase E: proposições em curso. Tabelas novas e índices idempotentes —
+     * nenhuma coluna antiga é alterada e nenhuma tabela é removida.
+     * `proposition_target.norm_uid` referencia a norma do catálogo; quando o
+     * detector não tem certeza, nenhuma linha é gravada (E3).
+     */
+    val V5_TABLES: Map<String, String> = linkedMapOf(
+        "proposition" to """
+            CREATE TABLE IF NOT EXISTS proposition(
+                id TEXT PRIMARY KEY,
+                sigla TEXT NOT NULL,
+                numero TEXT NOT NULL,
+                ano TEXT NOT NULL,
+                ementa TEXT,
+                situacao TEXT,
+                situacao_tramitacao TEXT NOT NULL,
+                cod_situacao TEXT,
+                data_situacao TEXT,
+                data_atualizacao TEXT,
+                url TEXT,
+                checked_at TEXT NOT NULL,
+                janela_desde TEXT,
+                janela_ate TEXT,
+                lacunas TEXT
+            )
+        """.trimIndent(),
+        "proposition_source" to """
+            CREATE TABLE IF NOT EXISTS proposition_source(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                casa TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                url TEXT,
+                situacao TEXT
+            )
+        """.trimIndent(),
+        "proposition_target" to """
+            CREATE TABLE IF NOT EXISTS proposition_target(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                norm_uid TEXT NOT NULL REFERENCES norm(uid),
+                article_numbers TEXT NOT NULL,
+                method TEXT NOT NULL,
+                evidence TEXT NOT NULL,
+                confidence TEXT NOT NULL,
+                detected_at TEXT NOT NULL,
+                review_status TEXT NOT NULL DEFAULT 'PENDENTE',
+                reviewed_by TEXT,
+                reviewed_at TEXT,
+                evidence_url TEXT,
+                review_note TEXT,
+                target_key TEXT
+            )
+        """.trimIndent(),
+        "proposition_status_log" to """
+            CREATE TABLE IF NOT EXISTS proposition_status_log(
+                id TEXT PRIMARY KEY,
+                proposition_id TEXT NOT NULL REFERENCES proposition(id) ON DELETE CASCADE,
+                situacao TEXT NOT NULL,
+                cod_situacao TEXT,
+                data_situacao TEXT,
+                detected_at TEXT NOT NULL
+            )
+        """.trimIndent()
+    )
+
+    val V5_INDEXES: List<String> = listOf(
+        "CREATE INDEX IF NOT EXISTS idx_proposition_source_prop ON proposition_source(proposition_id)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_target_prop ON proposition_target(proposition_id)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_target_norm ON proposition_target(norm_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_proposition_status_prop ON proposition_status_log(proposition_id)"
+    )
+
+    val V5_STATEMENTS: List<String>
+        get() = V5_TABLES.values + V5_INDEXES
+
+    /**
+     * Fase F1: capas processuais explícitas. Tabelas novas e índices
+     * idempotentes; nenhuma coluna antiga é alterada e nada é removido.
+     * `precedent` existe para upgrade futuro e permanece vazia: nenhuma tese
+     * é inferida de metadado, ementa ou texto de terceiro nesta fase.
+     */
+    val V7_TABLES: Map<String, String> = linkedMapOf(
+        "juris_ref" to """
+            CREATE TABLE IF NOT EXISTS juris_ref(
+                ref_id TEXT PRIMARY KEY,
+                norm_uid TEXT NOT NULL REFERENCES norm(uid),
+                article_uid TEXT NOT NULL,
+                article_number TEXT NOT NULL,
+                juris_ref TEXT NOT NULL,
+                citation_text TEXT NOT NULL,
+                badge TEXT NOT NULL CHECK(badge IN ('OFICIAL', 'CURADO')),
+                source TEXT NOT NULL,
+                process_number TEXT,
+                tribunal TEXT NOT NULL,
+                classe TEXT,
+                orgao_julgador TEXT,
+                relator TEXT,
+                redator TEXT,
+                assuntos TEXT,
+                movimentos TEXT,
+                evidence_url TEXT NOT NULL,
+                portal_url TEXT,
+                link_type TEXT NOT NULL,
+                checked_at TEXT NOT NULL,
+                snapshot_age_hours INTEGER,
+                lacuna TEXT,
+                review_status TEXT NOT NULL DEFAULT 'PENDENTE',
+                target_key TEXT,
+                reviewed_by TEXT,
+                reviewed_at TEXT,
+                review_note TEXT
+            )
+        """.trimIndent(),
+        "juris_favorite" to """
+            CREATE TABLE IF NOT EXISTS juris_favorite(
+                ref_id TEXT NOT NULL REFERENCES juris_ref(ref_id) ON DELETE CASCADE,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY(ref_id, created_at)
+            )
+        """.trimIndent(),
+        "precedent" to """
+            CREATE TABLE IF NOT EXISTS precedent(
+                ref_id TEXT PRIMARY KEY,
+                juris_ref_id TEXT NOT NULL REFERENCES juris_ref(ref_id) ON DELETE CASCADE,
+                tese TEXT,
+                evidence_url TEXT,
+                status TEXT NOT NULL DEFAULT 'SEM_TESE'
+            )
+        """.trimIndent()
+    )
+
+    val V7_INDEXES: List<String> = listOf(
+        "CREATE INDEX IF NOT EXISTS idx_juris_ref_norm ON juris_ref(norm_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_juris_ref_article ON juris_ref(article_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_juris_favorite_ref ON juris_favorite(ref_id)",
+        "CREATE INDEX IF NOT EXISTS idx_precedent_juris_ref ON precedent(juris_ref_id)"
+    )
+
+    val V7_STATEMENTS: List<String>
+        get() = V7_TABLES.values + V7_INDEXES
 }
 
 class LawDatabase(context: Context) :
@@ -250,8 +449,8 @@ class LawDatabase(context: Context) :
             """.trimIndent()
         )
 
-        // Instalação nova já nasce com todas as colunas 1.6.
-        db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_V3)
+        // Instalação nova já nasce com todas as colunas 1.7 (inclusive Fase D).
+        db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_V4)
         db.execSQL("CREATE INDEX idx_article_history_uid ON article_history(article_uid)")
 
         db.execSQL(
@@ -294,6 +493,8 @@ class LawDatabase(context: Context) :
         )
 
         createV3Objects(db)
+        createV5Objects(db)
+        createV7Objects(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -308,6 +509,22 @@ class LawDatabase(context: Context) :
                 db.execSQL(HistorySchema.CREATE_ARTICLE_HISTORY_BASE)
                 addMissingArticleHistoryColumns(db)
                 createV3Objects(db)
+            }
+            if (oldVersion < 4) {
+                // Fase D: ADD COLUMN apenas; effective_basis nunca remove coluna antiga.
+                addMissingArticleHistoryColumns(db)
+            }
+            if (oldVersion < 5) {
+                // Fase E: apenas CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS.
+                createV5Objects(db)
+            }
+            if (oldVersion < 6) {
+                // C-09: ADD COLUMN apenas; linhas e colunas antigas preservadas.
+                addMissingPropositionTargetColumns(db)
+            }
+            if (oldVersion < 7) {
+                // F1: somente CREATE TABLE/INDEX IF NOT EXISTS.
+                createV7Objects(db)
             }
             db.setTransactionSuccessful()
         } finally {
@@ -326,15 +543,34 @@ class LawDatabase(context: Context) :
         HistorySchema.V3_STATEMENTS.forEach { db.execSQL(it) }
     }
 
+    private fun createV5Objects(db: SQLiteDatabase) {
+        HistorySchema.V5_STATEMENTS.forEach { db.execSQL(it) }
+    }
+
+    private fun createV7Objects(db: SQLiteDatabase) {
+        HistorySchema.V7_STATEMENTS.forEach { db.execSQL(it) }
+    }
+
     /** ALTER seguro: consulta PRAGMA table_info antes de mexer em cada coluna. */
-    private fun addMissingArticleHistoryColumns(db: SQLiteDatabase) {
+    private fun colunasExistentes(db: SQLiteDatabase, tabela: String): Set<String> {
         val existing = mutableSetOf<String>()
-        db.rawQuery("PRAGMA table_info(article_history)", null).use { cursor ->
+        db.rawQuery("PRAGMA table_info($tabela)", null).use { cursor ->
             val nameIndex = cursor.getColumnIndex("name")
             if (nameIndex >= 0) {
                 while (cursor.moveToNext()) existing += cursor.getString(nameIndex)
             }
         }
-        HistorySchema.alterStatements(existing).forEach { db.execSQL(it) }
+        return existing
+    }
+
+    private fun addMissingArticleHistoryColumns(db: SQLiteDatabase) {
+        HistorySchema.alterStatements(colunasExistentes(db, "article_history"))
+            .forEach { db.execSQL(it) }
+    }
+
+    private fun addMissingPropositionTargetColumns(db: SQLiteDatabase) {
+        HistorySchema.alterPropositionTargetStatements(
+            colunasExistentes(db, "proposition_target")
+        ).forEach { db.execSQL(it) }
     }
 }
