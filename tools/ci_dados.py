@@ -34,12 +34,17 @@ def main() -> int:
         try:
             processo = subprocess.run(
                 comando, cwd=ROOT, capture_output=True, text=True, check=False)
+            linhas = (processo.stderr or processo.stdout).strip().splitlines()
+            falhas = [linha for linha in linhas
+                      if linha.startswith(("FAIL:", "ERROR:", "AssertionError:"))]
             etapas.append({
                 "etapa": nome,
                 "ok": processo.returncode == 0,
                 "exit": processo.returncode,
-                "resumo": (processo.stderr or processo.stdout).strip().splitlines()[-1:]
-                          or ["sem saída"],
+                # Inclui o nome do teste que falhou: sem isso o runner só
+                # mostrava "FAILED (failures=1)" e exigia outro deploy para
+                # descobrir qual verificação abortou a publicação.
+                "resumo": (falhas + linhas[-1:])[:8] or ["sem saída"],
             })
         except OSError as erro:
             etapas.append({"etapa": nome, "ok": False, "resumo": str(erro)})
