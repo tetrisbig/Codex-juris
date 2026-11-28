@@ -6,12 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Testes puros do esquema v3/v4/v5/v6 (sem Android/SQLite runtime). */
+/** Testes puros do esquema v3/v4/v5/v6/v7 (sem Android/SQLite runtime). */
 class HistorySchemaTest {
 
     @Test
-    fun versaoDoBancoEhSeis() {
-        assertEquals(6, HistorySchema.DB_VERSION)
+    fun versaoDoBancoEhSete() {
+        assertEquals(7, HistorySchema.DB_VERSION)
     }
 
     @Test
@@ -128,5 +128,26 @@ class HistorySchemaTest {
             HistorySchema.V5_INDEXES.size,
             HistorySchema.V5_INDEXES.map { it.substringAfter("INDEX ").substringBefore(" ON") }.toSet().size
         )
+    }
+
+    @Test
+    fun tabelasV7DeJurisprudenciaSaoAdicionaisESemTese() {
+        assertEquals(
+            setOf("juris_ref", "juris_favorite", "precedent"),
+            HistorySchema.V7_TABLES.keys,
+        )
+        assertTrue(HistorySchema.V7_TABLES.values.all { "CREATE TABLE IF NOT EXISTS" in it })
+        assertTrue(HistorySchema.V7_STATEMENTS.none { "DROP " in it.uppercase() })
+        assertTrue(HistorySchema.V7_STATEMENTS.none { "ALTER " in it.uppercase() })
+        assertTrue(HistorySchema.V7_INDEXES.all { "CREATE INDEX IF NOT EXISTS" in it })
+        val juris = HistorySchema.V7_TABLES.getValue("juris_ref")
+        assertTrue(juris.contains("badge TEXT NOT NULL CHECK(badge IN ('OFICIAL', 'CURADO'))"))
+        assertTrue(juris.contains("review_status TEXT NOT NULL DEFAULT 'PENDENTE'"))
+        assertTrue(juris.contains("REFERENCES norm(uid)"))
+        assertTrue(juris.contains("evidence_url TEXT NOT NULL"))
+        assertFalse("tese" in juris)
+        val precedente = HistorySchema.V7_TABLES.getValue("precedent")
+        assertTrue(precedente.contains("status TEXT NOT NULL DEFAULT 'SEM_TESE'"))
+        assertTrue(precedente.contains("REFERENCES juris_ref(ref_id)"))
     }
 }

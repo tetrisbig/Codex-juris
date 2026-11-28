@@ -1,7 +1,12 @@
 {
   "contract_version": 2,
-  "data_version": "1.7.0-20261128T133001Z",
+  "data_version": "1.7.0-20261128T155227Z",
   "files": {
+    "juris/processos.json": {
+      "sha256": "0c682660e5ecd7746d9cd22ad1dc1f180ef7281f8aacc89a07c61b6e69ac7eaf",
+      "size": 7751,
+      "url": "assets/juris/processos.json"
+    },
     "laws/codigo-civil-lei-10406-2002.md": {
       "sha256": "02f30e533422f8aed9566953b7a731642b3d2293de3c373f5646c8d799ee7137",
       "size": 673262,
@@ -118,8 +123,8 @@
       "url": "assets/senado/timeline.json"
     }
   },
-  "generated_at": "2026-11-28T13:30:01.525803Z",
+  "generated_at": "2026-11-28T15:52:27.980968Z",
   "min_app_version": "1.7.0",
   "politica": "URLs relativas ao release; o publicador resolve o host, sem inventar endpoint.",
-  "previous_data_version": "1.7.0-20261128T132906Z"
+  "previous_data_version": "1.7.0-20261128T154743Z"
 }

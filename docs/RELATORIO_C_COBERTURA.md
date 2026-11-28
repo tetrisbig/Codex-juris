@@ -208,3 +208,30 @@ considerou a ementa oficial.
   `BUILD SUCCESSFUL`, `verify_phase_e.py` 26/26, `verify_phase_cd.py` e
   `audit_sqlite.py` aprovados, manifest válido, `ci_dados.py` 5/5 com
   `publicado: false`, verificador L2 APPROVE.
+
+## Adendo v7 — F1 (capas processuais, 28/11/2026)
+
+A Fase F1 não alterou nenhuma métrica C. `history.json` permanece com o mesmo
+`sha256` (`251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`),
+3.909 rótulos, 261 colisões, 564 mismatches e 330 dossiês. As 3 capas e os 3
+vínculos ficam em tabelas/asset próprios; nenhum foi promovido a redação,
+vigência, `recoveryStatus` ou `recoveryDecision`.
+
+Cobertura **declarada**, não completa: STF 3 capas curadas (ADI 5953, ADI 5534,
+ADPF 54), obtidas das páginas oficiais indicadas no asset; TRT-2 0 capas — a
+citação literal na CLT art. 223-G existe, mas a API pública do DataJud
+respondeu 504 e nenhum metadado foi preenchido por inferência. As demais
+remissões do corpus (inclusive ADI 6050/6069/6082) seguem sem capa confirmada.
+
+Limitações registradas: STF fora do índice público do DataJud; a API não traz
+texto decisório, partes ou documentos; a completude varia por tribunal;
+assuntos ausentes dos metadados públicos ficam vazios; andamentos são rótulos
+e datas publicados, não ementa ou tese. A tela mostra explicitamente essas
+lacunas e a idade do snapshot quando não há rede.
+
+Verificação: 116 testes Python, 64 testes Kotlin/0 falhas, Gradle
+`BUILD SUCCESSFUL`, `verify_phase_f1.py` 16/16 (inclui a CLI `--check`),
+`audit_sqlite.py` `gate_publicacao: true`, `ci_dados.py` 6/6 com
+`publicado: false`, `git diff --check` limpo. O primeiro veredito L2 foi
+REJECT por falha na CLI `--check` do gerador; corrigida, com teste de
+regressão, o segundo veredito foi **APPROVE**.

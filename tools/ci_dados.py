@@ -22,6 +22,7 @@ COMANDOS = [
     ("auditoria", [sys.executable, "tools/audit_sqlite.py"]),
     ("verificacao_cd", [sys.executable, "tools/verify_phase_cd.py"]),
     ("verificacao_e", [sys.executable, "tools/verify_phase_e.py"]),
+    ("verificacao_f1", [sys.executable, "tools/verify_phase_f1.py"]),
     ("manifest", [sys.executable, "tools/build_manifest.py", "--check"]),
 ]
 

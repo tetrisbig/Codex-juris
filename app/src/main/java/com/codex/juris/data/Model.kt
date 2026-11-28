@@ -130,6 +130,74 @@ data class Proposition(
     val targets: List<PropositionTarget>
 )
 
+/** F1: andamento de capa — apenas rótulo e data publicados pelo tribunal. */
+data class JurisMovement(
+    val data: String,
+    val descricao: String
+)
+
+/** F1: vínculo norma↔processo. Nunca é inferido de ementa ou texto decisório. */
+data class JurisTarget(
+    val refId: String,
+    val targetKey: String,
+    val normUid: String,
+    val articleUid: String,
+    val articleNumber: String,
+    val method: String,
+    val evidence: String,
+    val evidenceFile: String,
+    val reviewStatus: String = "PENDENTE",
+    val reviewedBy: String = "",
+    val reviewedAt: String = "",
+    val reviewNote: String = ""
+)
+
+/**
+ * F1: capa processual. `badge` identifica a origem do metadado (OFICIAL =
+ * CNJ/DataJud; CURADO = página oficial nomeada). Nenhum texto decisório,
+ * ementa ou tese entra neste modelo.
+ */
+data class JurisProcess(
+    val refId: String,
+    val capaId: String,
+    val jurisRef: String,
+    val numeroProcesso: String,
+    val tribunal: String,
+    val classe: String,
+    val orgaoJulgador: String,
+    val relator: String,
+    val redator: String,
+    val assuntos: List<String>,
+    val movimentos: List<JurisMovement>,
+    val badge: String,
+    val source: String,
+    val evidenceUrl: String,
+    val movementsUrl: String,
+    val linkType: String,
+    val checkedAt: String,
+    val targets: List<JurisTarget> = emptyList(),
+    val acompanhado: Boolean = false
+) {
+    /** Aviso local de idade do snapshot: nunca inventa dado de rede. */
+    val idadeHoras: Long
+        get() = runCatching {
+            val texto = checkedAt.replace("Z", "+00:00")
+            val normalizado = Regex("""(T\d{2}:\d{2})(\+00:00)$""")
+                .replace(texto, "$1:00$2")
+            val instant = java.time.Instant.parse(normalizado)
+            ((System.currentTimeMillis() - instant.toEpochMilli()) / 3_600_000L).coerceAtLeast(0)
+        }.getOrDefault(0)
+}
+
+/** F1: cobertura declarada, sem promessa de completude. */
+data class JurisCoverage(
+    val declarada: Boolean,
+    val porTribunal: List<Pair<String, Int>>,
+    val lacunas: List<String>,
+    val semTextoDecisorio: Boolean,
+    val semTeseInferida: Boolean
+)
+
 data class ParsedArticle(
     val uid: String,
     val label: String,

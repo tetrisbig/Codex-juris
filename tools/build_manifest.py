@@ -53,12 +53,22 @@ def arquivos_dos_assets(raiz: Path = ASSETS) -> dict:
 def contagens(raiz: Path = ASSETS) -> dict:
     history = json.loads((raiz / "lawversions/history.json").read_text(encoding="utf-8"))
     timeline = json.loads((raiz / "senado/timeline.json").read_text(encoding="utf-8"))
-    return {
+    resultado = {
         "norms": len(timeline.get("norms") or {}),
         "articles": len(history.get("entries") or {}),
         "events": sum(len(n.get("events") or []) for n in (timeline.get("norms") or {}).values()),
         "versions": sum(len(e.get("versions") or []) for e in history.get("entries", {}).values()),
     }
+    caminho_juris = raiz / "juris/processos.json"
+    if caminho_juris.is_file():
+        juris = json.loads(caminho_juris.read_text(encoding="utf-8"))
+        processos = juris.get("processes") or []
+        resultado.update({
+            "juris_processes": len(processos),
+            "juris_links": sum(len(p.get("targets") or []) for p in processos),
+            "juris_lacunas": len(juris.get("lacunas") or []),
+        })
+    return resultado
 
 
 def fontes(raiz: Path = ASSETS) -> dict:
@@ -89,6 +99,18 @@ def fontes(raiz: Path = ASSETS) -> dict:
                 "last_checked_at": proposicoes.get("checkedAt"),
                 "falhas": dados.get("falhas") or [],
             }
+
+    # Fase F1: somente estado declarado no snapshot; nenhuma coleta é inventada.
+    caminho_juris = raiz / "juris/processos.json"
+    if caminho_juris.is_file():
+        juris = json.loads(caminho_juris.read_text(encoding="utf-8"))
+        coleta = (juris.get("coleta") or {}).get("datajud") or {}
+        resultado["datajud"] = {
+            "last_checked_at": juris.get("checkedAt"),
+            "estado": coleta.get("estado"),
+            "endpoint": coleta.get("endpoint"),
+            "motivo": coleta.get("motivo"),
+        }
     return resultado
 
 
@@ -114,25 +136,29 @@ def gate(aprovado: bool, razao: str) -> dict:
 
 
 def executar_gate(raiz: Path = ROOT) -> dict:
-    """Gate real: auditoria SQLite + verificação C/D; falha = nenhum manifest."""
+    """Gate real: auditoria + verificações C/D, E e F1; falha = nenhum manifest."""
     try:
-        auditoria = subprocess.run(
-            [sys.executable, str(raiz / "tools/audit_sqlite.py")],
-            cwd=raiz, capture_output=True, text=True, check=True,
-        )
-        dados = json.loads(auditoria.stdout)
-        if not dados.get("gate_publicacao"):
-            return gate(False, "audit_sqlite.py: gate_publicacao=false")
-        verificacao = subprocess.run(
-            [sys.executable, str(raiz / "tools/verify_phase_cd.py")],
-            cwd=raiz, capture_output=True, text=True, check=True,
-        )
-        verificado = json.loads(verificacao.stdout)
-        if not verificado.get("checks", {}).get("aprovado"):
-            return gate(False, "verify_phase_cd.py: checks.aprovado=false")
+        for arquivo, chave in (
+            ("audit_sqlite.py", "gate_publicacao"),
+            ("verify_phase_cd.py", None),
+            ("verify_phase_e.py", None),
+            ("verify_phase_f1.py", None),
+        ):
+            processo = subprocess.run(
+                [sys.executable, str(raiz / "tools" / arquivo)],
+                cwd=raiz, capture_output=True, text=True, check=True,
+            )
+            dados = json.loads(processo.stdout)
+            if chave == "gate_publicacao" and not dados.get(chave):
+                return gate(False, f"{arquivo}: {chave}=false")
+            if chave is None and not (
+                dados.get("aprovado") is True
+                or dados.get("checks", {}).get("aprovado") is True
+            ):
+                return gate(False, f"{arquivo}: aprovado=false")
     except (subprocess.CalledProcessError, json.JSONDecodeError, OSError) as erro:
         return gate(False, f"gate não executável: {erro}")
-    return gate(True, "audit_sqlite.py + verify_phase_cd.py aprovados")
+    return gate(True, "audit_sqlite.py + verify_phase_cd/e/f1 aprovados")
 
 
 def montar_buildinfo(raiz: Path = ASSETS, agora: dt.datetime | None = None) -> dict:

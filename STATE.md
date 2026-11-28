@@ -1,7 +1,7 @@
 # Estado do loop — CodexJuris v1.7
 
-Data-base: 2026-11-27 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
-Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
+Data-base: 2026-11-28 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
+Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final).
 
 ## Fase B fechada
 
@@ -248,15 +248,46 @@ Worktree: `.worktrees/v1.7-b` · branch: `phase-b`.
   release.
 - Verificador L2 da importação: **APPROVE**, sem achados bloqueantes.
 
+## Fase F1 — implementada no worktree (sem commit/tag)
+
+- ADR-001 carimbada por Ledson em `2026-11-28T14:20Z`, opção (ii): capa
+  processual (DataJud) + links profundos para portais oficiais. C-01 marcado
+  `CONCLUÍDO` no Apêndice C.
+- Curadoria versionada `docs/F1_FONTES_OFICIAIS.json`; gerador único
+  `tools/juris_f1.py` produz `app/src/main/assets/juris/processos.json` com
+  3 capas STF (`badge=CURADO`), 3 vínculos literais e 4 lacunas. Hash do asset:
+  `0c682660e5ecd7746d9cd22ad1dc1f180ef7281f8aacc89a07c61b6e69ac7eaf`.
+- `DB_VERSION = 7`: `juris_ref`, `juris_favorite`, `precedent` (vazia), todas
+  `CREATE TABLE IF NOT EXISTS`, sem `DROP` e sem `ALTER` novo. Ingestão
+  idempotente; favoritos e aviso local de novos andamentos são somente aditivos.
+- UI: aba “Processos”, área “Processos e julgados”, seção “Processos
+  relacionados” no artigo e resumo na norma. Links apenas HTTPS `*.jus.br`.
+  Offline-first com aviso de idade; deep link exige rede.
+- Nenhum texto decisório, ementa ou tese: `precedent` permanece vazia e todos
+  os vínculos ficam `PENDENTE`. TRT-2 `1004752-21.2020.5.02.0000` é lacuna
+  explícita (DataJud 504), não capa inventada.
+- Gate/manifest/CI: `audit_sqlite.py` `gate_publicacao: true`;
+  `verify_phase_f1.py` 16/16 (inclui a CLI `--check`); `build_manifest.py`
+  aprovado com `data_version 1.7.0-20261128T155227Z`; `ci_dados.py` 6/6,
+  `publicado: false`; `git diff --check` limpo. Verificador L2: 1º REJECT
+  (`KeyError` em `--check`), corrigido; 2º **APPROVE**.
+- Evidências: 116 testes Python OK, 64 testes Kotlin/0 falhas, Gradle
+  `:app:testDebugUnitTest :app:assembleDebug` `BUILD SUCCESSFUL`,
+  `history.json` com `sha256`
+  `251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`.
+- Com autorização do dono: commit local `693d517` e tag anotada
+  `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi executado.
+
 ## Próximo
 
-1. F: somente com ADR-001 aprovado pelo dono (atualmente bloqueada).
+1. F1 entregue: verificador L2 **APPROVE**, commit local `693d517` e tag
+   anotada `v1.7-f1-phaseF1` (sem push/merge/release).
 2. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
 
 ## Decisões pendentes do dono (Apêndice C)
 
-- Jurisprudência (Fase F / ADR-001).
+- ~~Jurisprudência (Fase F / ADR-001)~~ — decidida em `2026-11-28T14:20Z`.
 - Próximas normas do acervo.
 - Âmbito municipal.
 - Assinatura do manifest de dados.

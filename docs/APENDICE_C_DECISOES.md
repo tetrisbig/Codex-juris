@@ -5,7 +5,7 @@ Nenhuma delas foi resolvida por inferência neste loop.
 
 | ID | Decisão necessária | Estado | Bloqueia | Referência |
 |---|---|---|---|---|
-| C-01 | Aprovar ADR-001 (jurisprudência/súmulas) | **AGUARDANDO** | Fase F inteira | `docs/ADR-001-jurisprudencia.md` |
+| C-01 | Aprovar ADR-001 (jurisprudência/súmulas) | **CONCLUÍDO** (2026-11-28T14:20Z, Ledson) | — | `docs/ADR-001-jurisprudencia.md` |
 | C-02 | Canal de feedback do usuário (issue pública, e-mail ou deep link) e política de dados pessoais | **AGUARDANDO** | Botão "reportar problema neste dado" (G8) | `docs/RUNBOOK.md` §7 |
 | C-03 | Host público que servirá `update-manifest.json` e os assets | **AGUARDANDO** | Publicação/release da Fase G; canal OTA real | `dist/update-manifest.json` (URLs relativas) |
 | C-04 | Credenciais INLABS válidas (`CJ_INLABS_EMAIL`/`CJ_INLABS_PASSWORD`) e autorização de uso | **AGUARDANDO** | Recuperação de texto das decisões INLABS | Fase B / `docs/GERACAO_RELATORIO.md` |

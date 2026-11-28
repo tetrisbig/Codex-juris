@@ -174,7 +174,7 @@ class AssetEPersistenciaTest(unittest.TestCase):
 
     def test_sqlite_e_add_only_com_dados_de_proposicoes(self):
         fonte = (ROOT / "app/src/main/java/com/codex/juris/data/LawDatabase.kt").read_text()
-        self.assertIn("const val DB_VERSION = 6", fonte)
+        self.assertIn("const val DB_VERSION = 7", fonte)
         self.assertNotIn("DROP ", fonte.upper())
         self.assertIn("CREATE TABLE IF NOT EXISTS proposition", fonte)
         alteracoes = re.findall(r'ALTER\s+TABLE\s+\w+\s+(.+?)(?:"|\)|$)', fonte, re.I | re.S)

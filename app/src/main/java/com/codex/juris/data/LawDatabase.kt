@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 6
+    const val DB_VERSION = 7
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -307,6 +307,72 @@ internal object HistorySchema {
 
     val V5_STATEMENTS: List<String>
         get() = V5_TABLES.values + V5_INDEXES
+
+    /**
+     * Fase F1: capas processuais explícitas. Tabelas novas e índices
+     * idempotentes; nenhuma coluna antiga é alterada e nada é removido.
+     * `precedent` existe para upgrade futuro e permanece vazia: nenhuma tese
+     * é inferida de metadado, ementa ou texto de terceiro nesta fase.
+     */
+    val V7_TABLES: Map<String, String> = linkedMapOf(
+        "juris_ref" to """
+            CREATE TABLE IF NOT EXISTS juris_ref(
+                ref_id TEXT PRIMARY KEY,
+                norm_uid TEXT NOT NULL REFERENCES norm(uid),
+                article_uid TEXT NOT NULL,
+                article_number TEXT NOT NULL,
+                juris_ref TEXT NOT NULL,
+                citation_text TEXT NOT NULL,
+                badge TEXT NOT NULL CHECK(badge IN ('OFICIAL', 'CURADO')),
+                source TEXT NOT NULL,
+                process_number TEXT,
+                tribunal TEXT NOT NULL,
+                classe TEXT,
+                orgao_julgador TEXT,
+                relator TEXT,
+                redator TEXT,
+                assuntos TEXT,
+                movimentos TEXT,
+                evidence_url TEXT NOT NULL,
+                portal_url TEXT,
+                link_type TEXT NOT NULL,
+                checked_at TEXT NOT NULL,
+                snapshot_age_hours INTEGER,
+                lacuna TEXT,
+                review_status TEXT NOT NULL DEFAULT 'PENDENTE',
+                target_key TEXT,
+                reviewed_by TEXT,
+                reviewed_at TEXT,
+                review_note TEXT
+            )
+        """.trimIndent(),
+        "juris_favorite" to """
+            CREATE TABLE IF NOT EXISTS juris_favorite(
+                ref_id TEXT NOT NULL REFERENCES juris_ref(ref_id) ON DELETE CASCADE,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY(ref_id, created_at)
+            )
+        """.trimIndent(),
+        "precedent" to """
+            CREATE TABLE IF NOT EXISTS precedent(
+                ref_id TEXT PRIMARY KEY,
+                juris_ref_id TEXT NOT NULL REFERENCES juris_ref(ref_id) ON DELETE CASCADE,
+                tese TEXT,
+                evidence_url TEXT,
+                status TEXT NOT NULL DEFAULT 'SEM_TESE'
+            )
+        """.trimIndent()
+    )
+
+    val V7_INDEXES: List<String> = listOf(
+        "CREATE INDEX IF NOT EXISTS idx_juris_ref_norm ON juris_ref(norm_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_juris_ref_article ON juris_ref(article_uid)",
+        "CREATE INDEX IF NOT EXISTS idx_juris_favorite_ref ON juris_favorite(ref_id)",
+        "CREATE INDEX IF NOT EXISTS idx_precedent_juris_ref ON precedent(juris_ref_id)"
+    )
+
+    val V7_STATEMENTS: List<String>
+        get() = V7_TABLES.values + V7_INDEXES
 }
 
 class LawDatabase(context: Context) :
@@ -428,6 +494,7 @@ class LawDatabase(context: Context) :
 
         createV3Objects(db)
         createV5Objects(db)
+        createV7Objects(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -455,6 +522,10 @@ class LawDatabase(context: Context) :
                 // C-09: ADD COLUMN apenas; linhas e colunas antigas preservadas.
                 addMissingPropositionTargetColumns(db)
             }
+            if (oldVersion < 7) {
+                // F1: somente CREATE TABLE/INDEX IF NOT EXISTS.
+                createV7Objects(db)
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -474,6 +545,10 @@ class LawDatabase(context: Context) :
 
     private fun createV5Objects(db: SQLiteDatabase) {
         HistorySchema.V5_STATEMENTS.forEach { db.execSQL(it) }
+    }
+
+    private fun createV7Objects(db: SQLiteDatabase) {
+        HistorySchema.V7_STATEMENTS.forEach { db.execSQL(it) }
     }
 
     /** ALTER seguro: consulta PRAGMA table_info antes de mexer em cada coluna. */

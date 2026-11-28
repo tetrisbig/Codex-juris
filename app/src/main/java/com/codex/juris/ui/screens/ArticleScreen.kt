@@ -86,7 +86,8 @@ fun ArticleScreen(
     onBack: () -> Unit,
     onOpenArticle: (String) -> Unit,
     onCompare: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    onOpenJuris: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -259,6 +260,14 @@ fun ArticleScreen(
                     }
                 }
             }
+
+            // F1: vínculo explícito por citação literal; nunca por tese inferida.
+            ProcessosRelacionados(
+                repo = repo,
+                normUid = currentNorm.uid,
+                articleUid = currentArticle.uid,
+                onOpenArea = onOpenJuris
+            )
 
             // Abas
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

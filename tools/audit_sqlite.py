@@ -9,6 +9,7 @@ import re
 import sqlite3
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -193,6 +194,54 @@ for proposta in proposicoes.get("propositions") or []:
             ),
         )
 
+# ---------- Fase F1: capas processuais e vínculos literais ----------
+juris_asset = json.loads(
+    (ROOT / "app/src/main/assets/juris/processos.json").read_text(encoding="utf-8")
+)
+PROCESSO_CHECKED_AT = juris_asset.get("checkedAt") or ""
+texto_por_artigo = {linha[0]: linha[6] for linha in article_rows}
+juris_linhas = []
+juris_favoritos = []
+for processo in juris_asset.get("processes") or []:
+    badge = processo.get("badge") or ""
+    if badge not in ("OFICIAL", "CURADO"):
+        continue
+    for alvo in processo.get("targets") or []:
+        ref_id = alvo.get("refId") or ""
+        norm_uid = alvo.get("normUid") or ""
+        article_uid = alvo.get("articleUid") or ""
+        if not ref_id or not norm_uid or not article_uid:
+            continue
+        juris_linhas.append((
+            ref_id, norm_uid, article_uid, str(alvo.get("articleNumber") or ""),
+            processo.get("jurisRef") or "", alvo.get("evidence") or "", badge,
+            processo.get("source") or "", processo.get("numeroProcesso"),
+            processo.get("tribunal") or "", processo.get("classe"),
+            processo.get("orgaoJulgador"), processo.get("relator"), processo.get("redator"),
+            json.dumps(processo.get("assuntos") or [], ensure_ascii=False),
+            json.dumps(processo.get("movimentos") or [], ensure_ascii=False),
+            processo.get("evidenceUrl") or "", processo.get("movementsUrl"),
+            processo.get("linkType") or "tribunal-oficial", PROCESSO_CHECKED_AT,
+            alvo.get("reviewStatus") or "PENDENTE", alvo.get("targetKey"),
+            alvo.get("reviewedBy"), alvo.get("reviewedAt"), alvo.get("reviewNote"),
+        ))
+        juris_favoritos.append((ref_id, PROCESSO_CHECKED_AT))
+
+colunas_juris = (
+    "ref_id,norm_uid,article_uid,article_number,juris_ref,citation_text,badge,source,"
+    "process_number,tribunal,classe,orgao_julgador,relator,redator,assuntos,movimentos,"
+    "evidence_url,portal_url,link_type,checked_at,review_status,target_key,reviewed_by,"
+    "reviewed_at,review_note"
+)
+db.executemany(
+    f"INSERT OR REPLACE INTO juris_ref({colunas_juris}) VALUES({','.join('?' * 25)})",
+    juris_linhas,
+)
+db.executemany(
+    "INSERT OR IGNORE INTO juris_favorite(ref_id, created_at) VALUES(?,?)",
+    juris_favoritos,
+)
+
 db.commit()
 
 # ---------- verificações ----------
@@ -317,6 +366,63 @@ checks["proposition_target_review_colunas_presentes"] = all(
     coluna in {linha[1] for linha in db.execute("PRAGMA table_info(proposition_target)")}
     for coluna in target_added_columns)
 
+# ---------- verificações da Fase F1 ----------
+processos_f1 = juris_asset.get("processes") or []
+alvos_f1 = [alvo for processo in processos_f1 for alvo in (processo.get("targets") or [])]
+checks["f1"] = {
+    "processos": len(processos_f1),
+    "vinculos": len(alvos_f1),
+    "lacunas": len(juris_asset.get("lacunas") or []),
+    "cobertura_declarada": (juris_asset.get("cobertura") or {}).get("declarada") is True,
+    "sem_texto_decisorio": (juris_asset.get("cobertura") or {}).get("semTextoDecisorio") is True,
+    "sem_tese_inferida": (juris_asset.get("cobertura") or {}).get("semTeseInferida") is True,
+}
+checks["f1_juris_ref"] = count("SELECT count(*) FROM juris_ref")
+checks["f1_juris_favorite"] = count("SELECT count(*) FROM juris_favorite")
+checks["f1_precedent"] = count("SELECT count(*) FROM precedent")
+checks["f1_badge_invalido"] = count(
+    "SELECT count(*) FROM juris_ref WHERE badge NOT IN ('OFICIAL','CURADO')")
+checks["f1_url_nao_oficial"] = sum(
+    1 for processo in processos_f1
+    for url in (processo.get("evidenceUrl"), processo.get("movementsUrl"))
+    if url and not (
+        url.startswith("https://")
+        and (urlparse(url).hostname or "").endswith("jus.br")
+    )
+)
+checks["f1_sem_evidencia"] = count(
+    "SELECT count(*) FROM juris_ref WHERE citation_text IS NULL OR citation_text=''")
+checks["f1_sem_metodo"] = sum(1 for alvo in alvos_f1 if not alvo.get("method"))
+checks["f1_review_status_invalido"] = count(
+    "SELECT count(*) FROM juris_ref WHERE review_status NOT IN "
+    "('PENDENTE','CONFIRMADO','REJEITADO')")
+checks["f1_pendente_com_revisao"] = count(
+    "SELECT count(*) FROM juris_ref WHERE review_status='PENDENTE' "
+    "AND (COALESCE(reviewed_by,'')<>'' OR COALESCE(reviewed_at,'')<>'' "
+    "OR COALESCE(review_note,'')<>'')")
+checks["f1_ref_norm_inexistente"] = count(
+    "SELECT count(*) FROM juris_ref j LEFT JOIN norm n ON j.norm_uid=n.uid "
+    "WHERE n.uid IS NULL")
+checks["f1_ref_article_inexistente"] = sum(
+    1 for alvo in alvos_f1 if alvo.get("articleUid") not in texto_por_artigo)
+checks["f1_favorito_orfao"] = count(
+    "SELECT count(*) FROM juris_favorite f LEFT JOIN juris_ref j "
+    "ON f.ref_id=j.ref_id WHERE j.ref_id IS NULL")
+checks["f1_citacao_nao_literal"] = sum(
+    1 for alvo in alvos_f1
+    if str(alvo.get("evidence") or "") not in texto_por_artigo.get(
+        alvo.get("articleUid") or "", ""))
+chaves_conteudo = (
+    {chave for processo in processos_f1 for chave in processo}
+    | {chave for alvo in alvos_f1 for chave in alvo}
+)
+proibidas = ("tese", "ementa", "decisao", "decision", "acordao", "texto_decisorio")
+checks["f1_campos_decisorios"] = sorted(
+    chave for chave in chaves_conteudo
+    if any(palavra in chave.lower() for palavra in proibidas))
+checks["f1_coleta_offline"] = (
+    (juris_asset.get("coleta") or {}).get("datajud", {}).get("estado") == "NAO_CONSULTADO")
+
 # ---------- requisitos v1.7 (Fases A/G) ----------
 checks["recovery_status_ausente"] = count(
     "SELECT count(*) FROM article_history WHERE recovery_status IS NULL OR recovery_status=''")
@@ -366,6 +472,24 @@ checks["gate_publicacao"] = all((
     checks["proposition_target_rejeitado_sem_motivo"] == 0,
     checks["proposition_target_evidencia_nao_oficial"] == 0,
     checks["proposition_target_review_colunas_presentes"] is True,
+    checks["f1"]["cobertura_declarada"] is True,
+    checks["f1"]["sem_texto_decisorio"] is True,
+    checks["f1"]["sem_tese_inferida"] is True,
+    checks["f1"]["lacunas"] > 0,
+    checks["f1_juris_ref"] == checks["f1"]["vinculos"],
+    checks["f1_precedent"] == 0,
+    checks["f1_badge_invalido"] == 0,
+    checks["f1_url_nao_oficial"] == 0,
+    checks["f1_sem_evidencia"] == 0,
+    checks["f1_sem_metodo"] == 0,
+    checks["f1_review_status_invalido"] == 0,
+    checks["f1_pendente_com_revisao"] == 0,
+    checks["f1_ref_norm_inexistente"] == 0,
+    checks["f1_ref_article_inexistente"] == 0,
+    checks["f1_favorito_orfao"] == 0,
+    checks["f1_citacao_nao_literal"] == 0,
+    checks["f1_campos_decisorios"] == [],
+    checks["f1_coleta_offline"] is True,
 ))
 
 # ---------- migração v1 -> v4 ----------

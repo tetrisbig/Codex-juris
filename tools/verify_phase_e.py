@@ -112,7 +112,7 @@ def main() -> int:
             for proposta in props
         ),
         "E5_schema_add_only": (
-            "const val DB_VERSION = 6" in DB and "DROP " not in DB.upper()
+            "const val DB_VERSION = 7" in DB and "DROP " not in DB.upper()
             and "CREATE TABLE IF NOT EXISTS proposition" in DB
             and "CREATE TABLE IF NOT EXISTS proposition_target" in DB
         ),

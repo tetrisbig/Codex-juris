@@ -38,6 +38,11 @@ class Prefs(context: Context) {
         get() = sp.getString("last_update_result", "").orEmpty()
         set(value) = sp.edit().putString("last_update_result", value).apply()
 
+    /** F1: última data de andamento vista por processo (aviso local best-effort). */
+    var jurisSeen: String
+        get() = sp.getString("juris_seen", "").orEmpty()
+        set(value) = sp.edit().putString("juris_seen", value).apply()
+
     fun pushHistory(query: String) {
         val q = query.trim()
         if (q.length < 2) return

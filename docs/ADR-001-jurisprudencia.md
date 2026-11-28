@@ -1,7 +1,9 @@
 # ADR-001 — Jurisprudência e súmulas no CodexJuris
 
-**Status:** AGUARDANDO APROVAÇÃO DO DONO — bloqueia qualquer implementação da Fase F.
-**Data:** 2026-11-27 · **Fase:** F0 (decisão anterior à codificação).
+**Status:** APROVADO pelo dono — opção 2 (capa processual DataJud + links
+profundos para portais oficiais). Libera a Fase F1.
+**Data da decisão:** 2026-11-28T14:20Z · **Autoridade:** Ledson · **Fase:** F0
+(decisão anterior à codificação). Registro original: 2026-11-27.
 
 ## Contexto
 
@@ -35,4 +37,15 @@ com curadoria nomeada; a opção 4 fica condicionada a orçamento aprovado.
 
 ## Decisão do dono
 
-Pendente. Até que esta seção seja preenchida, **F1 não pode ser implementada**.
+Aprovada em `2026-11-28T14:20Z` por **Ledson**: adotar a **opção 2 — capa
+processual (DataJud) + links profundos para portais oficiais**. F1 liberada.
+
+Carimbo recebido: “Carimbo de aprovação: 2026-11-28T14:20Z · autoridade:
+Ledson · decisão: adotar a opção (ii) — capa processual (DataJud) + links
+profundos para portais oficiais. Implementação (F1) conforme §8.”
+
+Escopo entregue: metadados oficiais de capa e movimentações, sem texto de
+decisão, sem ementas, sem teses extraídas, sem busca por conteúdo e sem
+raspagem pesada dos portais superiores. STF não consta da API pública do
+DataJud; suas capas entram apenas por curadoria explícita a partir de página
+oficial do tribunal, com badge `CURADO`.

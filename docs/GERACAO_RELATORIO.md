@@ -352,3 +352,58 @@ continua bloqueada por ADR-001.
   `BUILD SUCCESSFUL`, `verify_phase_e.py` 26/26, `verify_phase_cd.py` e
   `audit_sqlite.py` aprovados, manifest válido, `ci_dados.py` 5/5 com
   `publicado: false`, verificador L2 APPROVE.
+
+## Fase F1 — capa processual DataJud + links profundos (28/11/2026)
+
+- ADR-001 carimbada por Ledson em `2026-11-28T14:20Z`: opção (ii), capa
+  processual (DataJud) + links profundos para portais oficiais. F1 não promoveu
+  nenhum asset v1.6: nenhuma redação, vigência (`effectiveFrom`, `effectsFrom`,
+  `basis`), `recoveryStatus`, `recoveryDecision` ou número histórico mudou.
+- Curadoria versionada em `docs/F1_FONTES_OFICIAIS.json`: **3 capas STF**
+  (ADI 5953, ADI 5534, ADPF 54), todas com `badge=CURADO`, URL oficial do
+  portal e andamentos lidos na aba pública de cada processo. STF não consta da
+  API pública do DataJud; por isso nenhuma capa STF é rotulada `OFICIAL`.
+- Gerador único `tools/juris_f1.py`: lê a curadoria, valida a citação literal
+  `(Vide ...)` no texto legislativo e grava
+  `app/src/main/assets/juris/processos.json` com escrita atômica. Saída:
+  **3 processos, 3 vínculos, 4 lacunas**; `sha256`
+  `0c682660e5ecd7746d9cd22ad1dc1f180ef7281f8aacc89a07c61b6e69ac7eaf`.
+  Duas execuções com o mesmo `--checked-at` produzem o mesmo hash.
+- Vínculos apenas quando a remissão existe literalmente no dispositivo: CPC
+  art. 144 ↔ ADI 5953, CPC art. 535 ↔ ADI 5534, CP art. 128 ↔ ADPF 54.
+  Todos ficam com `reviewStatus=PENDENTE`: nenhum veredito humano foi inventado.
+  A CLT art. 223-G cita `1004752-21.2020.5.02.0000`, mas a consulta ao
+  `api_publica_trt2` encerrou em 504; o processo entra somente como lacuna.
+- `precedent` existe no esquema v7 para evolução futura e permanece **vazia**.
+  Nenhuma tese, ementa, texto integral ou decisão humana é inferida de
+  metadado/andamento; o app mostra só rótulo e data dos andamentos oficiais.
+- UI: área própria “Processos e julgados” com cobertura declarada por
+  tribunal, limitações, filtro, aviso de idade do snapshot, acompanhamento
+  individual e link profundo só para HTTPS em `*.jus.br`; seção “Processos
+  relacionados” na tela do artigo e resumo na tela da norma. Offline-first:
+  snapshot no build, aviso sem rede e link profundo exige rede.
+- Persistência: `DB_VERSION = 7`, tabelas `juris_ref`, `juris_favorite` e
+  `precedent` com `CREATE TABLE IF NOT EXISTS`; nenhum `DROP` e nenhum `ALTER`
+  novo. Ingestão idempotente em `LawRepository`, somente para norma presente
+  no catálogo local.
+- Gate e CI: `audit_sqlite.py` com `gate_publicacao: true`;
+  `verify_phase_f1.py` **16/16** (inclui a CLI `--check`); `build_manifest.py`
+  com `data_version` `1.7.0-20261128T155227Z` e 24 assets; `ci_dados.py`
+  **6/6** com `publicado: false`; `git diff --check` limpo.
+- O primeiro veredito L2 foi REJECT por `KeyError` na CLI `--check` do
+  gerador (`processos` vs. `processes`). Corrigido em `tools/juris_f1.py`,
+  com teste de regressão em `tools/tests/test_v17_f1.py` e check explícito
+  no verificador da fase; a CLI agora responde
+  `{"valido": true, "processos": 3, "vinculos": 3}` sem gravar o asset.
+- Verificação: **116 testes Python** (`unittest discover`), **64 testes
+  Kotlin/0 falhas**, Gradle `:app:testDebugUnitTest :app:assembleDebug`
+  `BUILD SUCCESSFUL`. `history.json` mantém
+  `sha256 = 251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b`.
+- Limitações declaradas: DataJud não fornece texto decisório, partes ou
+  documentos e tem completude variável por tribunal; falhas de rede viram
+  lacuna explícita, nunca capa vazia confirmada. Assuntos não constavam dos
+  metadados consultados e ficam vazios. Cobertura é a listada, não promessa de
+  completude.
+- Verificador L2: 1º REJECT (CLI `--check`), corrigido; 2º **APPROVE**.
+- Com autorização do dono, F1 registrada localmente no commit `693d517` e na
+  tag anotada `v1.7-f1-phaseF1`. Nenhum push, merge ou release foi feito.

@@ -58,13 +58,15 @@ class LawRepository private constructor(private val context: Context) {
         // Instalação que já tinha normas antes da v5 precisa ingerir o novo
         // asset de proposições uma vez; sem isso as tabelas E ficariam vazias.
         val precisaIngerirE = propositionCount() == 0 && assetTemProposicoes()
-        if (normCount() > 0 && !precisaIngerirE) {
+        val precisaIngerirF = jurisCount() == 0 && assetTemJuris()
+        if (normCount() > 0 && !precisaIngerirE && !precisaIngerirF) {
             _ingest.value = IngestState(done = true)
             return@withContext
         }
         mutex.withLock {
             if (normCount() > 0 &&
-                !(propositionCount() == 0 && assetTemProposicoes())
+                !(propositionCount() == 0 && assetTemProposicoes()) &&
+                !(jurisCount() == 0 && assetTemJuris())
             ) {
                 _ingest.value = IngestState(done = true)
                 return@withLock
@@ -81,6 +83,17 @@ class LawRepository private constructor(private val context: Context) {
         val bruto = readData("proposicoes/proposicoes.json") ?: return false
         return runCatching {
             (JSONObject(bruto).optJSONArray("propositions")?.length() ?: 0) > 0
+        }.getOrDefault(false)
+    }
+
+    private fun jurisCount(): Int = db.readableDatabase.rawQuery(
+        "SELECT count(*) FROM juris_ref", null
+    ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    private fun assetTemJuris(): Boolean {
+        val bruto = readData("juris/processos.json") ?: return false
+        return runCatching {
+            (JSONObject(bruto).optJSONArray("processes")?.length() ?: 0) > 0
         }.getOrDefault(false)
     }
 
@@ -128,6 +141,7 @@ class LawRepository private constructor(private val context: Context) {
             }
             ingestHistory(writable)
             ingestPropositions(writable)
+            ingestJuris(writable)
             writable.setTransactionSuccessful()
         } catch (t: Throwable) {
             _ingest.value = IngestState(
@@ -390,6 +404,93 @@ class LawRepository private constructor(private val context: Context) {
                     putNullable("data_situacao", dataSituacao)
                     put("detected_at", checkedAt)
                 }, "id", logId)
+            }
+        }
+    }
+
+    /**
+     * F1: ingestão idempotente de capas e vínculos explícitos. Só grava
+     * metadado já confirmado no snapshot; nenhuma tese/ementa é gravada e
+     * nenhuma relação é criada semnorma local e citação literal no asset.
+     */
+    private fun ingestJuris(db: SQLiteDatabase) {
+        val raw = readData("juris/processos.json") ?: return
+        val raiz = try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            return
+        }
+        val checkedAt = raiz.optText("checkedAt") ?: return
+        val processos = raiz.optJSONArray("processes") ?: return
+        val statusPermitidos = setOf("PENDENTE", "CONFIRMADO", "REJEITADO")
+        val badgesPermitidos = setOf("OFICIAL", "CURADO")
+
+        for (index in 0 until processos.length()) {
+            val processo = processos.optJSONObject(index) ?: continue
+            val badge = processo.optText("badge")?.takeIf { it in badgesPermitidos } ?: continue
+            val evidenceUrl = processo.optText("evidenceUrl")?.takeIf { it.isNotBlank() } ?: continue
+            val jurisRef = processo.optText("jurisRef")?.takeIf { it.isNotBlank() } ?: continue
+            val tribunal = processo.optText("tribunal")?.takeIf { it.isNotBlank() } ?: continue
+            val movimentos = JSONArray().also { copia ->
+                processo.optJSONArray("movimentos")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val movimento = arr.optJSONObject(i) ?: continue
+                        if (movimento.optText("data").isNullOrBlank()) continue
+                        if (movimento.optText("descricao").isNullOrBlank()) continue
+                        copia.put(movimento)
+                    }
+                }
+            }.toString()
+            val assuntos = JSONArray().also { copia ->
+                processo.optJSONArray("assuntos")?.let { arr ->
+                    for (i in 0 until arr.length()) copia.put(arr.optString(i))
+                }
+            }.toString()
+
+            for (i in 0 until (processo.optJSONArray("targets")?.length() ?: 0)) {
+                val alvo = processo.optJSONArray("targets")?.optJSONObject(i) ?: continue
+                val refId = alvo.optText("refId")?.takeIf { it.isNotBlank() } ?: continue
+                val normUid = alvo.optText("normUid")?.takeIf { it.isNotBlank() } ?: continue
+                val articleUid = alvo.optText("articleUid")?.takeIf { it.isNotBlank() } ?: continue
+                val method = alvo.optText("method")?.takeIf { it.isNotBlank() } ?: continue
+                val evidence = alvo.optText("evidence")?.takeIf { it.isNotBlank() } ?: continue
+                val status = alvo.optText("reviewStatus")?.takeIf {
+                    it in statusPermitidos
+                } ?: "PENDENTE"
+                // FK: nunca cria vínculo com norma ausente do catálogo local.
+                val existe = db.rawQuery(
+                    "SELECT 1 FROM norm WHERE uid = ?", arrayOf(normUid)
+                ).use { it.moveToFirst() }
+                if (!existe) continue
+                upsert(db, "juris_ref", ContentValues().apply {
+                    put("ref_id", refId)
+                    put("norm_uid", normUid)
+                    put("article_uid", articleUid)
+                    put("article_number", alvo.optText("articleNumber").orEmpty())
+                    put("juris_ref", jurisRef)
+                    put("citation_text", evidence)
+                    put("badge", badge)
+                    put("source", processo.optText("source").orEmpty())
+                    putNullable("process_number", processo.optText("numeroProcesso").nullIfBlank())
+                    put("tribunal", tribunal)
+                    putNullable("classe", processo.optText("classe").nullIfBlank())
+                    putNullable("orgao_julgador", processo.optText("orgaoJulgador").nullIfBlank())
+                    putNullable("relator", processo.optText("relator").nullIfBlank())
+                    putNullable("redator", processo.optText("redator").nullIfBlank())
+                    put("assuntos", assuntos)
+                    put("movimentos", movimentos)
+                    put("evidence_url", evidenceUrl)
+                    putNullable("portal_url", processo.optText("movementsUrl").nullIfBlank())
+                    put("link_type", processo.optText("linkType") ?: "tribunal-oficial")
+                    put("checked_at", checkedAt)
+                    putNull("snapshot_age_hours")
+                    putNull("lacuna")
+                    put("review_status", status)
+                    putNullable("target_key", alvo.optText("targetKey").nullIfBlank())
+                    putNullable("reviewed_by", alvo.optText("reviewedBy").nullIfBlank())
+                    putNullable("reviewed_at", alvo.optText("reviewedAt").nullIfBlank())
+                    putNullable("review_note", alvo.optText("reviewNote").nullIfBlank())
+                }, "ref_id", refId)
             }
         }
     }
@@ -860,6 +961,167 @@ class LawRepository private constructor(private val context: Context) {
                 }
             }
         }
+
+    // ----------------------------------------------------------- Fase F1 (F1)
+
+    private fun Cursor.toJurisTarget(): JurisTarget = JurisTarget(
+        refId = getString(0).orEmpty(),
+        targetKey = getString(21).orEmpty(),
+        normUid = getString(1).orEmpty(),
+        articleUid = getString(2).orEmpty(),
+        articleNumber = getString(3).orEmpty(),
+        method = getString(4).orEmpty(),
+        evidence = getString(5).orEmpty(),
+        evidenceFile = "",
+        reviewStatus = getString(20) ?: "PENDENTE",
+        reviewedBy = getString(22).orEmpty(),
+        reviewedAt = getString(23).orEmpty(),
+        reviewNote = getString(24).orEmpty()
+    )
+
+    /** Índices da projeção F1 (ordem fixa, compartilhada pelas consultas). */
+    private val jurisColumns = arrayOf(
+        "j.ref_id", "j.norm_uid", "j.article_uid", "j.article_number",
+        "j.juris_ref", "j.citation_text", "j.badge", "j.source", "j.process_number",
+        "j.tribunal", "j.classe", "j.orgao_julgador", "j.relator", "j.redator",
+        "j.assuntos", "j.movimentos", "j.evidence_url", "j.portal_url",
+        "j.link_type", "j.checked_at", "j.review_status", "j.target_key",
+        "j.reviewed_by", "j.reviewed_at", "j.review_note"
+    )
+
+    private fun List<JurisProcess>.comFavoritos(favoritos: Set<String>): List<JurisProcess> =
+        map { processo ->
+            val acompanhado = processo.targets.any { it.refId in favoritos }
+            processo.copy(acompanhado = acompanhado)
+        }
+
+    private suspend fun consultarJuris(where: String?, argumentos: Array<String>): List<JurisProcess> =
+        withContext(Dispatchers.IO) {
+            val sql = """
+                SELECT ${jurisColumns.joinToString(", ")}
+                FROM juris_ref j
+                ${if (where.isNullOrBlank()) "" else "WHERE $where"}
+                ORDER BY j.checked_at DESC, j.juris_ref, j.ref_id
+            """.trimIndent()
+            val favoritos = jurisFavoritos()
+            db.readableDatabase.rawQuery(sql, argumentos).use { cursor ->
+                val agrupado = linkedMapOf<String, JurisProcess>()
+                while (cursor.moveToNext()) {
+                    val alvo = cursor.toJurisTarget()
+                    val assuntos = runCatching {
+                        JSONArray(cursor.getString(14).orEmpty()).let { arr ->
+                            (0 until arr.length()).map { arr.optString(it) }
+                        }
+                    }.getOrDefault(emptyList())
+                    val movimentos = runCatching {
+                        JSONArray(cursor.getString(15).orEmpty()).let { arr ->
+                            (0 until arr.length()).mapNotNull { i ->
+                                val item = arr.optJSONObject(i) ?: return@mapNotNull null
+                                JurisMovement(
+                                    data = item.optString("data"),
+                                    descricao = item.optString("descricao")
+                                )
+                            }
+                        }
+                    }.getOrDefault(emptyList())
+                    val chave = "${cursor.getString(8)}|${cursor.getString(16)}"
+                    val existente = agrupado[chave]
+                    if (existente == null) {
+                        agrupado[chave] = JurisProcess(
+                            refId = alvo.refId,
+                            capaId = alvo.refId,
+                            jurisRef = cursor.getString(4).orEmpty(),
+                            numeroProcesso = cursor.getString(8).orEmpty(),
+                            tribunal = cursor.getString(9).orEmpty(),
+                            classe = cursor.getString(10).orEmpty(),
+                            orgaoJulgador = cursor.getString(11).orEmpty(),
+                            relator = cursor.getString(12).orEmpty(),
+                            redator = cursor.getString(13).orEmpty(),
+                            badge = cursor.getString(6) ?: "CURADO",
+                            source = cursor.getString(7).orEmpty(),
+                            evidenceUrl = cursor.getString(16).orEmpty(),
+                            movementsUrl = cursor.getString(17).orEmpty(),
+                            linkType = cursor.getString(18) ?: "tribunal-oficial",
+                            checkedAt = cursor.getString(19).orEmpty(),
+                            assuntos = assuntos,
+                            movimentos = movimentos,
+                            targets = listOf(alvo)
+                        )
+                    } else {
+                        agrupado[chave] = existente.copy(
+                            targets = existente.targets + alvo
+                        )
+                    }
+                }
+                agrupado.values.toList().comFavoritos(favoritos)
+            }
+        }
+
+    /** Processos relacionados à norma; a relação veio de citação literal no asset. */
+    suspend fun jurisRefsForNorm(normUid: String): List<JurisProcess> =
+        consultarJuris("j.norm_uid = ?", arrayOf(normUid))
+
+    /** Processos relacionados ao artigo exibido, nunca por inferência de tese. */
+    suspend fun jurisRefsForArticle(articleUid: String): List<JurisProcess> =
+        consultarJuris("j.article_uid = ?", arrayOf(articleUid))
+
+    /** Área própria “Processos e julgados”. */
+    suspend fun allJurisRefs(): List<JurisProcess> = consultarJuris(null, emptyArray())
+
+    /** Cobertura e limitações vêm do snapshot; nunca são geradas em memória. */
+    suspend fun jurisCoverage(): JurisCoverage = withContext(Dispatchers.IO) {
+        val bruto = readData("juris/processos.json")
+        val raiz = bruto?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val porTribunal = db.readableDatabase.rawQuery(
+            "SELECT tribunal, COUNT(DISTINCT ref_id) FROM juris_ref GROUP BY tribunal ORDER BY tribunal",
+            null
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getInt(1)) }
+        }
+        val lacunas = raiz?.optJSONArray("lacunas")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i ->
+                val item = arr.optJSONObject(i) ?: return@mapNotNull null
+                "${item.optString("tribunal")}: ${item.optString("motivo")}"
+            }
+        } ?: emptyList()
+        val cobertura = raiz?.optJSONObject("cobertura")
+        JurisCoverage(
+            declarada = cobertura?.optBoolean("declarada") ?: false,
+            porTribunal = porTribunal,
+            lacunas = lacunas,
+            semTextoDecisorio = cobertura?.optBoolean("semTextoDecisorio") ?: false,
+            semTeseInferida = cobertura?.optBoolean("semTeseInferida") ?: false
+        )
+    }
+
+    suspend fun jurisFavoritos(): Set<String> = withContext(Dispatchers.IO) {
+        db.readableDatabase.query(
+            "juris_favorite", arrayOf("ref_id"), null, null, null, null, "ref_id"
+        ).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(0).orEmpty()) }
+        }
+    }
+
+    /** Acompanhamento individual; o histórico de favoritos é somente aditivo. */
+    suspend fun alternarJurisFavorito(refId: String): Boolean = withContext(Dispatchers.IO) {
+        val writable = db.writableDatabase
+        val existe = writable.rawQuery(
+            "SELECT 1 FROM juris_favorite WHERE ref_id = ?", arrayOf(refId)
+        ).use { it.moveToFirst() }
+        if (existe) {
+            writable.delete("juris_favorite", "ref_id = ?", arrayOf(refId))
+            false
+        } else {
+            writable.insertOrThrow(
+                "juris_favorite", null,
+                ContentValues().apply {
+                    put("ref_id", refId)
+                    put("created_at", java.time.Instant.now().toString())
+                }
+            )
+            true
+        }
+    }
 
     suspend fun noteCounts(normUid: String): Map<String, Int> = withContext(Dispatchers.IO) {
         db.readableDatabase.rawQuery(
