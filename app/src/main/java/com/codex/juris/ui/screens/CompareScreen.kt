@@ -649,7 +649,7 @@ fun CompareScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Cj.SurfaceContainer, RoundedCornerShape(14.dp))
+                        .background(Cj.SurfaceContainer, RoundedCornerShape(20.dp))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1174,7 +1174,7 @@ fun CompareScreen(
                             clipboard.setText(AnnotatedString(currentArticle.text))
                             Toast.makeText(context, "Redação vigente copiada", Toast.LENGTH_SHORT).show()
                         },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = Cj.SurfaceContainer,
                     border = BorderStroke(1.dp, Cj.Outline)
                 ) {
@@ -1198,7 +1198,7 @@ fun CompareScreen(
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(source)))
                             }
                         },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = Cj.Primary
                 ) {
                     Text(
@@ -1353,7 +1353,7 @@ private fun TimelineEventRow(
             .fillMaxWidth()
             .background(
                 if (selected) Cj.PrimaryContainer.copy(alpha = 0.35f) else Color.Transparent,
-                RoundedCornerShape(10.dp)
+                RoundedCornerShape(14.dp)
             )
             .clickable { onSelect() }
             .padding(end = 4.dp)

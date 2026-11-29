@@ -1,7 +1,7 @@
 # Estado do loop — CodexJuris v1.7
 
-Data-base: 2026-11-28 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
-Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final).
+Data-base: 2026-11-29 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
+Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestruturação v8, sem commit/push/merge/release).
 
 ## Fase B fechada
 
@@ -485,6 +485,147 @@ Worktree: `.worktrees/v1.7-f1` · branch: `phase-f1` (F1 em verificação final)
   novos); Python 125 OK; gate 6/6; L2 **APPROVE`.
 - Pendente do dono: autorização para push/merge/rebuild/release da follow-up
   (branch local `fix-busca-numeros`, commit `d677e24`).
+
+## Follow-up 2: "0 resultados" para `15.487/2026` (2026-11-29)
+
+- Relato do dono (captura da tela de pesquisa): campo `15.487/2026`, escopo
+  `Toda a base`, mecanismo `FTS local`, `0 resultados`.
+- Diagnóstico (duas causas, ambas reproduzidas):
+  1. Chip `Termo exato` aparecia em azul-lavanda (`Cj.SecondaryContainer`),
+     ou seja, ligado. O redesign M3 acrescentou um ícone de engrenagem nesse
+     chip, induzindo clique como se fosse configuração. Com `exact=true`,
+     `numeroDaConsulta` retorna `null` e `FtsQuery.build` gera a frase
+     `"15 487 2026"`, que não casa com `Lei nº 15.487, de 2026` (token `de`
+     entre `487` e `2026`). Prova com FTS4/unicode61 em memória:
+     frase exata → 0; termos soltos `15 487 2026*` → 1.
+  2. Mesmo com `exact=false`, `LawRepository.search` fazia `return` após
+     `searchByNumber` + `buscarPelaNorma`. Como não existe norma `15.487` no
+     catálogo (20 leis), o FTS nunca era consultado — e é justamente onde
+     aparecem as 51 ocorrências de `15.487` no texto de ECA/CP/CPP.
+- Correção (local, não publicada): `LawRepository.search` não encerra mais no
+  atalho numérico; cai no FTS (`searchFts`) e, para consultas numéricas com
+  `exact=true` sem resultado, tenta os termos soltos como fallback. Removida a
+  engrenagem do chip `Termo exato`; dica de aspas exibida só quando o modo está
+  desligado.
+- Evidências: `:app:testDebugUnitTest` **BUILD SUCCESSFUL, 73/0/0** (novo teste
+  `numeroComAnoTemFallbackDeTermosSoltosQuandoExatoFalha`); Python 125 OK;
+  `audit_sqlite.py` `gate_publicacao: true`; verifier L2 **APPROVE** (diff
+  revisado, sem schema/HTTP/recovery/campos proibidos).
+- Pendente: autorização para publicar e para versionar o visual M3. Visual M3
+  segue local e sem commit/push no GitHub.
+
+## Reestruturação estrutural v8 — implementada, não publicada (2026-11-29)
+
+- Arquitetura-alvo apresentada antes da implementação: normalização relacional,
+  separação extração → resolução → validação → apresentação, ingestão por
+  hash/versão e busca local com `HitKind` explícito. Nenhuma tabela legada foi
+  removida, reescrita ou teve coluna alterada.
+- `LawDatabase.kt`: `DB_VERSION = LegalSchema.VERSION` (8); `createV8Objects()`
+  chamado em `onCreate`/`onUpgrade` dentro da transação. `HistorySchemaTest`
+  e os verificadores Python C/D/E/F1 passaram a validar a versão 8 sem enfraquecer
+  as verificações `ADD COLUMN`-only anteriores.
+- `LegalSchema.kt`: 13 tabelas (norma, identificadores, divisões, dispositivos,
+  versões de dispositivo, alterações, alvos, remissões, tags, fontes, estado de
+  ingestão e FTS) + 17 índices; FK e `IF NOT EXISTS` em todas as criações.
+  FTS4/`unicode61` mantido por decisão técnica medida: FTS5 falha
+  `no such module: FTS5` no SQLite do Android (API 26); benchmark em
+  `tools/bench_fts.py` com 3.485 artigos reais/20.000 docs mostrou FTS4 com
+  mediana 3,46 ms e FTS5 com 3.696 ms — compatibilidade prevaleceu.
+- `LegalIngestor.kt`/`LegalIngestPlanner`: hash `sha256` por asset, estado
+  `OK`/`EM_ANDAMENTO`/`FALHA` em `legal_ingest_state`, reprocessamento apenas de
+  assets novos/alterados/interrompidos; escrita dentro da mesma transação da
+  ingestão legada, com upserts determinísticos e rebuild do FTS por norma.
+  `AlteracaoPlanner` extrai causa/operação/publicação do `history.json` sem
+  inferir vigência e marca como `PENDENTE` o que não tem evidência explícita.
+- `RemissaoParser`/`RemissaoResolver`: gramática + resolução contextual por
+  diploma/divisão/qualificador, nunca por igualdade de número. Corrigidos os
+  casos reais: chaves sem acento, `item`, `a` de prosa, `§` com número embutido,
+  extensão até `Disposições Transitórias` e colisão CF art. 5º/48 × ADCT.
+  CDC Art. 1º passa a devolver três remissões para a CF com o art. 48 da ADCT
+  separado. `validatedAt` não é preenchido por confirmação automática.
+- `SearchEngine`/`LegalHit`: modos distintos (`NORMA`, `DISPOSITIVO`, `TEXTO`,
+  `ASSUNTO`, `ALTERACAO`, `REMISSAO`, `HISTORICO`) e rótulo de relação por
+  resultado. `LawRepository.search()` conserva o fallback de `15.487/2026` e
+  anota cada hit; consultas de alteração/remissão/histórico/norma também leem
+  tabelas v8 indexadas. A UI mostra tipo de relação, confiança e situação;
+  remissões pendentes não são clicáveis como dispositivo válido.
+- Arquivo temporário `ParserDebugTest.kt` removido. Novos testes:
+  `RemissaoTest` (A–F + CDC real), `SearchEngineTest` (modos, rótulos,
+  incremental/recuperação, alterações sem vigência inventada) e
+  `LegalSchemaTest` (migração `ADD ONLY`, FTS4, 2.000 artigos/8.000 dispositivos
+  com UIDs determinísticos).
+- Evidências executadas nesta sessão: `:app:testDebugUnitTest` +
+  `:app:assembleDebug` (`--offline`) **BUILD SUCCESSFUL**, **90 testes Kotlin,
+  0 falhas, 0 erros, 0 ignorados**; `python3 -m unittest discover -s tools/tests
+  -p 'test_*.py'` **125 testes OK**; `tools/audit_sqlite.py`
+  `gate_publicacao: true`; `executar_gate()` aprovado
+  (audit + verify C/D, E e F1). Nenhuma execução em aparelho/logcat/E2E visual.
+- Verificador L2 da reestruturação: 1º **REJECT** com dois bloqueantes, ambos
+  corrigidos e revalidados:
+  1. `target_division_uid` era derivado de forma diferente no resolvedor e na
+     ingestão, o que deixaria FK órfã com `foreign_keys=ON` e abortaria a
+     transação. `LegalHash.divisaoUid(normUid, caminho)` passou a ser a única
+     derivação, usada pelos dois lados; `RemissaoTest` confere a igualdade no
+     caso real do CDC Art. 1º.
+  2. O ramo NORMA de `searchRelacoesV8` selecionava `a.division_path`, coluna
+     inexistente em `legal_device`. Passou a ler `COALESCE(d.path, '')` via
+     `LEFT JOIN legal_division d`.
+  Também foi eliminado o `CONFLICT_REPLACE` em `legal_norm` (o DELETE implícito
+  cascatearia e anularia FKs de `legal_amendment`).
+- Observação não bloqueante registrada: com a ingestão inteira em uma única
+  transação, `EM_ANDAMENTO`/`FALHA` não chegam a ser observados após rollback;
+  a recuperação ocorre por divergência de `sha256`, não por status persistido.
+  Teste de ingestão real com `foreign_keys=ON` depende de instrumentação/device
+  (não há Robolectric offline); a consistência dos UIDs é coberta por teste puro.
+- Verificador L2 da reestruturação: 1º REJECT (dois bloqueantes corrigidos),
+  2º **APPROVE** após as correções, sem novos achados bloqueantes.
+## Correção da vigência da Lei nº 15.487/2026 (2026-11-29)
+
+- O dono corrigiu a auditoria anterior: a vigência está **CONFIRMADA**, com início em
+  **07/08/2026**. Fundamento literal do art. 7º: "Esta Lei entra em vigor na data de sua
+  publicação." Publicação oficial: DOU, Seção 1, Edição 148, p. 1, de 07/08/2026; texto no
+  Planalto `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15487.htm`. A
+  afirmação antiga de "vigência desconhecida" estava incorreta.
+- Antes da correção, 28 versões e 16 espelhos `current` com
+  `normCausa = "Lei nº 15.487 de 06/08/2026"` (CP art. 92, CPP art. 313 e 14 dispositivos do
+  ECA) tinham `effectiveFrom = null`, `effectiveBasis = UNKNOWN` e rationale dizendo
+  "vigência desconhecida".
+- Extração generalizada, sem número de lei na lógica: `tools/vigencia_d.py` passou a aceitar
+  `--norma-causa` (filtro por substring), `ato_da_norma()` (somente texto local que declara
+  `norma:` e `fonte:`), `encontrar_clausula_final()` (preferência pelo fecho da norma) e
+  `sincronizar_correntes()`. A fonte oficial versionada é
+  `tools/normas_oficiais/lei-15487-2026.txt`. A aplicação foi dirigida
+  (`--aplicar --norma-causa "15.487"`), sem `--aplicar` global.
+- Resultado: exatamente **44 registros** alterados (28 versões + 16 `current`), somente em
+  `effectiveFrom`, `effectiveBasis` e `rationale`. `effectiveFrom = 2026-08-07`,
+  `effectiveBasis = CALCULATED_FROM_CLAUSE`; o rationale traz a cláusula literal,
+  `Dispositivo fundamentador: Art. 7º` e a fonte oficial (Planalto + DOU Seção 1 de
+  07/08/2026). A projeção jurídica protegida pela Fase C/D (texto, `normCausa`,
+  `recoveryStatus`, datas de assinatura/publicação etc.) ficou idêntica; nenhum outro registro
+  legislativo foi tocado.
+- `CALCULATED_FROM_CLAUSE` foi mantido (e não `CONFIRMED_*`) para preservar a invariante
+  pré-existente `tools/tests/test_v16_integrity.py`: data igual a `publishedAt` exige cálculo a
+  partir de cláusula literal. A confirmação documental do dono ficou registrada no rationale e
+  na fonte, sem inventar dispositivo, data ou promover o campo automaticamente.
+- Hash de `history.json`: `251697e5…` → `fd9fb2e8…`. Atualizados `buildinfo.json`,
+  `dist/update-manifest.json`, `dist/CHECKSUMS-v1.7.txt`, `tools/state/vigencia_d_summary.json`
+  (somente D4; D1/D2 preservados) e as constantes de `verify_phase_e.py`/`verify_phase_f1.py`.
+  `build_manifest.py --check` e `publicar_pages.py --check` (24 assets) válidos.
+- Regressões: 3 novos testes em `tools/tests/test_v17_phase_d.py` (cláusula no artigo final com
+  fonte, estado real da base e filtro que não altera outras normas) e 1 teste puro em
+  `EffectiveBasisTest.kt` (o primeiro usava `JSONObject`, indisponível no unit test JVM, e foi
+  substituído sem enfraquecer a asserção).
+- Evidências: Python **128 testes OK**; `audit_sqlite.py` `gate_publicacao: true`,
+  `integrity_check: ok`; `verify_phase_cd/e/f1` aprovados; `executar_gate()` aprovado;
+  `git diff --check` limpo; Gradle `:app:testDebugUnitTest :app:assembleDebug --offline`
+  **BUILD SUCCESSFUL**, **91 testes Kotlin, 0 falhas, 0 erros, 0 ignorados**.
+- Verificador L2 desta correção: 1º **REJECT** por usar log Gradle antigo (o teste já havia
+  sido corrigido e reexecutado) e por apontar o `STATE.md` contraditório; ambos fechados.
+  Reverificação final **APPROVE**, sem achados bloqueantes, sobre o log
+  `cj-gradle-15487-final.log` (BUILD SUCCESSFUL, 91 testes Kotlin/0 falhas).
+- Pendências que permanecem: teste de ingestão real com `foreign_keys=ON` depende de
+  device/instrumentação; nenhuma mudança pós-v1.7.1 foi commitada, pushada, mesclada ou
+  releaseada; visual M3 segue local, sem versionamento no GitHub.
 
 ## Decisões pendentes do dono (Apêndice C)
 

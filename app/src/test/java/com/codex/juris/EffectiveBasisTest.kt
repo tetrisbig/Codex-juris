@@ -1,6 +1,9 @@
 package com.codex.juris
 
 import com.codex.juris.data.EffectiveBasis
+import com.codex.juris.data.LawVersion
+import com.codex.juris.data.RecoveryStatus
+import com.codex.juris.data.VersionKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,5 +57,30 @@ class EffectiveBasisTest {
         assertFalse(EffectiveBasis.eConfirmada(EffectiveBasis.UNKNOWN))
         assertFalse(EffectiveBasis.eConfirmada(EffectiveBasis.CALCULATED_FROM_CLAUSE))
         assertFalse(EffectiveBasis.eConfirmada(EffectiveBasis.CALCULATED_FROM_LINDB_45))
+    }
+
+    @Test
+    fun vigenciaFundamentadaDaLei15487NaoEPerdidaNaLeituraDoModelo() {
+        // Espelho dos campos gravados no asset para as alterações da Lei nº 15.487/2026.
+        val versao = LawVersion(
+            sequence = 5,
+            kind = VersionKind.ALTERED,
+            normCausa = "Lei nº 15.487 de 06/08/2026",
+            publishedAt = "2026-08-07",
+            effectiveFrom = "2026-08-07",
+            effectiveBasis = EffectiveBasis.CALCULATED_FROM_CLAUSE,
+            recoveryStatus = RecoveryStatus.CONFIRMED_PARTIAL,
+            rationale = "Cláusula literal: 'Esta Lei entra em vigor na data de sua publicação.'. " +
+                "Dispositivo fundamentador: Art. 7º. Fonte oficial: DOU Seção 1 de 07/08/2026."
+        )
+        assertEquals("2026-08-07", versao.vigenciaInicio)
+        assertEquals("2026-08-07", versao.effectiveFrom)
+        assertEquals(EffectiveBasis.CALCULATED_FROM_CLAUSE, versao.effectiveBasis)
+        assertEquals(
+            "calculada (cláusula do ato)",
+            EffectiveBasis.descricao(versao.effectiveFrom, versao.effectiveBasis)
+        )
+        assertTrue(versao.rationale?.contains("Art. 7º") == true)
+        assertTrue(versao.rationale?.contains("DOU Seção 1") == true)
     }
 }

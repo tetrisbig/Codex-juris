@@ -12,7 +12,7 @@ import java.util.Locale
  */
 internal object HistorySchema {
 
-    const val DB_VERSION = 7
+    const val DB_VERSION = LegalSchema.VERSION
 
     /** Colunas já presentes no esquema v2. */
     val ARTICLE_HISTORY_BASE_COLUMNS: List<String> = listOf(
@@ -495,6 +495,7 @@ class LawDatabase(context: Context) :
         createV3Objects(db)
         createV5Objects(db)
         createV7Objects(db)
+        createV8Objects(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -526,6 +527,11 @@ class LawDatabase(context: Context) :
                 // F1: somente CREATE TABLE/INDEX IF NOT EXISTS.
                 createV7Objects(db)
             }
+            if (oldVersion < LegalSchema.VERSION) {
+                // v8: tabelas relacionais novas. Nenhuma tabela antiga é
+                // alterada; o preenchimento é feito pelo pipeline incremental.
+                createV8Objects(db)
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -549,6 +555,10 @@ class LawDatabase(context: Context) :
 
     private fun createV7Objects(db: SQLiteDatabase) {
         HistorySchema.V7_STATEMENTS.forEach { db.execSQL(it) }
+    }
+
+    private fun createV8Objects(db: SQLiteDatabase) {
+        LegalSchema.STATEMENTS.forEach { db.execSQL(it) }
     }
 
     /** ALTER seguro: consulta PRAGMA table_info antes de mexer em cada coluna. */

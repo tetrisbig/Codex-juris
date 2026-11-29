@@ -5,6 +5,8 @@ import com.codex.juris.ui.diffWords
 import com.codex.juris.ui.DiffKind
 import com.codex.juris.ui.normalizeArticleNumber
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,6 +70,18 @@ class FtsQueryTest {
     fun consultaExataFicaNoFullText() {
         assertNull(FtsQuery.numeroDaConsulta("\"dano moral\"", exact = true))
         assertNull(FtsQuery.numeroDaConsulta("15.487/2026", exact = true))
+    }
+
+    @Test
+    fun numeroComAnoTemFallbackDeTermosSoltosQuandoExatoFalha() {
+        // "15.487/2026" é citado no texto como "Lei nº 15.487, de 2026": a frase
+        // exata não casa (token "de" no meio), mas os termos soltos casam.
+        assertEquals("\"15 487 2026\"", FtsQuery.build("15.487/2026", exact = true))
+        val solto = FtsQuery.build("15.487/2026", exact = false)
+        assertNotNull(solto)
+        assertTrue(solto!!.contains("15 487"))
+        assertTrue(solto.contains("2026"))
+        assertFalse(solto.startsWith("\""))
     }
 }
 

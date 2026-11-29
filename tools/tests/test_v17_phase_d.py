@@ -103,5 +103,60 @@ class VigenciaDTest(unittest.TestCase):
             self.assertIsNone(versao["effectiveFrom"])
 
 
+    def test_clausula_no_artigo_final_e_reconhecida_com_fonte(self):
+        texto, fonte = vigencia_d.ato_da_norma("Lei nº 15.487 de 06/08/2026")
+        self.assertTrue(texto)
+        clausula = vigencia_d.encontrar_clausula(texto, fonte=fonte)
+        self.assertIsNotNone(clausula)
+        self.assertEqual("IMEDIATA", clausula["tipo"])
+        self.assertEqual("Art. 7º", clausula["dispositivo"])
+        self.assertIn("Esta Lei entra em vigor na data de sua publicação.", clausula["trecho"])
+        self.assertIn("planalto.gov.br", clausula["fonte"])
+        calculo = vigencia_d.calcular(clausula, "2026-08-07")
+        self.assertEqual("2026-08-07", calculo["effectiveFrom"])
+        self.assertEqual("CALCULATED_FROM_CLAUSE", calculo["effectiveBasis"])
+        self.assertIn("Dispositivo fundamentador: Art. 7º", calculo["rationale"])
+        self.assertIn("Fonte oficial:", calculo["rationale"])
+        self.assertIn("DOU Seção 1", calculo["rationale"])
+
+    def test_vigencia_nao_e_classificada_como_ausente_na_base_real(self):
+        history = json.loads(vigencia_d.HISTORY.read_text(encoding="utf-8"))
+        versoes = [
+            v for e in history["entries"].values() for v in e["versions"]
+            if "15.487" in (v.get("normCausa") or "")
+        ]
+        self.assertEqual(28, len(versoes))
+        for versao in versoes:
+            self.assertEqual("2026-08-07", versao.get("effectiveFrom"))
+            self.assertEqual("CALCULATED_FROM_CLAUSE", versao.get("effectiveBasis"))
+            rationale = versao.get("rationale") or ""
+            self.assertIn("Cláusula literal", rationale)
+            self.assertIn("Art. 7º", rationale)
+            self.assertIn("planalto.gov.br", rationale)
+            self.assertIn("DOU Seção 1", rationale)
+            self.assertNotIn("Vigência desconhecida", rationale)
+        correntes = [
+            e["current"] for e in history["entries"].values()
+            if e.get("current") and "15.487" in (e["current"].get("normCausa") or "")
+        ]
+        self.assertEqual(16, len(correntes))
+        for atual in correntes:
+            self.assertEqual("2026-08-07", atual.get("effectiveFrom"))
+            self.assertEqual("CALCULATED_FROM_CLAUSE", atual.get("effectiveBasis"))
+
+    def test_filtro_de_reconciliacao_nao_altera_outras_normas(self):
+        history = {"entries": {"art-1": {"versions": [
+            {"sequence": 0, "kind": "ALTERED", "normCausa": "Lei nº 15.487 de 06/08/2026",
+             "publishedAt": "2026-08-07", "evidenceUrl": "x", "effectiveBasis": "UNKNOWN"},
+            {"sequence": 1, "kind": "ALTERED", "normCausa": "Lei nº 1 de 01/01/2000",
+             "publishedAt": "2000-01-02", "evidenceUrl": "y", "effectiveBasis": "UNKNOWN"},
+        ]}}}
+        vigencia_d.reconcililar(history, somente_norma_causa="15.487")
+        versoes = history["entries"]["art-1"]["versions"]
+        self.assertEqual("2026-08-07", versoes[0]["effectiveFrom"])
+        self.assertIsNone(versoes[1].get("effectiveFrom"))
+        self.assertEqual("UNKNOWN", versoes[1]["effectiveBasis"])
+
+
 if __name__ == "__main__":
     unittest.main()

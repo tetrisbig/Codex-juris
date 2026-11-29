@@ -10,19 +10,35 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Tokens do design system "Dark Sóbrio Erudito". */
+/** Tokens M3 Expressive — alinhados aos mockups anexados. */
 object Cj {
-    val Surface = Color(0xFF121316)
-    val SurfaceContainer = Color(0xFF1B1B1F)
-    val SurfaceHigh = Color(0xFF22242A)
-    val Outline = Color(0xFF2D3039)
-    val Primary = Color(0xFF4F6B8F)
-    val PrimaryContainer = Color(0xFF243247)
-    val Secondary = Color(0xFFC29B62)
-    val OnSurface = Color(0xFFE6E8EC)
-    val OnSurfaceVariant = Color(0xFF9DA3AF)
-    val Success = Color(0xFF4ADE80)
-    val Danger = Color(0xFFFF6B6B)
+    val Surface = Color(0xFF11131C)
+    val SurfaceContainerLowest = Color(0xFF0C0E16)
+    val SurfaceContainerLow = Color(0xFF191B24)
+    val SurfaceContainer = Color(0xFF1D1F28)
+    val SurfaceContainerHigh = Color(0xFF282933)
+    val SurfaceHigh = SurfaceContainerHigh
+    val SurfaceContainerHighest = Color(0xFF32343E)
+
+    val Outline = Color(0xFF8F909C)
+    val OutlineVariant = Color(0xFF444651)
+
+    val Primary = Color(0xFFB6C4FF)
+    val PrimaryContainer = Color(0xFF8DA4F7)
+    val OnPrimary = Color(0xFF092976)
+    val OnPrimaryContainer = Color(0xFF1C3783)
+
+    val Secondary = Color(0xFFBAC6E7)
+    val SecondaryContainer = Color(0xFF3B4762)
+    val OnSecondaryContainer = Color(0xFFA9B5D5)
+
+    val Tertiary = Color(0xFF45DFA4)
+    val TertiaryContainer = Color(0xFF01BF87)
+
+    val OnSurface = Color(0xFFE1E1EE)
+    val OnSurfaceVariant = Color(0xFFC5C5D3)
+    val Success = Color(0xFF45DFA4)
+    val Danger = Color(0xFFFFB4AB)
 
     val Serif = FontFamily.Serif
     val Sans = FontFamily.SansSerif
@@ -31,20 +47,25 @@ object Cj {
 
 private val Colors = darkColorScheme(
     primary = Cj.Primary,
-    onPrimary = Color.White,
+    onPrimary = Cj.OnPrimary,
     primaryContainer = Cj.PrimaryContainer,
-    onPrimaryContainer = Cj.OnSurface,
+    onPrimaryContainer = Cj.OnPrimaryContainer,
     secondary = Cj.Secondary,
-    onSecondary = Color(0xFF1A1508),
+    onSecondary = Color(0xFF24304A),
+    secondaryContainer = Cj.SecondaryContainer,
+    onSecondaryContainer = Cj.OnSecondaryContainer,
+    tertiary = Cj.Tertiary,
+    onTertiary = Color(0xFF003825),
     background = Cj.Surface,
     onBackground = Cj.OnSurface,
     surface = Cj.Surface,
     onSurface = Cj.OnSurface,
-    surfaceVariant = Cj.SurfaceContainer,
+    surfaceVariant = Cj.SurfaceContainerHighest,
     onSurfaceVariant = Cj.OnSurfaceVariant,
     outline = Cj.Outline,
+    outlineVariant = Cj.OutlineVariant,
     error = Cj.Danger,
-    onError = Color.Black
+    onError = Color(0xFF690005),
 )
 
 private val CodexTypography = Typography(

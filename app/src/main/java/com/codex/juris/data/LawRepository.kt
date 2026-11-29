@@ -155,6 +155,7 @@ class LawRepository private constructor(private val context: Context) {
         var totalArticles = 0
         var insertedNorms = 0
         var erro: String? = null
+        val normasParsed = ArrayList<ParsedNorm>()
 
         try {
             writable = db.writableDatabase
@@ -163,6 +164,7 @@ class LawRepository private constructor(private val context: Context) {
                 val raw = readData("laws/$name")
                     ?: throw IllegalStateException("Norma indisponível: $name")
                 val norm = LawParser.parse(name, raw)
+                normasParsed += norm
                 insertNorm(writable, norm)
                 insertArticles(writable, norm)
                 insertedNorms += 1
@@ -179,6 +181,9 @@ class LawRepository private constructor(private val context: Context) {
             ingestHistory(writable)
             ingestPropositions(writable)
             ingestJuris(writable)
+            // Esquema v8: gravação incremental, transacional e por hash.
+            // Falha aqui também desfaz toda a ingestão legada na mesma transação.
+            ingestarEsquemaV8(writable, normasParsed)
             writable.setTransactionSuccessful()
         } catch (t: Throwable) {
             erro = t.message ?: t.javaClass.simpleName
@@ -283,6 +288,55 @@ class LawRepository private constructor(private val context: Context) {
             "SELECT hash FROM article_version WHERE article_uid = ? ORDER BY id DESC LIMIT 1",
             arrayOf(articleUid)
         ).use { if (it.moveToFirst()) it.getString(0) else null }
+
+    // -------------------------------------------------- esquema estruturado v8
+
+    /**
+     * Preenche as tabelas normalizadas dentro da transação de ingestão.
+     * O hash de cada asset decide o que precisa ser reprocessado; estados
+     * EM_ANDAMENTO/FALHA são refeitos, garantindo recuperação após interrupção.
+     */
+    private fun ingestarEsquemaV8(
+        banco: SQLiteDatabase,
+        normas: List<ParsedNorm>
+    ) {
+        val hashes = LinkedHashMap<String, String>()
+        normas.forEach { norma ->
+            val raw = readData("laws/${norma.fileName}") ?: return@forEach
+            hashes["laws/${norma.fileName}"] = LegalHash.sha256(raw)
+        }
+        val historyRaw = readData("lawversions/history.json").orEmpty()
+        val hashHistorico = LegalHash.sha256(historyRaw)
+        hashes["lawversions/history.json"] = hashHistorico
+
+        val estados = banco.rawQuery(
+            "SELECT asset_path, sha256, rows, status FROM legal_ingest_state", null
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        EstadoAsset(
+                            path = cursor.getString(0),
+                            sha256 = cursor.getString(1),
+                            rows = cursor.getInt(2),
+                            status = cursor.getString(3)
+                        )
+                    )
+                }
+            }
+        }
+
+        val versaoAsset = LegalHash.sha256(normas.map { it.fileName }.sorted().joinToString("|"))
+        val historico = LawVersions.parseRaw(historyRaw).values.toList()
+        LegalIngestor(assetVersion = versaoAsset).ingestar(
+            db = banco,
+            normas = normas,
+            hashes = hashes,
+            estadosAtuais = estados,
+            historico = historico,
+            hashHistorico = hashHistorico
+        )
+    }
 
     // -------------------------------------------------- histórico legal 1.6
 
@@ -1212,59 +1266,248 @@ class LawRepository private constructor(private val context: Context) {
         }
     }
 
+    /** Remissões estruturadas de um dispositivo, com diploma e situação. */
+    suspend fun remissoes(deviceUid: String): List<RemissaoDetalhe> = withContext(Dispatchers.IO) {
+        val sql = """
+            SELECT r.id, r.raw_text, r.qualifier, r.matched_text, r.status,
+                   r.classification, r.note, dn.short_name, dn.title,
+                   d.label, d.uid, d.text
+            FROM legal_remission r
+            LEFT JOIN legal_norm dn ON dn.uid = r.target_norm_uid
+            LEFT JOIN legal_device d ON d.uid = r.target_device_uid
+            WHERE r.source_device_uid = ?
+            ORDER BY r.raw_text, r.id
+            LIMIT 40
+        """.trimIndent()
+        db.readableDatabase.rawQuery(sql, arrayOf(deviceUid)).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val diploma = if (cursor.isNull(7)) "" else cursor.getString(7)
+                    val titulo = if (cursor.isNull(8)) "" else cursor.getString(8)
+                    val texto = if (cursor.isNull(11)) "" else cursor.getString(11)
+                    add(
+                        RemissaoDetalhe(
+                            id = cursor.getString(0),
+                            rawText = cursor.getString(1),
+                            qualifier = cursor.getString(2),
+                            targetLabel = cursor.getString(3),
+                            status = RemissionStatus.fromStorage(cursor.getString(4)),
+                            classification = cursor.getString(5),
+                            note = cursor.getString(6),
+                            diploma = diploma.ifBlank { titulo },
+                            targetUid = if (cursor.isNull(10)) null else cursor.getString(10),
+                            excerpt = texto.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()
+                        )
+                    )
+                }
+            }
+        }
+    }
+
     // -------------------------------------------------------------------- busca
 
     suspend fun search(query: String, scopeNormUid: String?, exact: Boolean): List<SearchHit> =
         withContext(Dispatchers.IO) {
             val q = query.trim()
             if (q.length < 2) return@withContext emptyList()
+            val modo = SearchEngine.modo(q)
+            val originais = LinkedHashMap<String, SearchHit>()
+            val candidatos = ArrayList<Pair<String, HitKind>>()
 
-            val numero = FtsQuery.numeroDaConsulta(q, exact = exact)
-            if (numero != null) {
-                val hits = searchByNumber(numero, scopeNormUid)
-                if (hits.isNotEmpty()) return@withContext hits
-                // Número puro (ex.: lei "15.487" da "15.487/2026") ainda não é artigo:
-                // busca a norma no catálogo e devolve os artigos dela.
-                return@withContext buscarPelaNorma(numero, scopeNormUid)
-            }
-
-            val match = FtsQuery.build(q, exact) ?: return@withContext emptyList()
-            val sql = buildString {
-                append(
-                    """
-                    SELECT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
-                           n.short_name, n.title
-                    FROM article_fts
-                    JOIN article a ON a.uid = article_fts.article_uid
-                    JOIN norm n ON n.uid = a.norm_uid
-                    WHERE article_fts MATCH ?
-                    """.trimIndent()
-                )
-                if (scopeNormUid != null) append(" AND a.norm_uid = ?")
-                append(" ORDER BY a.norm_uid, a.ord LIMIT 80")
-            }
-            val args = if (scopeNormUid != null) arrayOf(match, scopeNormUid) else arrayOf(match)
-
-            try {
-                db.readableDatabase.rawQuery(sql, args).use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            val article = cursor.toArticle()
-                            add(
-                                SearchHit(
-                                    article = article,
-                                    shortName = cursor.getString(7),
-                                    normTitle = cursor.getString(8),
-                                    snippet = snippet(article.text, q)
-                                )
-                            )
-                        }
+            fun registrar(hits: List<SearchHit>, kind: HitKind) {
+                hits.forEach { hit ->
+                    if (originais.putIfAbsent(hit.article.uid, hit) == null) {
+                        candidatos += hit.article.uid to kind
                     }
                 }
-            } catch (_: Exception) {
-                emptyList()
             }
+
+            // Atalhos para número de artigo e número de norma do catálogo. Não retornam
+            // vazio: uma lei citada apenas no texto (ex.: "Lei nº 15.487, de 2026" dentro
+            // de artigos do ECA/CP/CPP) não é uma norma do catálogo e precisa cair no FTS.
+            val numero = FtsQuery.numeroDaConsulta(q, exact = false)
+            if (numero != null) {
+                val porNumero = searchByNumber(numero, scopeNormUid)
+                if (porNumero.isNotEmpty()) {
+                    registrar(porNumero, HitKind.DISPOSITIVO_LOCALIZADO)
+                } else {
+                    // Norma ausente do catálogo: o acerto é na citação no texto,
+                    // não na existência local da norma.
+                    registrar(buscarPelaNorma(numero, scopeNormUid), HitKind.MENCIONA_NORMA)
+                }
+            }
+
+            if (candidatos.isEmpty()) {
+                val match = FtsQuery.build(q, exact) ?: return@withContext emptyList()
+                var hits = searchFts(match, q, scopeNormUid)
+                if (hits.isEmpty() && exact && numero != null) {
+                    // No modo exato "15.487/2026" vira a frase "15 487 2026", que não casa
+                    // com "15.487, de 2026" (há o token "de" entre 487 e 2026). Para consultas
+                    // numéricas, tenta os termos soltos antes de desistir.
+                    FtsQuery.build(q, exact = false)?.let { solto ->
+                        hits = searchFts(solto, q, scopeNormUid)
+                    }
+                }
+                registrar(hits, HitKind.CORRESPONDENCIA_TEXTUAL)
+            }
+
+            // Fontes estruturadas v8: cada modo consulta uma relação indexada,
+            // mantendo o FTS como base para texto livre.
+            registrar(searchRelacoesV8(q, scopeNormUid, modo), when {
+                modo == SearchMode.ALTERACAO -> HitKind.ALTERADO_PELA_NORMA
+                modo == SearchMode.REMISSAO -> HitKind.REMISSAO
+                modo == SearchMode.HISTORICO -> HitKind.REDECAO_HISTORICA
+                modo == SearchMode.NORMA -> HitKind.NORMA_LOCALIZADA
+                else -> HitKind.CLASSIFICACAO_TEMATICA
+            })
+
+            val legais = candidatos.map { (uid, kind) ->
+                val hit = originais.getValue(uid)
+                LegalHit(
+                    uid = uid,
+                    normUid = hit.article.normUid,
+                    normShortName = hit.shortName,
+                    normTitle = hit.normTitle,
+                    label = hit.article.label,
+                    snippet = hit.snippet,
+                    kind = kind,
+                    targetExists = hit.targetExists
+                )
+            }
+            SearchEngine.preparar(legais, q)
+                .mapNotNull { legal ->
+                    originais[legal.uid]?.copy(
+                        kind = legal.kind,
+                        relation = legal.relation,
+                        confidence = legal.confidence,
+                        targetExists = legal.targetExists
+                    )
+                }
+                .distinctBy { it.article.uid }
         }
+
+    /**
+     * Consultas às relações normalizadas do esquema v8. Nenhuma delas depende de
+     * rede e todas usam índices; resultados duplicados são eliminados pelo
+     * chamador. Quando não há relação estruturada, o FTS continua responsável
+     * pelo resultado.
+     */
+    private fun searchRelacoesV8(
+        q: String,
+        scopeNormUid: String?,
+        modo: SearchMode
+    ): List<SearchHit> {
+        val token = q.split(Regex("""\s+"""))
+            .map { it.trim('"', '.', ',', ';', ':', '/', 'º', '°') }
+            .firstOrNull { it.length >= 4 } ?: return emptyList()
+        val like = "%$token%"
+        val sql = when (modo) {
+            SearchMode.ALTERACAO -> """
+                SELECT DISTINCT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title
+                FROM legal_amendment am
+                JOIN legal_amendment_target t ON t.amendment_id = am.id
+                JOIN legal_device d ON d.uid = t.device_uid
+                JOIN article a ON a.uid = COALESCE(NULLIF(d.parent_uid, ''), d.uid)
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE (am.raw_note LIKE ? OR am.altering_norm_uid IN
+                       (SELECT uid FROM legal_norm WHERE citation LIKE ?))
+            """.trimIndent()
+            SearchMode.REMISSAO -> """
+                SELECT DISTINCT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title, r.target_device_uid IS NOT NULL
+                FROM legal_remission r
+                JOIN article a ON a.uid = r.source_device_uid
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE r.raw_text LIKE ? OR r.matched_text LIKE ?
+            """.trimIndent()
+            SearchMode.HISTORICO -> """
+                SELECT DISTINCT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title
+                FROM article_version v
+                JOIN article a ON a.uid = v.article_uid
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE v.text LIKE ?
+            """.trimIndent()
+            SearchMode.NORMA -> """
+                SELECT DISTINCT a.uid, a.norm_uid, a.label, a.number, a.ord,
+                       COALESCE(d.path, '') AS division_path, a.text,
+                       n.short_name, n.title
+                FROM legal_norm_identifier i
+                JOIN legal_device a ON a.norm_uid = i.norm_uid AND a.kind = 'ARTICLE'
+                LEFT JOIN legal_division d ON d.uid = a.division_uid
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE i.value = ? OR i.raw LIKE ?
+            """.trimIndent()
+            else -> return emptyList()
+        }
+        val args = ArrayList<String>()
+        repeat(if (modo == SearchMode.HISTORICO) 1 else 2) { args += like }
+        val completa = buildString {
+            append(sql)
+            if (scopeNormUid != null) append(" AND a.norm_uid = ?")
+            append(" LIMIT 20")
+        }
+        val finalArgs = if (scopeNormUid != null) args.toTypedArray() + scopeNormUid else args.toTypedArray()
+        return try {
+            db.readableDatabase.rawQuery(completa, finalArgs).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        val article = cursor.toArticle()
+                        add(
+                            SearchHit(
+                                article = article,
+                                shortName = cursor.getString(7),
+                                normTitle = cursor.getString(8),
+                                snippet = snippet(article.text, q),
+                                targetExists = if (modo == SearchMode.REMISSAO) cursor.getInt(9) != 0 else true
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun searchFts(match: String, query: String, scopeNormUid: String?): List<SearchHit> {
+        val sql = buildString {
+            append(
+                """
+                SELECT a.uid, a.norm_uid, a.label, a.number, a.ord, a.division_path, a.text,
+                       n.short_name, n.title
+                FROM article_fts
+                JOIN article a ON a.uid = article_fts.article_uid
+                JOIN norm n ON n.uid = a.norm_uid
+                WHERE article_fts MATCH ?
+                """.trimIndent()
+            )
+            if (scopeNormUid != null) append(" AND a.norm_uid = ?")
+            append(" ORDER BY a.norm_uid, a.ord LIMIT 80")
+        }
+        val args = if (scopeNormUid != null) arrayOf(match, scopeNormUid) else arrayOf(match)
+
+        return try {
+            db.readableDatabase.rawQuery(sql, args).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        val article = cursor.toArticle()
+                        add(
+                            SearchHit(
+                                article = article,
+                                shortName = cursor.getString(7),
+                                normTitle = cursor.getString(8),
+                                snippet = snippet(article.text, query)
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
 
     /**
      * Busca a norma (lei/decreto/emenda) pelo número extraído da consulta e

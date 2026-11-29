@@ -21,8 +21,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import cjhttp  # noqa: E402
 import juris_f1 as jf  # noqa: E402
 
-HISTORY_HASH = "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b"
+HISTORY_HASH = "fd9fb2e81520083864620aa6c94b759bdcc7cdbe16769d02e73896d05c78bacf"
 DB = (ROOT / "app/src/main/java/com/codex/juris/data/LawDatabase.kt").read_text(encoding="utf-8")
+LEGAL_SCHEMA = (ROOT / "app/src/main/java/com/codex/juris/data/LegalSchema.kt").read_text(encoding="utf-8")
 PROIBIDAS = ("tese", "ementa", "decisao", "decision", "acordao", "texto_decisorio")
 
 
@@ -152,7 +153,8 @@ def main() -> int:
             not any(palavra in chave.lower() for palavra in PROIBIDAS) for chave in chaves
         ),
         "schema_add_only": (
-            "const val DB_VERSION = 7" in DB
+            "const val DB_VERSION = LegalSchema.VERSION" in DB
+            and "const val VERSION = 8" in LEGAL_SCHEMA
             and "DROP " not in DB.upper()
             and all(re.match(r"\s*ADD\s+COLUMN\b", stmt, re.I) for stmt in alter_statements(DB))
             and len(jf_dbtables(DB)) == 3

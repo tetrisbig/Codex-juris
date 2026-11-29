@@ -26,7 +26,8 @@ import proposicoes_e as pe  # noqa: E402
 
 ASSETS = ROOT / "app/src/main/assets"
 DB = (ROOT / "app/src/main/java/com/codex/juris/data/LawDatabase.kt").read_text()
-HISTORY_HASH = "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b"
+LEGAL_SCHEMA = (ROOT / "app/src/main/java/com/codex/juris/data/LegalSchema.kt").read_text()
+HISTORY_HASH = "fd9fb2e81520083864620aa6c94b759bdcc7cdbe16769d02e73896d05c78bacf"
 ESTADOS = ("EM_TRAMITE", "ENCERRADA", "DESCONHECIDA")
 HOSTS_OFICIAIS = (
     "camara.leg.br", "senado.leg.br", "senado.gov.br",
@@ -112,7 +113,9 @@ def main() -> int:
             for proposta in props
         ),
         "E5_schema_add_only": (
-            "const val DB_VERSION = 7" in DB and "DROP " not in DB.upper()
+            "const val DB_VERSION = LegalSchema.VERSION" in DB
+            and "const val VERSION = 8" in LEGAL_SCHEMA
+            and "DROP " not in DB.upper()
             and "CREATE TABLE IF NOT EXISTS proposition" in DB
             and "CREATE TABLE IF NOT EXISTS proposition_target" in DB
         ),
