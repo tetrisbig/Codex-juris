@@ -1,7 +1,7 @@
 # Estado do loop — CodexJuris v1.7
 
 Data-base: 2026-11-29 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
-Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestruturação v8 e correção da vigência commitadas e enviadas; PR `#12` em mesclagem; sem tag/release).
+Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestruturação v8 e correção da vigência mescladas em `master` via PR `#12`; sem tag/release).
 
 ## Fase B fechada
 
@@ -639,7 +639,7 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
   `cj-gradle-15487-final.log` (BUILD SUCCESSFUL, 91 testes Kotlin/0 falhas).
 - Publicação: com autorização explícita do dono, commit local `969d0ce`, push da branch
   `fix-busca-numeros` para `origin` (upstream configurado) e abertura do PR `#12` para `master`.
-  Sem tag ou release; merge em `master` em andamento via PR `#12`.
+  Sem tag ou release; merge concluído em `master` via PR `#12` (`933cea2`).
 - Pendências que permanecem: teste de ingestão real com `foreign_keys=ON` depende de
   device/instrumentação; nenhuma tag ou release pós-v1.7.1 foi criada; a publicação/OTA
   correspondente ainda depende de decisão e execução separadas.
