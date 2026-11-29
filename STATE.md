@@ -623,6 +623,8 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
   sido corrigido e reexecutado) e por apontar o `STATE.md` contraditório; ambos fechados.
   Reverificação final **APPROVE**, sem achados bloqueantes, sobre o log
   `cj-gradle-15487-final.log` (BUILD SUCCESSFUL, 91 testes Kotlin/0 falhas).
+- Publicação: com autorização explícita do dono, commit local `969d0ce` e push da branch
+  `fix-busca-numeros` para `origin` (upstream configurado). Sem PR, merge, tag ou release.
 - Pendências que permanecem: teste de ingestão real com `foreign_keys=ON` depende de
   device/instrumentação; nenhuma mudança pós-v1.7.1 foi commitada, pushada, mesclada ou
   releaseada; visual M3 segue local, sem versionamento no GitHub.
