@@ -268,49 +268,55 @@ fun CodexApp() {
 
 @Composable
 private fun BottomBar(route: String, nav: NavHostController) {
-    Surface(color = Cj.SurfaceContainer, tonalElevation = 0.dp) {
-        Column {
-            CjDivider()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .height(62.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                tabs.forEach { tab ->
-                    val selected = route == tab.route
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable {
-                                if (!selected) {
-                                    nav.navigate(tab.route) {
-                                        popUpTo(nav.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+    Surface(color = Cj.Surface.copy(alpha = 0.96f), tonalElevation = 0.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(80.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEach { tab ->
+                val selected = route == tab.route
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            if (!selected) {
+                                nav.navigate(tab.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                            },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                            }
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (selected) Cj.PrimaryContainer else Color.Transparent
                     ) {
-                        Icon(
-                            tab.icon,
-                            contentDescription = tab.label,
-                            tint = if (selected) Cj.Primary else Cj.OnSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            tab.label,
-                            fontSize = 10.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (selected) Cj.Primary else Cj.OnSurfaceVariant
-                        )
+                        Box(
+                            modifier = Modifier.size(width = 56.dp, height = 32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                tab.icon,
+                                contentDescription = tab.label,
+                                tint = if (selected) Cj.OnPrimaryContainer else Cj.OnSurfaceVariant,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tab.label,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (selected) Cj.OnSurface else Cj.OnSurfaceVariant
+                    )
                 }
             }
         }

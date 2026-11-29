@@ -36,11 +36,12 @@ fun CjCard(
     modifier: Modifier = Modifier,
     color: Color = Cj.SurfaceContainer,
     borderColor: Color = Cj.Outline,
+    shape: RoundedCornerShape = RoundedCornerShape(16.dp),
     content: @Composable () -> Unit
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         color = color,
         border = BorderStroke(1.dp, borderColor)
     ) {

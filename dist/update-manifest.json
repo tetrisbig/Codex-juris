@@ -1,6 +1,6 @@
 {
   "contract_version": 2,
-  "data_version": "1.7.0-20261128T155227Z",
+  "data_version": "1.7.0-20261129T150946Z",
   "files": {
     "juris/processos.json": {
       "sha256": "0c682660e5ecd7746d9cd22ad1dc1f180ef7281f8aacc89a07c61b6e69ac7eaf",
@@ -108,8 +108,8 @@
       "url": "assets/laws/lei-9099-1995.md"
     },
     "lawversions/history.json": {
-      "sha256": "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b",
-      "size": 21512348,
+      "sha256": "fd9fb2e81520083864620aa6c94b759bdcc7cdbe16769d02e73896d05c78bacf",
+      "size": 21539112,
       "url": "assets/lawversions/history.json"
     },
     "proposicoes/proposicoes.json": {
@@ -123,8 +123,8 @@
       "url": "assets/senado/timeline.json"
     }
   },
-  "generated_at": "2026-11-28T15:52:27.980968Z",
+  "generated_at": "2026-11-29T15:09:46.764926Z",
   "min_app_version": "1.7.0",
   "politica": "URLs relativas ao release; o publicador resolve o host, sem inventar endpoint.",
-  "previous_data_version": "1.7.0-20261128T154743Z"
+  "previous_data_version": "1.7.0-20261129T145717Z"
 }

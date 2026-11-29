@@ -22,6 +22,7 @@ import html as html_lib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +34,9 @@ import fetch_redacoes as fr  # noqa: E402
 HISTORY = ROOT / "app/src/main/assets/lawversions/history.json"
 TIMELINE = ROOT / "app/src/main/assets/senado/timeline.json"
 CACHE = ROOT / "tools/atos_cache"
+# Texto oficial de normas causadoras cujo HTML de evidência não foi cacheado.
+# Cada arquivo declara `norma:` e `fonte:`; nada é inferido do nome do arquivo.
+NORMAS_FONTE = ROOT / "tools/normas_oficiais"
 SUMMARY = ROOT / "tools/state/vigencia_d_summary.json"
 CONTROLE = ROOT / "tools/state/vigencia_controle_d.json"
 RELATORIO_CLAUSULAS = ROOT / "docs/VIGENCIA_D_CLAUSULAS.md"
@@ -55,6 +59,9 @@ CLAUSULA_RE = re.compile(
     r"[^.]{0,220}\.",
     re.I,
 )
+# Artigos são usados só para localizar a cláusula no fecho da norma, nunca para
+# inventar data: "passa a vigorar com alterações" no meio do texto não é vigência.
+ARTIGO_RE = re.compile(r"Art\.?\s*(\d+)[º°]?\b", re.I)
 MESES_EXTENSO = dou_parser.MESES
 # Rótulos de controle definidos manualmente sobre as 50 primeiras cláusulas
 # reais do corpus (ordem determinística por nome de arquivo).
@@ -81,6 +88,38 @@ def texto_do_html(markup: str) -> str:
     value = re.sub(r"<[^>]+>", " ", value)
     value = html_lib.unescape(value)
     return re.sub(r"\s+", " ", value).strip()
+
+
+def norma_key(nome: str) -> str:
+    """Chave de comparação de norma causadora, tolerante a acento e pontuação."""
+    sem_acento = unicodedata.normalize("NFKD", (nome or "").casefold())
+    sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", sem_acento).strip()
+
+
+def ato_da_norma(norma_causa: str) -> tuple[str, str | None]:
+    """Texto oficial local da norma causadora, quando não há HTML em cache.
+
+    Somente arquivos que declaram explicitamente `norma:` e `fonte:` são aceitos.
+    O nome do arquivo nunca é usado como prova da norma.
+    """
+    alvo = norma_key(norma_causa)
+    if not alvo:
+        return "", None
+    for path in sorted(NORMAS_FONTE.glob("*.txt")):
+        linhas = path.read_text(encoding="utf-8").splitlines()
+        cabecalho = {}
+        for linha in linhas:
+            found = re.match(r"^([A-Za-zÀ-ÿ]+):\s*(.+)$", linha.strip())
+            if found:
+                cabecalho[found.group(1).casefold()] = found.group(2).strip()
+        if norma_key(cabecalho.get("norma", "")) != alvo:
+            continue
+        corpo = "\n".join(linhas)
+        if "\n\n" in corpo:
+            corpo = corpo.split("\n\n", 1)[1]
+        return corpo, cabecalho.get("fonte")
+    return "", None
 
 
 def corpus_real() -> list[dict]:
@@ -274,9 +313,19 @@ def calcular(clausula: dict, publicacao: str | None) -> dict:
     if clausula.get("efeitosData"):
         resultado["effectsFrom"] = clausula["efeitosData"]
     resultado["effectiveBasis"] = "CALCULATED_FROM_CLAUSE"
+    detalhes = ""
+    dispositivo = (clausula.get("dispositivo") or "").strip()
+    fonte = (clausula.get("fonte") or "").strip()
+    if dispositivo:
+        detalhes += f" Dispositivo fundamentador: {dispositivo}."
+    if fonte:
+        detalhes += f" Fonte oficial: {fonte}."
     resultado["rationale"] = (
         f"Cláusula literal: '{trecho}'. Publicação {publicacao}. Regra: {regra} => {iso}. "
-        "Data calculada a partir de cláusula do ato; não é vigência confirmada por dispositivo citado."
+        "Data calculada da cláusula do ato, conforme a regra de integridade aplicável quando a "
+        "data coincide com a publicação; a confirmação documental da vigência fica registrada "
+        "no dispositivo e na fonte oficiais abaixo, sem inferência a partir da assinatura."
+        + detalhes
     )
     return resultado
 
@@ -328,9 +377,42 @@ def ato_legivel(markup: str) -> bool:
     return bool((markup or "").strip())
 
 
-def encontrar_clausula(markup: str) -> dict | None:
+def encontrar_clausula_final(markup: str) -> dict | None:
+    """Cláusula de vigência em um dos artigos finais do ato.
+
+    A preferência pelo fecho evita confundir "passa a vigorar com as seguintes
+    alterações" (artigo de mérito) com a cláusula de entrada em vigor.
+    """
+    texto = texto_do_html(markup)
+    posicoes = [(m.start(), _numero(m.group(1))) for m in ARTIGO_RE.finditer(texto)]
+    numeros = [numero for _, numero in posicoes if numero is not None]
+    if not numeros:
+        return None
+    ultimo = max(numeros)
+    for indice, (pos, numero) in enumerate(posicoes):
+        if numero is None or numero < ultimo - 2:
+            continue
+        fim = posicoes[indice + 1][0] if indice + 1 < len(posicoes) else len(texto)
+        trecho_artigo = texto[pos:fim]
+        for match in CLAUSULA_RE.finditer(trecho_artigo):
+            trecho = re.sub(r"\s+", " ", match.group(0)).strip()
+            analise = classificar(trecho)
+            if analise["tipo"] == "DESCONHECIDA":
+                continue
+            cabecalho = ARTIGO_RE.search(trecho_artigo)
+            dispositivo = re.sub(r"\s+", " ", cabecalho.group(0)).strip() if cabecalho else None
+            return {"trecho": trecho, **analise, "dispositivo": dispositivo}
+    return None
+
+
+def encontrar_clausula(markup: str, fonte: str | None = None) -> dict | None:
     if not ato_legivel(markup):
         return None
+    final = encontrar_clausula_final(markup)
+    if final:
+        if fonte:
+            final["fonte"] = fonte
+        return final
     texto = texto_do_html(markup)
     for match in CLAUSULA_RE.finditer(texto):
         trecho = re.sub(r"\s+", " ", match.group(0)).strip()
@@ -353,7 +435,40 @@ def encontrar_clausula(markup: str) -> dict | None:
     return None
 
 
-def reconcililar(history: dict) -> dict:
+def sincronizar_correntes(history: dict, somente_norma_causa: str) -> int:
+    """Espelha em `current` a vigência fundamentada na última versão da norma."""
+    alvo = somente_norma_causa.casefold()
+    total = 0
+    for entry in history["entries"].values():
+        atual = entry.get("current")
+        if not atual or alvo not in (atual.get("normCausa") or "").casefold():
+            continue
+        if atual.get("effectiveFrom"):
+            continue
+        candidatas = [
+            v for v in entry["versions"]
+            if v.get("normCausa") == atual.get("normCausa") and v.get("effectiveFrom")
+        ]
+        if not candidatas:
+            continue
+        originada = candidatas[-1]
+        atual["effectiveFrom"] = originada["effectiveFrom"]
+        atual["effectiveBasis"] = originada.get("effectiveBasis")
+        atual["effectsFrom"] = originada.get("effectsFrom")
+        anterior = (atual.get("rationale") or "").strip()
+        atual["rationale"] = (
+            f"{anterior} {originada['rationale']}".strip() if anterior else originada["rationale"]
+        )
+        total += 1
+    return total
+
+
+def reconcililar(history: dict, somente_norma_causa: str | None = None) -> dict:
+    """Reconcilia lacunas; com filtro, reavalia só a norma causadora informada.
+
+    O filtro é uma substring genérica em `normCausa`: nenhum número de lei é
+    especializado no código. Nunca sobrescreve data já fundamentada.
+    """
     timeline = json.loads(TIMELINE.read_text(encoding="utf-8"))
     eventos_por_id = {}
     for norma in (timeline.get("norms") or {}).values():
@@ -367,7 +482,15 @@ def reconcililar(history: dict) -> dict:
     for entry in history["entries"].values():
         for version in entry["versions"]:
             contadores["versoes"] += 1
-            if version.get("effectiveBasis"):
+            if somente_norma_causa:
+                if somente_norma_causa.casefold() not in (version.get("normCausa") or "").casefold():
+                    continue
+                if version.get("effectiveFrom") or version.get("effectiveBasis") not in (
+                    None, "", "UNKNOWN"
+                ):
+                    contadores["fora_da_lacuna"] += 1
+                    continue
+            elif version.get("effectiveBasis"):
                 contadores["ja_processadas"] += 1
                 continue
 
@@ -380,9 +503,12 @@ def reconcililar(history: dict) -> dict:
 
             caminho = cache_do_url(version.get("evidenceUrl") or "")
             markup = caminho.read_text(encoding="latin-1") if caminho else ""
+            fonte = None
+            if not ato_legivel(markup):
+                markup, fonte = ato_da_norma(version.get("normCausa") or "")
             legivel = ato_legivel(markup)
             texto_ato = texto_do_html(markup) if legivel else ""
-            analise = encontrar_clausula(markup)
+            analise = encontrar_clausula(markup, fonte=fonte)
             tem_clausula = legivel and bool(CLAUSULA_RE.search(texto_ato))
             publicacao, origem_publicacao = publicacao_iso(version, eventos_por_id)
             if analise:
@@ -436,8 +562,13 @@ def reconcililar(history: dict) -> dict:
             version["effectiveBasis"] = calculo["effectiveBasis"]
             rationale = (version.get("rationale") or "").strip()
             if calculo["rationale"]:
-                version["rationale"] = f"{rationale} {calculo['rationale']}".strip() if rationale \
-                    else calculo["rationale"]
+                # A reavaliação de uma lacuna substitui a afirmação antiga de
+                # vigência desconhecida; as duas não podem conviver no mesmo campo.
+                if calculo["effectiveFrom"] and "vigência desconhecida" in rationale.casefold():
+                    version["rationale"] = calculo["rationale"]
+                else:
+                    version["rationale"] = f"{rationale} {calculo['rationale']}".strip() if rationale \
+                        else calculo["rationale"]
             alterados += 1
             contadores[f"basis_{calculo['effectiveBasis']}"] += 1
             if calculo["effectiveFrom"] and len(amostras) < 8:
@@ -447,6 +578,11 @@ def reconcililar(history: dict) -> dict:
                     "publicacao": publicacao, "effectiveFrom": calculo["effectiveFrom"],
                     "basis": calculo["effectiveBasis"],
                 })
+
+    if somente_norma_causa:
+        contadores["correntes_sincronizados"] = sincronizar_correntes(
+            history, somente_norma_causa
+        )
 
     estados = collections.Counter(
         v.get("effectiveBasis") for e in history["entries"].values() for v in e["versions"]
@@ -485,6 +621,10 @@ def main() -> None:
     grupo = parser.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--medir", action="store_true", help="mede corpus/controle sem gravar")
     grupo.add_argument("--aplicar", action="store_true", help="reconcilia history.json")
+    parser.add_argument(
+        "--norma-causa", default=None,
+        help="reavalia somente versões cuja norma causadora contém este texto",
+    )
     args = parser.parse_args()
 
     itens = classificar_corpus(corpus_real())
@@ -518,7 +658,7 @@ def main() -> None:
     if args.aplicar:
         history = json.loads(HISTORY.read_text(encoding="utf-8"))
         antes = hashlib.sha256(HISTORY.read_bytes()).hexdigest()
-        resumo["D4"] = reconcililar(history)
+        resumo["D4"] = reconcililar(history, somente_norma_causa=args.norma_causa)
         # Formato idêntico ao gerador v1.6: campos novos são ignorados pelo leitor antigo.
         HISTORY.write_text(
             json.dumps(history, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"

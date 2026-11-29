@@ -30,89 +30,83 @@
   "D4": {
     "amostras": [
       {
-        "ato": "Lei nº 7.414 de 09/12/1985",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1985-12-10",
-        "eventId": "dd9754b0bbb408fc",
-        "publicacao": "1985-12-10"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "da5a39fa12f8391c",
+        "publicacao": "2026-08-07"
       },
       {
-        "ato": "Lei nº 7.855 de 24/10/1989",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1989-10-25",
-        "eventId": "80120f5ae24b0d9c",
-        "publicacao": "1989-10-25"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "bc2f682d96785e8a",
+        "publicacao": "2026-08-07"
       },
       {
-        "ato": "Lei nº 7.855 de 24/10/1989",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1989-10-25",
-        "eventId": "925baffeb2370768",
-        "publicacao": "1989-10-25"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "b06d7aa6177fa830",
+        "publicacao": "2026-08-07"
       },
       {
-        "ato": "Lei nº 7.855 de 24/10/1989",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1989-10-25",
-        "eventId": "e2a1f381ea3aca5c",
-        "publicacao": "1989-10-25"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "528d08dca118a8bb",
+        "publicacao": "2026-08-07"
       },
       {
-        "ato": "Lei nº 5.686 de 03/08/1971",
-        "basis": "CALCULATED_FROM_CLAUSE",
-        "clausula": "Esta lei entrará em vigor na data de sua publicação, revogadas as disposições em contrário.",
-        "effectiveFrom": "1971-08-03",
-        "eventId": "5eedb8c941d5afb8",
-        "publicacao": "1971-08-03"
-      },
-      {
-        "ato": "Lei nº 7.855 de 24/10/1989",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1989-10-25",
-        "eventId": "e55ea2fae08bec4e",
-        "publicacao": "1989-10-25"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "65a67cfcd3c5bc37",
+        "publicacao": "2026-08-07"
       },
       {
-        "ato": "Lei nº 13.146 de 06/07/2015",
-        "basis": "CALCULATED_FROM_CLAUSE",
-        "clausula": "Esta Lei entra em vigor após decorridos 180 (cento e oitenta) dias de sua publicação oficial .",
-        "effectiveFrom": "2016-01-03",
-        "eventId": "8a170c6db0a961cf",
-        "publicacao": "2015-07-07"
-      },
-      {
-        "ato": "Lei nº 7.855 de 24/10/1989",
+        "ato": "Lei nº 15.487 de 06/08/2026",
         "basis": "CALCULATED_FROM_CLAUSE",
         "clausula": "Esta Lei entra em vigor na data de sua publicação.",
-        "effectiveFrom": "1989-10-25",
-        "eventId": "175683446a5deaf7",
-        "publicacao": "1989-10-25"
+        "effectiveFrom": "2026-08-07",
+        "eventId": "02cabc3c6cd808e7",
+        "publicacao": "2026-08-07"
+      },
+      {
+        "ato": "Lei nº 15.487 de 06/08/2026",
+        "basis": "CALCULATED_FROM_CLAUSE",
+        "clausula": "Esta Lei entra em vigor na data de sua publicação.",
+        "effectiveFrom": "2026-08-07",
+        "eventId": "85bff986339d8a58",
+        "publicacao": "2026-08-07"
+      },
+      {
+        "ato": "Lei nº 15.487 de 06/08/2026",
+        "basis": "CALCULATED_FROM_CLAUSE",
+        "clausula": "Esta Lei entra em vigor na data de sua publicação.",
+        "effectiveFrom": "2026-08-07",
+        "eventId": "10791583b1c265e4",
+        "publicacao": "2026-08-07"
       }
     ],
     "contadores": {
-      "basis_CALCULATED_FROM_CLAUSE": 16,
-      "basis_UNKNOWN": 6339,
-      "basis_preservado": 1,
-      "clausula_DATA_EXPRESSA": 260,
-      "clausula_DESCONHECIDA": 480,
-      "clausula_IMEDIATA": 37,
-      "clausula_PRAZO_DIAS": 153,
-      "clausula_PRAZO_MESES": 14,
-      "sem_at_em_cache": 5411,
+      "basis_CALCULATED_FROM_CLAUSE": 28,
+      "clausula_IMEDIATA": 28,
+      "correntes_sincronizados": 16,
       "versoes": 6356
     },
     "effectiveBasis": {
-      "CALCULATED_FROM_CLAUSE": 17,
-      "UNKNOWN": 6339
+      "CALCULATED_FROM_CLAUSE": 45,
+      "UNKNOWN": 6311
     },
-    "hashHistoryAntes": "96edf00d85732a018600dcabf4da276cad3153d884650c2cd7846447b85c2d78",
-    "hashHistoryDepois": "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b",
-    "versoesAlteradas": 6356
+    "hashHistoryAntes": "251697e5c4d1e6ca91b813dd1d7019a58d91d1008c3f10c2126068c245973a3b",
+    "hashHistoryDepois": "fd9fb2e81520083864620aa6c94b759bdcc7cdbe16769d02e73896d05c78bacf",
+    "versoesAlteradas": 28
   },
   "executadoEm": "2026-11-27"
 }

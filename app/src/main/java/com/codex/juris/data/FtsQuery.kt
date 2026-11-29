@@ -71,4 +71,26 @@ internal object FtsQuery {
         text.replace(Regex("""[^\p{L}\p{N}\s]"""), " ")
             .replace(Regex("""\s+"""), " ")
             .trim()
+
+    /**
+     * Extrai o número de artigo ou de norma da consulta, tolerando a forma
+     * completa do número legal: `art. 927`, `Art. 1.228`, `15.487/2026` e
+     * `Lei nº 15.487, de 2026`. Retorna apenas a parte numérica e remove o
+     * ano (`15.487` para `15.487/2026`), que não pertence ao número do artigo.
+     */
+    internal fun numeroDaConsulta(input: String, exact: Boolean = false): String? {
+        if (exact) return null
+        val limpo = input.trim()
+            .replace(Regex("""(?i)^(art(?:igo)?\.?\s+|lei\s+|leis\s+|norma\s+|codigo\s+|medida\s+|emenda\s+|decreto\s+|del\s+|dl\s+|lei\s+complementar\s+|disposicao\s+|documento\s+|ato\s+|normative\s+|leggi?\s+)"""), "")
+            .replace(Regex("""(?i)(?:^|\s)n[º°]\s*"""), " ")
+            .replace("º", "")
+            .replace("°", "")
+            .replace(Regex("""(?i),\s*de\s+.+$"""), "")
+            .trim()
+        val match = Regex(
+            """^(\d[\d.]*(?:-[A-Za-z])?)(?:[.,]?\s*/?\s*(?:de\s+)?(\d{4}))?$""",
+            RegexOption.IGNORE_CASE,
+        ).find(limpo) ?: return null
+        return match.groupValues[1].trimEnd('.').trim().takeIf { it.isNotEmpty() }
+    }
 }

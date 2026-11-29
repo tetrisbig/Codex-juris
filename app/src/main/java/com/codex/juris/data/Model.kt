@@ -33,7 +33,12 @@ data class SearchHit(
     val article: Article,
     val shortName: String,
     val normTitle: String,
-    val snippet: String
+    val snippet: String,
+    /** Por que este resultado apareceu; nunca é inferido apenas do número. */
+    val kind: HitKind = HitKind.CORRESPONDENCIA_TEXTUAL,
+    val relation: String = "",
+    val confidence: String = "",
+    val targetExists: Boolean = true
 )
 
 data class Note(

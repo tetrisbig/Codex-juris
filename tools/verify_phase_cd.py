@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "app/src/main/assets/lawversions/history.json"
 DB_SOURCE = ROOT / "app/src/main/java/com/codex/juris/data/LawDatabase.kt"
+LEGAL_SCHEMA_SOURCE = ROOT / "app/src/main/java/com/codex/juris/data/LegalSchema.kt"
 ESPERADO_V16 = {"CONFIRMED_FULL": 3670, "CONFIRMED_PARTIAL": 34, "EVENT_ONLY": 2652}
 COMMIT_FASE_B = "6c16a61"
 
@@ -53,6 +54,7 @@ def main() -> int:
     matching = json.loads((ROOT / "tools/state/matching_c_summary.json").read_text(encoding="utf-8"))
     vigencia = json.loads((ROOT / "tools/state/vigencia_d_summary.json").read_text(encoding="utf-8"))
     db = DB_SOURCE.read_text(encoding="utf-8")
+    esquema_v8 = LEGAL_SCHEMA_SOURCE.read_text(encoding="utf-8")
 
     anterior = json.loads(subprocess.check_output(
         ["git", "show", f"{COMMIT_FASE_B}:app/src/main/assets/lawversions/history.json"],
@@ -92,7 +94,9 @@ def main() -> int:
         "D4_basis_em_todas_as_versoes": len(versoes) == sum(bases.values()),
         "D4_ganho_de_datas": len(com_data) > 1,
         "migracao_add_column_only_v4": (
-            "const val DB_VERSION = 7" in db and "DROP " not in db.upper()
+            "const val DB_VERSION = LegalSchema.VERSION" in db
+            and "const val VERSION = 8" in esquema_v8
+            and "DROP " not in db.upper()
             and "effective_basis" in db and "CREATE_ARTICLE_HISTORY_V4" in db
             and "V5_STATEMENTS" in db
             and "alterPropositionTargetStatements" in db

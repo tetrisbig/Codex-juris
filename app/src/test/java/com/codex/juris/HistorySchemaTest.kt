@@ -10,8 +10,8 @@ import org.junit.Test
 class HistorySchemaTest {
 
     @Test
-    fun versaoDoBancoEhSete() {
-        assertEquals(7, HistorySchema.DB_VERSION)
+    fun versaoDoBancoEhOito() {
+        assertEquals(8, HistorySchema.DB_VERSION)
     }
 
     @Test

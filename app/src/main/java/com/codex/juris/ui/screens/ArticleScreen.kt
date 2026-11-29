@@ -55,6 +55,7 @@ import com.codex.juris.data.LawRepository
 import com.codex.juris.data.Note
 import com.codex.juris.data.Norm
 import com.codex.juris.data.Prefs
+import com.codex.juris.data.RemissaoDetalhe
 import com.codex.juris.ui.CjCard
 import com.codex.juris.ui.CjChip
 import com.codex.juris.ui.CjDivider
@@ -64,7 +65,6 @@ import com.codex.juris.ui.MetaBadge
 import com.codex.juris.ui.TtsController
 import com.codex.juris.ui.abntCitation
 import com.codex.juris.ui.formatDateTime
-import com.codex.juris.ui.normalizeArticleNumber
 import com.codex.juris.ui.theme.Cj
 import kotlinx.coroutines.launch
 
@@ -98,7 +98,7 @@ fun ArticleScreen(
     var norm by remember { mutableStateOf<Norm?>(null) }
     var notes by remember { mutableStateOf<List<Note>>(emptyList()) }
     var bookmarked by remember { mutableStateOf(false) }
-    var remissoes by remember { mutableStateOf<List<Article>>(emptyList()) }
+    var remissoes by remember { mutableStateOf<List<RemissaoDetalhe>>(emptyList()) }
     var tab by remember { mutableStateOf(0) }
 
     var showNoteDialog by remember { mutableStateOf(false) }
@@ -116,16 +116,9 @@ fun ArticleScreen(
         notes = repo.notes(articleUid)
         bookmarked = repo.isBookmarked(articleUid)
 
-        if (loaded != null) {
-            val numbers = Regex("""(?i)\barts?\.\s*\d[\d.]*""")
-                .findAll(loaded.text)
-                .map { normalizeArticleNumber(it.value) }
-                .filter { it.isNotBlank() && it != loaded.number }
-                .distinct()
-                .take(8)
-                .toList()
-            remissoes = numbers.mapNotNull { repo.articleByNumber(loaded.normUid, it) }
-        }
+        // Remissões vêm do resolvedor estruturado: diploma de destino,
+        // qualificador e situação. Nenhuma associação por número sozinho.
+        remissoes = if (loaded != null) repo.remissoes(articleUid) else emptyList()
     }
 
     val currentArticle = article
@@ -339,7 +332,7 @@ fun ArticleScreen(
                             noteColor = "bronze"
                             showNoteDialog = true
                         },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = Cj.Primary
                 ) {
                     Text(
@@ -354,38 +347,58 @@ fun ArticleScreen(
             } else {
                 if (remissoes.isEmpty()) {
                     Text(
-                        "Nenhuma remissão interna reconhecida no texto deste artigo.",
+                        "Nenhuma remissão reconhecida no texto deste artigo.",
                         fontSize = 11.sp,
                         color = Cj.OnSurfaceVariant
                     )
                 }
                 remissoes.forEach { ref ->
-                    CjCard(modifier = Modifier.fillMaxWidth().clickable { onOpenArticle(ref.uid) }) {
+                    val modifier = Modifier.fillMaxWidth().then(
+                        if (ref.podeAbrir) Modifier.clickable { ref.targetUid?.let(onOpenArticle) }
+                        else Modifier
+                    )
+                    CjCard(modifier = modifier) {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    ref.label,
+                                    listOf(ref.diploma, ref.targetLabel)
+                                        .filter { it.isNotBlank() }.joinToString(" · ")
+                                        .ifBlank { ref.rawText },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Cj.Secondary
                                 )
                                 Spacer(Modifier.weight(1f))
                                 Text(
-                                    "Abrir",
+                                    ref.rotuloStatus,
                                     fontSize = 10.sp,
-                                    color = Cj.Primary
+                                    color = if (ref.podeAbrir) Cj.Primary else Cj.OnSurfaceVariant
                                 )
                             }
-                            Text(
-                                ref.caput,
-                                fontFamily = Cj.Serif,
-                                fontStyle = FontStyle.Italic,
-                                fontSize = 11.sp,
-                                lineHeight = 16.sp,
-                                color = Cj.OnSurfaceVariant,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            if (ref.qualifier.isNotBlank()) {
+                                Text(
+                                    ref.qualifier,
+                                    fontSize = 10.sp,
+                                    color = Cj.OnSurfaceVariant
+                                )
+                            }
+                            if (ref.excerpt.isNotBlank()) {
+                                Text(
+                                    ref.excerpt,
+                                    fontFamily = Cj.Serif,
+                                    fontStyle = FontStyle.Italic,
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp,
+                                    color = Cj.OnSurfaceVariant,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (!ref.podeAbrir && ref.note.isNotBlank()) {
+                                Text(ref.note, fontSize = 10.sp, color = Cj.OnSurfaceVariant)
+                            } else if (ref.podeAbrir) {
+                                Text("Abrir dispositivo", fontSize = 10.sp, color = Cj.Primary)
+                            }
                         }
                     }
                 }
