@@ -22,3 +22,5 @@ tools/senado_cache/
 dist/*.apk
 dist/*-src.zip
 dist/*-tudo.zip
+
+.worktrees/

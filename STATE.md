@@ -1,7 +1,7 @@
 # Estado do loop — CodexJuris v1.7
 
 Data-base: 2026-11-29 · Modo: **L2** (habilitado explicitamente pelo plano v1.7).
-Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestruturação v8, sem commit/push/merge/release).
+Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestruturação v8 e correção da vigência commitadas e enviadas; PR `#12` em mesclagem; sem tag/release).
 
 ## Fase B fechada
 
@@ -443,10 +443,23 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
     manifesto, primeira abertura com assets embutidos baixa só a timeline.
 - Evidências: `:app:testDebugUnitTest` BUILD SUCCESSFUL, **69/0/0** (antes 65);
   `python3 -m unittest discover -s tools/tests -p 'test_*.py'` **125 OK**;
+  `tools/ci_dados.py` 6/6 em `2026-11-28T21:59:51.334784Z`;
   `git diff --check` limpo. Veredito L2: 1º **REJECT** — o skip olhava somente
   `filesDir`, então a primeira abertura ainda transferia os 24 assets; corrigido
   com `assetLocal`; 2º **APPROVE**, com confirmação independente de que apenas
-  `senado/timeline.json` diverge do manifesto. Nenhum push/merge/release/tag.
+  `senado/timeline.json` diverge do manifesto; 3º **APPROVE** para o bump de
+  versão (`versionCode 10`, `versionName 1.7.1`), sem impacto no contrato de dados.
+- Publicação autorizada pelo dono em `2026-11-28T22:13Z`: commits
+  `40d1015` (correção) e `793c6aa` (bump) enviados para `phase-ota`; PR `#10`
+  mesclado em `master` como `4ffb6a0` (`2026-11-28T22:00:24Z`). Tag anotada
+  `v1.7.1-ota` aponta para `4ffb6a0`. Release
+  [`v1.7.1-ota`](https://github.com/tetrisbig/Codex-juris/releases/tag/v1.7.1-ota)
+  com 6 assets: fonte do merge commit, APK debug (`e11a5524…`), APK release
+  unsigned (`e00f59cb…`), site `dist/`, `tudo.zip` e
+  `CHECKSUMS-v1.7.1-ota.txt`. Download remoto + `sha256sum -c`: **5/5 OK**.
+  Manifesto público segue HTTP 200 em `1.7.0-20261128T193153Z` com
+  `min_app_version: 1.7.0`; nenhum dado jurídico, snapshot congelado ou vigência
+  foi alterado. O deploy diário não foi reexecutado (nenhum asset de dados mudou).
 - Ressalva: a primeira instalação ainda paga **uma** ingestão de seed
   offline-first (21,5 MB + ~50 mil upserts). A correção removeu a segunda
   ingestão redundante da OTA e ~31 MB de download desnecessário; o custo que
@@ -465,8 +478,10 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
    autorização do dono; checksums remotos 5/5 OK.
 3. Hardening futuro (não bloqueante): validar identidade do ato, não apenas
    `markup.strip()`, antes de aplicar a presunção da LINDB.
-4. Correção da demora na abertura: publicada como `v1.7.1-ota` (PR `#10`,
-   merge `4ffb6a0`, tag/release, checksums 5/5 OK; ver edição da seção acima).
+4. Correção da demora na abertura entregue: L2 **APPROVE**, PR `#10` mesclado
+   (`4ffb6a0`), tag/release `v1.7.1-ota` publicada com 6 assets e checksums
+   remotos 5/5 OK. Instalar o APK debug `v1.7.1` sobre o `v1.7.0` com a mesma
+   chave; o release unsigned continua sem instalar.
 
 ## Correção pós-v1.7.1: busca por número de lei com ano (2026-11-28)
 
@@ -483,8 +498,8 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
   (`n.citation LIKE '%' || ? || '%'`). Frases com `exact=true` seguem no FTS.
 - Evidências: `:app:testDebugUnitTest` **BUILD SUCCESSFUL, 72/0/0** (69 + 3
   novos); Python 125 OK; gate 6/6; L2 **APPROVE`.
-- Pendente do dono: autorização para push/merge/rebuild/release da follow-up
-  (branch local `fix-busca-numeros`, commit `d677e24`).
+- Follow-up publicado: commits locais `d677e24` e `4145054`, branch
+  `fix-busca-numeros`, PR `#12` (sem tag ou release).
 
 ## Follow-up 2: "0 resultados" para `15.487/2026` (2026-11-29)
 
@@ -502,7 +517,7 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
      `searchByNumber` + `buscarPelaNorma`. Como não existe norma `15.487` no
      catálogo (20 leis), o FTS nunca era consultado — e é justamente onde
      aparecem as 51 ocorrências de `15.487` no texto de ECA/CP/CPP.
-- Correção (local, não publicada): `LawRepository.search` não encerra mais no
+- Correção publicada via PR `#12`: `LawRepository.search` não encerra mais no
   atalho numérico; cai no FTS (`searchFts`) e, para consultas numéricas com
   `exact=true` sem resultado, tenta os termos soltos como fallback. Removida a
   engrenagem do chip `Termo exato`; dica de aspas exibida só quando o modo está
@@ -511,10 +526,9 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
   `numeroComAnoTemFallbackDeTermosSoltosQuandoExatoFalha`); Python 125 OK;
   `audit_sqlite.py` `gate_publicacao: true`; verifier L2 **APPROVE** (diff
   revisado, sem schema/HTTP/recovery/campos proibidos).
-- Pendente: autorização para publicar e para versionar o visual M3. Visual M3
-  segue local e sem commit/push no GitHub.
+- Publicado via PR `#12`, incluindo o visual M3 versionado na mesma branch.
 
-## Reestruturação estrutural v8 — implementada, não publicada (2026-11-29)
+## Reestruturação estrutural v8 — publicada via PR #12 (2026-11-29)
 
 - Arquitetura-alvo apresentada antes da implementação: normalização relacional,
   separação extração → resolução → validação → apresentação, ingestão por
@@ -625,10 +639,10 @@ Worktree ativo: `.worktrees/v1.7-ota` · branch: `fix-busca-numeros` (reestrutur
   `cj-gradle-15487-final.log` (BUILD SUCCESSFUL, 91 testes Kotlin/0 falhas).
 - Publicação: com autorização explícita do dono, commit local `969d0ce`, push da branch
   `fix-busca-numeros` para `origin` (upstream configurado) e abertura do PR `#12` para `master`.
-  Sem merge, tag ou release.
+  Sem tag ou release; merge em `master` em andamento via PR `#12`.
 - Pendências que permanecem: teste de ingestão real com `foreign_keys=ON` depende de
-  device/instrumentação; nenhuma mudança pós-v1.7.1 foi commitada, pushada, mesclada ou
-  releaseada; visual M3 segue local, sem versionamento no GitHub.
+  device/instrumentação; nenhuma tag ou release pós-v1.7.1 foi criada; a publicação/OTA
+  correspondente ainda depende de decisão e execução separadas.
 
 ## Decisões pendentes do dono (Apêndice C)
 
